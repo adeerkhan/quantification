@@ -1,0 +1,84 @@
+{
+  "seed": 0,
+  "counts": {
+    "n_train": 420,
+    "n_id_test": 180,
+    "n_far_test": 400
+  },
+  "timing": {
+    "quantify_ms_per_curve": 1.4595276369982457
+  },
+  "compression": {
+    "nodes_per_sample": 0.2946226987448171,
+    "signal_events_per_sample": 0.09716059449101742,
+    "edges_per_node": 4.35966452584049
+  },
+  "models": {
+    "events": {
+      "id_macro_f1": 0.9944437584887023,
+      "far_macro_f1": 0.7361280966815462,
+      "id_per_class_f1": [
+        0.9887640449438202,
+        1.0,
+        1.0,
+        0.989010989010989
+      ],
+      "far_per_class_f1": [
+        0.6708074534161491,
+        0.9690721649484536,
+        0.6266666666666667,
+        0.6779661016949152
+      ]
+    },
+    "bins": {
+      "id_macro_f1": 0.8729893168729703,
+      "far_macro_f1": 0.7213482624050173,
+      "id_per_class_f1": [
+        0.7727272727272727,
+        0.9887640449438202,
+        0.9777777777777777,
+        0.7526881720430108
+      ],
+      "far_per_class_f1": [
+        0.5915492957746479,
+        0.6027397260273972,
+        0.9852216748768473,
+        0.7058823529411765
+      ]
+    }
+  },
+  "audit": {
+    "n_curves": 45,
+    "targeted_drop": 0.44291969116626173,
+    "random_drop": 0.008948931091886169,
+    "win_rate": 0.9111111111111111
+  },
+  "feature_names": [
+    "n_signal_per_sample",
+    "peak_share",
+    "prominence_max",
+    "prominence_mean",
+    "prominence_std",
+    "trough_share",
+    "prominence_parity_gap",
+    "spacing_median_norm",
+    "spacing_cv",
+    "flux_std",
+    "flux_skew",
+    "flux_kurt",
+    "flux_abs_p99",
+    "flux_above_1_frac",
+    "frac_above_half",
+    "frac_below_half",
+    "autocorr_peak",
+    "autocorr_lag_frac",
+    "slope_asymmetry",
+    "zero_cross_rate",
+    "max_run_frac",
+    "prominence_snr_max",
+    "width_max_norm",
+    "coverage",
+    "gap_max_frac",
+    "gap_median_norm"
+  ]
+}
