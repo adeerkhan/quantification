@@ -89,7 +89,7 @@ def example_curve(
         g = sub[sub["object_id"] == oid]
     oid = int(g["object_id"].iloc[0])
     t0 = float(g["mjd"].min())
-    bands = {}
+    bands: dict[int, tuple[np.ndarray, np.ndarray]] = {}
     for b in BANDS:
         gb = g[g["passband"] == b]
         bands[b] = (
@@ -115,6 +115,9 @@ def fig_bands(examples: dict[int, MultiCurve], path: Path) -> None:
         mc = examples[target]
         for c, b in enumerate(BANDS):
             ax = axes[r, c]
+            if b not in mc.bands:
+                ax.axis("off")
+                continue
             t, y = mc.bands[b]
             qc = quantify(t, y)
             kinds = np.asarray(qc.kind)
@@ -205,6 +208,8 @@ def fig_pipeline(mc: MultiCurve, name: str, path: Path) -> None:
     # a1: all bands overlaid
     ax = fig.add_subplot(gs[0, 0])
     for b in BANDS:
+        if b not in mc.bands:
+            continue
         t, y = mc.bands[b]
         ax.plot(t, quantify(t, y).sample_y, color=BAND_COLORS[b], lw=0.9, alpha=0.85, label=BAND_NAMES[b])
     ax.set_title("6-band light curve", fontsize=11)
@@ -213,7 +218,8 @@ def fig_pipeline(mc: MultiCurve, name: str, path: Path) -> None:
     ax.legend(ncol=3, fontsize=7.5, loc="upper right", handlelength=1.2, columnspacing=0.8)
 
     # a2: turning points on the r band
-    t, y = mc.bands[2]
+    band = 2 if 2 in mc.bands else next(iter(mc.bands))
+    t, y = mc.bands[band]
     qc = quantify(t, y)
     kinds = np.asarray(qc.kind)
     ax = fig.add_subplot(gs[0, 1])
@@ -224,7 +230,7 @@ def fig_pipeline(mc: MultiCurve, name: str, path: Path) -> None:
     ax.plot(qc.t[sup], qc.y[sup], "o", ms=2.6, mfc="white", mec=MUTED, mew=0.7, ls="none")
     ax.plot(qc.t[kinds == "peak"], qc.y[kinds == "peak"], "^", ms=5, color=PEAK, ls="none")
     ax.plot(qc.t[kinds == "trough"], qc.y[kinds == "trough"], "v", ms=5, color=TROUGH, ls="none")
-    ax.set_title("Turning points (r band)", fontsize=11)
+    ax.set_title(f"Turning points ({BAND_NAMES[band]} band)", fontsize=11)
     ax.set_xlabel("days since first detection")
     ax.set_ylabel("normalized flux")
     ax.text(
@@ -266,6 +272,8 @@ def fig_pipeline(mc: MultiCurve, name: str, path: Path) -> None:
     for k, b in enumerate(BANDS):
         x = lefts[k % 2]
         y = bottoms[k // 2]
+        if b not in mc.bands:
+            continue
         ins = ax.inset_axes([x, y, 0.088, 0.20])
         t, yb = mc.bands[b]
         q = quantify(t, yb)
@@ -369,7 +377,7 @@ def fig_performance(path: Path) -> None:
     cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
     cb.ax.tick_params(labelsize=7)
 
-    fig.suptitle("Multi-band results on 1,000 real PLAsTiCC light curves", fontsize=12)
+    fig.suptitle("Multi-band results on 900 real PLAsTiCC light curves", fontsize=12)
     fig.savefig(path, dpi=170)
     plt.close(fig)
 

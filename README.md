@@ -9,8 +9,8 @@ warping a physically meaningful region and scoring the curve again.
 
 Status: **Stage 0 + Stage 1 + Stage 2 (multi-band)** complete. The current model
 is classical (event features + gradient-boosted trees); the graph network and
-forecasting are next, on purpose: the point is to validate the representation,
-the band hierarchy, and the attribution machinery before scaling up.
+forecasting are next. The Stage 2 sampling was corrected after a baseline-length
+confound (see below).
 
 ## Quick start
 
@@ -124,35 +124,53 @@ uncertainties, no color or redshift. This is a smoke test, not a benchmark entry
 
 ## Stage 2: six passbands as channels
 
-Each object now keeps one curve per passband — the direct analogue of ECG leads.
+Each object keeps one curve per passband — the direct analogue of ECG leads.
 Features are computed per band and concatenated with a missing-band mask; the
 classifier is trained with band dropout so it can score any available subset.
 
-1,000 objects, 5.1 bands/object on average, 5 classes, 70/30 split, seed 0:
+**A confound found and fixed.** The first version of this experiment required
+≥5 detections in ≥4 bands. That silently selected long, host-dominated baselines:
+SN Ia and microlensing objects had median spans of 884 and 916 days, versus 91
+and 116 days for SN II and AGN. The classifier could separate classes by baseline
+length, not light-curve shape, and its 0.896 macro F1 was inflated. Those numbers
+are superseded.
+
+The corrected experiment uses a **fixed 150-day window around the brightest
+smoothed detection** (available at inference; no oracle peak) and requires ≥3
+bands with ≥3 points inside it. Every class is now compared on the same temporal
+evidence.
+
+900 objects (180/class), 4.5 bands/object, 5 classes, 70/30 split, seed 0:
 
 | Model | macro F1 |
 | --- | --- |
-| all six bands (band dropout) | **0.896** |
-| all six bands (clean) | 0.892 |
-| r band alone | 0.85 |
-| i band alone | 0.81 |
-| g band alone | 0.78 |
-| z band alone | 0.78 |
-| Y band alone | 0.71 |
-| u band alone | 0.70 |
+| all six bands (clean) | **0.752** |
+| all six bands (band dropout; used for Shapley) | 0.737 |
+| u band alone (n=93) | 0.62 |
+| g band alone (n=201) | 0.53 |
+| r band alone (n=263) | 0.52 |
+| i band alone (n=263) | 0.50 |
+| z band alone (n=242) | 0.48 |
+| Y band alone (n=176) | 0.44 |
 | chance | 0.200 |
 
-Exact Shapley over the six bands (mean contribution to the true-class
-probability, band-dropout model): r and i carry the signal for the transient and
-periodic classes — SN Ia r +0.30 / i +0.26, RR Lyrae r +0.28 / g +0.23, SN II
-r +0.30 / z +0.21. AGN (best band r +0.10) and microlensing (all bands < 0.05)
-stay weak, matching their low single-band skill. The confusion matrix shows the
-main error is AGN ↔ SN II (0.18 / 0.08), not the well-sampled classes.
+No single passband comes close to the six-band model. The confusion matrix is
+dominated by SN Ia ↔ RR Lyrae (0.15), AGN → SN II (0.22) and RR Lyrae →
+microlensing (0.11) — the remaining errors are physically adjacent classes, not
+well-sampled ones.
 
-Caveat on the visual: PLAsTiCC's ~3-day cadence under-samples sub-day RR Lyrae
-pulsations, so those curves alias. The classifier uses amplitude/colour structure,
-not a resolved pulse; the figure grid therefore uses SN Ia, microlensing and AGN
-as the clean showcase.
+Exact Shapley over bands (mean contribution to the true-class probability,
+band-dropout model): SN Ia g +0.06 / r +0.09 / i +0.08; RR Lyrae u +0.19 /
+g +0.09; SN II i +0.23 / z +0.18; AGN Y +0.17 / r +0.15; microlensing Y +0.29 /
+r +0.15. The important bands differ by class, so the band axis carries real
+information rather than acting as a decorative channel.
+
+Caveats: PLAsTiCC detections include catastrophic outliers; no robust clipping
+yet, and some individual predictions lean on bad points. There is no `flux_err`
+weighting, the window width is a single choice, and RR Lyrae are under-sampled at
+PLAsTiCC's cadence (their sub-day pulsations alias; the classifier uses
+amplitude/colour structure, not a resolved pulse). The illustrative figures show
+full light curves for context; the model reads the 150-day windows.
 
 Figures (all in `results/`):
 
@@ -163,8 +181,8 @@ Figures (all in `results/`):
 | `fig_performance.png` | single-band vs multi-band skill, confusion matrix |
 | `fig_attribution.png` | mean band Shapley heatmap + per-object examples |
 
-Caveats: hand features + gradient-boosted trees, single curated band set, curated
-example objects for the figures, no GNN yet.
+Caveats: hand features + gradient-boosted trees, curated example objects for the
+figures, no GNN yet.
 
 ## Repository layout
 

@@ -38,7 +38,7 @@ from quantification.plasticc import load_training
 TARGETS = [90, 42, 16, 92, 88]
 NAMES = {90: "SN Ia", 42: "AGN", 16: "RR Lyr", 92: "SN II", 88: "Microlensing"}
 CLASS_NAMES = [NAMES[t] for t in TARGETS]
-N_PER_CLASS = 200
+N_PER_CLASS = 180
 
 
 def main() -> None:
@@ -50,7 +50,14 @@ def main() -> None:
         ROOT / "data/raw/plasticc_train_metadata.csv.gz",
     )
     curves = curves_multiband(
-        lc, meta, TARGETS, n_per_class=N_PER_CLASS, min_bands=4, min_points=5, seed=seed
+        lc,
+        meta,
+        TARGETS,
+        n_per_class=N_PER_CLASS,
+        min_bands=3,
+        min_points=3,
+        window=150.0,
+        seed=seed,
     )
     y = np.array([c.label for c in curves])
     print(f"objects {len(curves)} | " + ", ".join(
@@ -95,6 +102,7 @@ def main() -> None:
         }
 
     pred_te = dropout.predict(x[te])
+    proba_te = dropout.predict_proba(x[te])
     phi = np.zeros((te.size, len(BANDS)))
     for k, i in enumerate(te):
         phi[k] = band_shapley(dropout, x[i], int(y[i]))
@@ -144,6 +152,7 @@ def main() -> None:
         phi=phi,
         y_test=y[te],
         pred_test=pred_te,
+        proba_test=proba_te,
         test_idx=te,
         y_all=y,
     )

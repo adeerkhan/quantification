@@ -29,13 +29,51 @@ class MultiCurve:
     bands: dict[int, tuple[np.ndarray, np.ndarray]]
 
 
+def _observed_peak(t: np.ndarray, y: np.ndarray) -> float:
+    order = np.argsort(t)
+    t, y = t[order], y[order]
+    n = y.size
+    k = min(9, max(3, 2 * (n // 10) + 1))
+    if n >= 3:
+        smooth = pd.Series(y).rolling(k, center=True, min_periods=1).median().to_numpy()
+    else:
+        smooth = y
+    return float(t[int(np.argmax(smooth))])
+
+
+def windowed_bands(
+    g: pd.DataFrame, window: float = 150.0, min_points: int = 3
+) -> dict[int, tuple[np.ndarray, np.ndarray]]:
+    """One fixed-width window around the brightest smoothed detection.
+
+    This removes the observing-baseline confound: every object is compared on
+    the same 150-day evidence, not on how many seasons its host was observed.
+    """
+    g = g.sort_values("mjd")
+    t_all = g["mjd"].to_numpy(dtype=float)
+    y_all = g["flux"].to_numpy(dtype=float)
+    peak = _observed_peak(t_all, y_all)
+    w = g[(g["mjd"] >= peak - window / 2) & (g["mjd"] <= peak + window / 2)]
+    bands: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+    for b in BANDS:
+        gb = w[w["passband"] == b]
+        if len(gb) < min_points:
+            continue
+        bands[b] = (
+            gb["mjd"].to_numpy(dtype=float) - peak,
+            gb["flux"].to_numpy(dtype=float),
+        )
+    return bands
+
+
 def curves_multiband(
     lc: pd.DataFrame,
     meta: pd.DataFrame,
     targets: list[int],
-    n_per_class: int = 200,
-    min_bands: int = 4,
-    min_points: int = 5,
+    n_per_class: int = 180,
+    min_bands: int = 3,
+    min_points: int = 3,
+    window: float = 150.0,
     seed: int = 0,
 ) -> list[MultiCurve]:
     """Objects with at least ``min_bands`` passbands holding ``min_points``
@@ -59,17 +97,7 @@ def curves_multiband(
         label = int(label_of_id[oid])
         if len(per_label[label]) >= n_per_class:
             continue
-        g = groups[oid]
-        t0 = float(g["mjd"].min())
-        bands: dict[int, tuple[np.ndarray, np.ndarray]] = {}
-        for b in BANDS:
-            gb = g[g["passband"] == b]
-            if len(gb) < min_points:
-                continue
-            bands[b] = (
-                gb["mjd"].to_numpy(dtype=float) - t0,
-                gb["flux"].to_numpy(dtype=float),
-            )
+        bands = windowed_bands(groups[oid], window=window, min_points=min_points)
         if len(bands) >= min_bands:
             per_label[label].append(MultiCurve(int(oid), label, bands))
 
