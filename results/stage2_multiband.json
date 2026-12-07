@@ -1,0 +1,387 @@
+{
+  "seed": 0,
+  "targets": {
+    "90": "SN Ia",
+    "42": "AGN",
+    "16": "RR Lyr",
+    "92": "SN II",
+    "88": "Microlensing"
+  },
+  "counts": {
+    "n": 1000,
+    "train": 700,
+    "test": 300,
+    "per_class": {
+      "SN Ia": 200,
+      "AGN": 200,
+      "RR Lyr": 200,
+      "SN II": 200,
+      "Microlensing": 200
+    }
+  },
+  "timing": {
+    "features_ms_per_curve": 2.9522302340010356
+  },
+  "compression": {
+    "bands_per_object": 5.138,
+    "detections_per_band": 19.44775
+  },
+  "models": {
+    "all_bands_clean": {
+      "macro_f1": 0.8924315396252046,
+      "per_class_f1": [
+        0.9180327868852459,
+        0.8214285714285714,
+        0.9152542372881356,
+        0.873015873015873,
+        0.9344262295081968
+      ]
+    },
+    "all_bands_dropout": {
+      "macro_f1": 0.8957201799595735,
+      "per_class_f1": [
+        0.9354838709677419,
+        0.8141592920353983,
+        0.9137931034482759,
+        0.873015873015873,
+        0.9421487603305785
+      ]
+    }
+  },
+  "single_band": {
+    "u": {
+      "macro_f1": 0.6969115095430884,
+      "n_test": 131,
+      "per_class_f1": [
+        0.5263157894736842,
+        0.6666666666666666,
+        0.8095238095238095,
+        0.6153846153846154,
+        0.8666666666666667
+      ]
+    },
+    "g": {
+      "macro_f1": 0.7777032104326085,
+      "n_test": 270,
+      "per_class_f1": [
+        0.7931034482758621,
+        0.7142857142857143,
+        0.7927927927927928,
+        0.7747747747747747,
+        0.8135593220338984
+      ]
+    },
+    "r": {
+      "macro_f1": 0.849855655604056,
+      "n_test": 300,
+      "per_class_f1": [
+        0.8495575221238938,
+        0.7863247863247863,
+        0.9152542372881356,
+        0.832,
+        0.8661417322834646
+      ]
+    },
+    "i": {
+      "macro_f1": 0.8131598144359234,
+      "n_test": 300,
+      "per_class_f1": [
+        0.8403361344537815,
+        0.7413793103448276,
+        0.847457627118644,
+        0.7936507936507936,
+        0.8429752066115702
+      ]
+    },
+    "z": {
+      "macro_f1": 0.7774162981040138,
+      "n_test": 299,
+      "per_class_f1": [
+        0.7567567567567568,
+        0.7256637168141593,
+        0.7796610169491526,
+        0.78125,
+        0.84375
+      ]
+    },
+    "Y": {
+      "macro_f1": 0.7066502194394866,
+      "n_test": 241,
+      "per_class_f1": [
+        0.75,
+        0.5217391304347826,
+        0.7469879518072289,
+        0.5964912280701754,
+        0.9180327868852459
+      ]
+    }
+  },
+  "shapley": {
+    "bands": [
+      "u",
+      "g",
+      "r",
+      "i",
+      "z",
+      "Y"
+    ],
+    "classes": [
+      "SN Ia",
+      "AGN",
+      "RR Lyr",
+      "SN II",
+      "Microlensing"
+    ],
+    "mean_signed": {
+      "SN Ia": [
+        -0.0024917757657245024,
+        0.23103822958426762,
+        0.30421881132640166,
+        0.26443683953310837,
+        0.13964989552617088,
+        -0.005601841047296996
+      ],
+      "AGN": [
+        0.0029275277816128388,
+        -0.00396297470302726,
+        0.09651853544974083,
+        -0.01389825732166006,
+        -0.062144688791311825,
+        -0.0013097756251952393
+      ],
+      "RR Lyr": [
+        0.05091925801944353,
+        0.22868593066963167,
+        0.2837396014880256,
+        0.1642898070167649,
+        0.11540640037037843,
+        0.015187812807460581
+      ],
+      "SN II": [
+        0.0016330070910199866,
+        0.06961367891421105,
+        0.29980169402065837,
+        0.19981431101805303,
+        0.21321494841440744,
+        0.11056637954624964
+      ],
+      "Microlensing": [
+        0.006212759090983933,
+        -0.036170065030491166,
+        0.027362670747617644,
+        0.003249084902053739,
+        0.004475910896496487,
+        0.04112189563155
+      ]
+    },
+    "mean_abs": {
+      "SN Ia": [
+        0.0024917757657245024,
+        0.23212329984831123,
+        0.3164897424235157,
+        0.2764165445537846,
+        0.14826838507519705,
+        0.00979330361394663
+      ],
+      "AGN": [
+        0.010879422188358728,
+        0.07320623405787065,
+        0.23884749939671635,
+        0.18123802195127212,
+        0.12670350212395715,
+        0.12722674475562074
+      ],
+      "RR Lyr": [
+        0.05489527326544695,
+        0.230582946234465,
+        0.31070473483528716,
+        0.22635119346399113,
+        0.13324423829042017,
+        0.031595472152945725
+      ],
+      "SN II": [
+        0.004332309125412389,
+        0.07625172179872722,
+        0.3163213770021508,
+        0.2231281421539898,
+        0.21585163935673204,
+        0.11852599502901577
+      ],
+      "Microlensing": [
+        0.01392674389503135,
+        0.05253527060869704,
+        0.05686902264637758,
+        0.04728473134038667,
+        0.05614807548506204,
+        0.051135326709279096
+      ]
+    },
+    "n_correct": {
+      "SN Ia": 58,
+      "AGN": 46,
+      "RR Lyr": 53,
+      "SN II": 55,
+      "Microlensing": 57
+    }
+  },
+  "feature_names": [
+    "u_n_signal_per_sample",
+    "u_peak_share",
+    "u_prominence_max",
+    "u_prominence_mean",
+    "u_prominence_std",
+    "u_trough_share",
+    "u_prominence_parity_gap",
+    "u_spacing_median_norm",
+    "u_spacing_cv",
+    "u_flux_std",
+    "u_flux_skew",
+    "u_flux_kurt",
+    "u_flux_abs_p99",
+    "u_flux_above_1_frac",
+    "u_frac_above_half",
+    "u_frac_below_half",
+    "u_autocorr_peak",
+    "u_autocorr_lag_frac",
+    "u_slope_asymmetry",
+    "u_zero_cross_rate",
+    "u_max_run_frac",
+    "u_prominence_snr_max",
+    "u_width_max_norm",
+    "u_coverage",
+    "u_gap_max_frac",
+    "u_gap_median_norm",
+    "g_n_signal_per_sample",
+    "g_peak_share",
+    "g_prominence_max",
+    "g_prominence_mean",
+    "g_prominence_std",
+    "g_trough_share",
+    "g_prominence_parity_gap",
+    "g_spacing_median_norm",
+    "g_spacing_cv",
+    "g_flux_std",
+    "g_flux_skew",
+    "g_flux_kurt",
+    "g_flux_abs_p99",
+    "g_flux_above_1_frac",
+    "g_frac_above_half",
+    "g_frac_below_half",
+    "g_autocorr_peak",
+    "g_autocorr_lag_frac",
+    "g_slope_asymmetry",
+    "g_zero_cross_rate",
+    "g_max_run_frac",
+    "g_prominence_snr_max",
+    "g_width_max_norm",
+    "g_coverage",
+    "g_gap_max_frac",
+    "g_gap_median_norm",
+    "r_n_signal_per_sample",
+    "r_peak_share",
+    "r_prominence_max",
+    "r_prominence_mean",
+    "r_prominence_std",
+    "r_trough_share",
+    "r_prominence_parity_gap",
+    "r_spacing_median_norm",
+    "r_spacing_cv",
+    "r_flux_std",
+    "r_flux_skew",
+    "r_flux_kurt",
+    "r_flux_abs_p99",
+    "r_flux_above_1_frac",
+    "r_frac_above_half",
+    "r_frac_below_half",
+    "r_autocorr_peak",
+    "r_autocorr_lag_frac",
+    "r_slope_asymmetry",
+    "r_zero_cross_rate",
+    "r_max_run_frac",
+    "r_prominence_snr_max",
+    "r_width_max_norm",
+    "r_coverage",
+    "r_gap_max_frac",
+    "r_gap_median_norm",
+    "i_n_signal_per_sample",
+    "i_peak_share",
+    "i_prominence_max",
+    "i_prominence_mean",
+    "i_prominence_std",
+    "i_trough_share",
+    "i_prominence_parity_gap",
+    "i_spacing_median_norm",
+    "i_spacing_cv",
+    "i_flux_std",
+    "i_flux_skew",
+    "i_flux_kurt",
+    "i_flux_abs_p99",
+    "i_flux_above_1_frac",
+    "i_frac_above_half",
+    "i_frac_below_half",
+    "i_autocorr_peak",
+    "i_autocorr_lag_frac",
+    "i_slope_asymmetry",
+    "i_zero_cross_rate",
+    "i_max_run_frac",
+    "i_prominence_snr_max",
+    "i_width_max_norm",
+    "i_coverage",
+    "i_gap_max_frac",
+    "i_gap_median_norm",
+    "z_n_signal_per_sample",
+    "z_peak_share",
+    "z_prominence_max",
+    "z_prominence_mean",
+    "z_prominence_std",
+    "z_trough_share",
+    "z_prominence_parity_gap",
+    "z_spacing_median_norm",
+    "z_spacing_cv",
+    "z_flux_std",
+    "z_flux_skew",
+    "z_flux_kurt",
+    "z_flux_abs_p99",
+    "z_flux_above_1_frac",
+    "z_frac_above_half",
+    "z_frac_below_half",
+    "z_autocorr_peak",
+    "z_autocorr_lag_frac",
+    "z_slope_asymmetry",
+    "z_zero_cross_rate",
+    "z_max_run_frac",
+    "z_prominence_snr_max",
+    "z_width_max_norm",
+    "z_coverage",
+    "z_gap_max_frac",
+    "z_gap_median_norm",
+    "Y_n_signal_per_sample",
+    "Y_peak_share",
+    "Y_prominence_max",
+    "Y_prominence_mean",
+    "Y_prominence_std",
+    "Y_trough_share",
+    "Y_prominence_parity_gap",
+    "Y_spacing_median_norm",
+    "Y_spacing_cv",
+    "Y_flux_std",
+    "Y_flux_skew",
+    "Y_flux_kurt",
+    "Y_flux_abs_p99",
+    "Y_flux_above_1_frac",
+    "Y_frac_above_half",
+    "Y_frac_below_half",
+    "Y_autocorr_peak",
+    "Y_autocorr_lag_frac",
+    "Y_slope_asymmetry",
+    "Y_zero_cross_rate",
+    "Y_max_run_frac",
+    "Y_prominence_snr_max",
+    "Y_width_max_norm",
+    "Y_coverage",
+    "Y_gap_max_frac",
+    "Y_gap_median_norm",
+    "n_bands",
+    "n_detections"
+  ]
+}

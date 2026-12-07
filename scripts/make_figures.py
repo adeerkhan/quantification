@@ -1,0 +1,455 @@
+#!/usr/bin/env python3
+"""LYNX-style figures for the multi-band light-curve experiments.
+
+Produces:
+  results/fig_bands.png        six-passband grid with turning points
+  results/fig_pipeline.png     light curve -> turning points -> graph -> model
+  results/fig_performance.png  per-band skill and confusion matrix
+  results/fig_attribution.png  exact band Shapley, heatmap and examples
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+from quantification.multiband import BAND_NAMES, BANDS, MultiCurve
+from quantification.plasticc import load_training
+from quantification.quantify import quantify
+
+BAND_COLORS = {
+    0: "#7b6fd0",
+    1: "#3fa45b",
+    2: "#d1495b",
+    3: "#e08a2e",
+    4: "#9b2226",
+    5: "#6b4c3b",
+}
+PEAK = "#d1495b"
+TROUGH = "#00798c"
+INK = "#222222"
+MUTED = "#8a8a8a"
+BLUE = "#4c72b0"
+
+TARGETS = [90, 42, 16, 92, 88]
+NAMES = {90: "SN Ia", 42: "AGN", 16: "RR Lyr", 92: "SN II", 88: "Microlensing"}
+
+
+def style() -> None:
+    plt.rcParams.update(
+        {
+            "font.family": "DejaVu Sans",
+            "font.size": 9,
+            "axes.edgecolor": "#555555",
+            "axes.linewidth": 0.7,
+            "axes.labelcolor": INK,
+            "xtick.color": INK,
+            "ytick.color": INK,
+            "xtick.major.width": 0.6,
+            "ytick.major.width": 0.6,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "legend.frameon": False,
+        }
+    )
+
+
+CURATED = {90: 178664, 88: 206141, 42: 121440}
+
+
+def example_curve(
+    lc, meta, target: int, min_points: int = 6, object_id: int | None = None
+) -> MultiCurve:
+    ids = meta.loc[meta["true_target"] == target, "object_id"]
+    sub = lc[(lc["detected_bool"] == 1) & (lc["object_id"].isin(set(ids)))]
+    if object_id is not None:
+        g = sub[sub["object_id"] == object_id]
+    else:
+        cnt = (
+            sub.groupby(["object_id", "passband"])
+            .size()
+            .unstack(fill_value=0)
+            .reindex(columns=list(BANDS), fill_value=0)
+        )
+        ok = (cnt >= min_points).all(axis=1)
+        oid = int(cnt.sum(axis=1)[ok].idxmax())
+        g = sub[sub["object_id"] == oid]
+    oid = int(g["object_id"].iloc[0])
+    t0 = float(g["mjd"].min())
+    bands = {}
+    for b in BANDS:
+        gb = g[g["passband"] == b]
+        bands[b] = (
+            gb["mjd"].to_numpy(dtype=float) - t0,
+            gb["flux"].to_numpy(dtype=float),
+        )
+    return MultiCurve(oid, TARGETS.index(target), bands)
+
+
+def _norm(qc):
+    return qc.sample_y
+
+
+# --------------------------------------------------------------------------- #
+# Figure 1: six-passband grid
+# --------------------------------------------------------------------------- #
+def fig_bands(examples: dict[int, MultiCurve], path: Path) -> None:
+    rows = [90, 88, 42]
+    fig, axes = plt.subplots(
+        len(rows), len(BANDS), figsize=(15.0, 7.0), sharex="row", sharey=False
+    )
+    for r, target in enumerate(rows):
+        mc = examples[target]
+        for c, b in enumerate(BANDS):
+            ax = axes[r, c]
+            t, y = mc.bands[b]
+            qc = quantify(t, y)
+            kinds = np.asarray(qc.kind)
+            ax.plot(qc.sample_t, qc.sample_y, color="0.8", lw=0.7, zorder=1)
+            ax.plot(qc.sample_t, qc.sample_y, ".", ms=2.0, color="#444444", zorder=2)
+            ax.plot(qc.t[kinds == "peak"], qc.y[kinds == "peak"], "^", ms=3.4, color=PEAK, ls="none", zorder=3)
+            ax.plot(qc.t[kinds == "trough"], qc.y[kinds == "trough"], "v", ms=3.4, color=TROUGH, ls="none", zorder=3)
+            lo, hi = np.percentile(qc.sample_y, [2, 98])
+            pad = 0.15 * (hi - lo + 1e-9)
+            ax.set_ylim(lo - pad, hi + pad)
+            if r == 0:
+                ax.set_title(BAND_NAMES[b], fontsize=10)
+            if c == 0:
+                ax.set_ylabel(f"{NAMES[target]}\nnormalized flux", fontsize=9)
+            if r == len(rows) - 1:
+                ax.set_xlabel("days since first detection", fontsize=8)
+            ax.tick_params(labelsize=7)
+    handles = [
+        Line2D([], [], marker="o", color="#444", lw=0, ms=3, label="detection"),
+        Line2D([], [], marker="^", color=PEAK, lw=0, ms=5, label="turning point: peak"),
+        Line2D([], [], marker="v", color=TROUGH, lw=0, ms=5, label="turning point: trough"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.005), fontsize=9)
+    fig.suptitle("Light curves by passband — six channels, as ECG leads", fontsize=13)
+    fig.subplots_adjust(left=0.065, right=0.99, top=0.90, bottom=0.11, hspace=0.28, wspace=0.12)
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------- #
+# Figure 2: pipeline (data -> nodes -> graph -> model)
+# --------------------------------------------------------------------------- #
+def _box(ax, x, y, w, h, text, fc="#eef3fb", ec=BLUE, fs=9.5):
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            w,
+            h,
+            boxstyle="round,pad=0.008,rounding_size=0.012",
+            transform=ax.transAxes,
+            facecolor=fc,
+            edgecolor=ec,
+            linewidth=0.9,
+        )
+    )
+    ax.text(
+        x + w / 2,
+        y + h / 2,
+        text,
+        transform=ax.transAxes,
+        ha="center",
+        va="center",
+        fontsize=fs,
+        color=INK,
+    )
+
+
+def _arrow(ax, x0, y0, x1, y1, color="#666666"):
+    ax.add_patch(
+        FancyArrowPatch(
+            (x0, y0),
+            (x1, y1),
+            transform=ax.transAxes,
+            arrowstyle="-|>",
+            mutation_scale=11,
+            linewidth=0.9,
+            color=color,
+            shrinkA=0,
+            shrinkB=0,
+        )
+    )
+
+
+def fig_pipeline(mc: MultiCurve, name: str, path: Path) -> None:
+    fig = plt.figure(figsize=(15.0, 8.4))
+    gs = fig.add_gridspec(
+        2,
+        3,
+        height_ratios=[1.0, 1.0],
+        left=0.05,
+        right=0.985,
+        top=0.91,
+        bottom=0.04,
+        hspace=0.34,
+        wspace=0.26,
+    )
+
+    # a1: all bands overlaid
+    ax = fig.add_subplot(gs[0, 0])
+    for b in BANDS:
+        t, y = mc.bands[b]
+        ax.plot(t, quantify(t, y).sample_y, color=BAND_COLORS[b], lw=0.9, alpha=0.85, label=BAND_NAMES[b])
+    ax.set_title("6-band light curve", fontsize=11)
+    ax.set_xlabel("days since first detection")
+    ax.set_ylabel("normalized flux")
+    ax.legend(ncol=3, fontsize=7.5, loc="upper right", handlelength=1.2, columnspacing=0.8)
+
+    # a2: turning points on the r band
+    t, y = mc.bands[2]
+    qc = quantify(t, y)
+    kinds = np.asarray(qc.kind)
+    ax = fig.add_subplot(gs[0, 1])
+    ax.plot(qc.sample_t, qc.sample_y, color="0.82", lw=0.8)
+    ax.plot(qc.sample_t, qc.sample_y, ".", ms=2.2, color="#555555")
+    sig = np.isin(kinds, ("peak", "trough"))
+    sup = kinds == "support"
+    ax.plot(qc.t[sup], qc.y[sup], "o", ms=2.6, mfc="white", mec=MUTED, mew=0.7, ls="none")
+    ax.plot(qc.t[kinds == "peak"], qc.y[kinds == "peak"], "^", ms=5, color=PEAK, ls="none")
+    ax.plot(qc.t[kinds == "trough"], qc.y[kinds == "trough"], "v", ms=5, color=TROUGH, ls="none")
+    ax.set_title("Turning points (r band)", fontsize=11)
+    ax.set_xlabel("days since first detection")
+    ax.set_ylabel("normalized flux")
+    ax.text(
+        0.03,
+        0.95,
+        f"{qc.sample_t.size} detections  →  {qc.n_nodes} nodes\n"
+        f"({sig.sum()} extrema + {sup.sum()} supports + 2 ends)",
+        transform=ax.transAxes,
+        fontsize=8,
+        color="#444444",
+        va="top",
+        bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=1.5),
+    )
+
+    # a3: visibility graph on the r band
+    ax = fig.add_subplot(gs[0, 2])
+    ax.plot(qc.sample_t, qc.sample_y, color="0.9", lw=0.7, zorder=1)
+    for i, j in qc.edges:
+        ax.plot([qc.t[i], qc.t[j]], [qc.y[i], qc.y[j]], color=BLUE, lw=0.6, alpha=0.35, zorder=2)
+    ax.plot(qc.t[kinds == "peak"], qc.y[kinds == "peak"], "^", ms=5, color=PEAK, zorder=3)
+    ax.plot(qc.t[kinds == "trough"], qc.y[kinds == "trough"], "v", ms=5, color=TROUGH, zorder=3)
+    ax.plot(qc.t[sig], qc.y[sig], "o", ms=3.2, color=BLUE, zorder=4)
+    ax.set_title(f"Visibility graph (n={qc.n_nodes}, m={qc.n_edges})", fontsize=11)
+    ax.set_xlabel("days since first detection")
+    ax.set_ylabel("normalized flux")
+
+    # b: schematic
+    ax = fig.add_subplot(gs[1, :])
+    ax.set_axis_off()
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+
+    ax.text(0.005, 0.95, "b", transform=ax.transAxes, fontsize=14, style="italic", va="top")
+    ax.text(0.03, 0.95, "Per-band graphs  →  26 event features  →  multi-band classifier", transform=ax.transAxes, fontsize=10, va="top", color="#333333")
+
+    # six mini panels with real band curves
+    lefts = [0.012, 0.115]
+    bottoms = [0.56, 0.32, 0.08]
+    for k, b in enumerate(BANDS):
+        x = lefts[k % 2]
+        y = bottoms[k // 2]
+        ins = ax.inset_axes([x, y, 0.088, 0.20])
+        t, yb = mc.bands[b]
+        q = quantify(t, yb)
+        qk = np.asarray(q.kind)
+        ins.plot(q.sample_t, q.sample_y, color="0.82", lw=0.6)
+        ins.plot(q.t[qk == "peak"], q.y[qk == "peak"], "^", ms=2.0, color=PEAK, ls="none")
+        ins.plot(q.t[qk == "trough"], q.y[qk == "trough"], "v", ms=2.0, color=TROUGH, ls="none")
+        ins.set_xticks([])
+        ins.set_yticks([])
+        for s in ins.spines.values():
+            s.set_visible(False)
+        ax.text(x + 0.044, y + 0.205, BAND_NAMES[b], transform=ax.transAxes, ha="center", fontsize=9)
+
+    ax.text(0.055, 0.86, "per-band event graphs", transform=ax.transAxes, ha="center", fontsize=9, color="#333333")
+
+    _arrow(ax, 0.212, 0.42, 0.255, 0.42)
+    _box(ax, 0.255, 0.30, 0.13, 0.25, "26 event\nfeatures\nper band", fc="#eef3fb")
+    _arrow(ax, 0.388, 0.42, 0.425, 0.42)
+    _box(ax, 0.425, 0.30, 0.135, 0.25, "concatenate\n6 bands\n(+ mask)", fc="#f5f0e8", ec="#b08968")
+    _arrow(ax, 0.563, 0.42, 0.600, 0.42)
+    _box(ax, 0.600, 0.30, 0.095, 0.25, "GBDT\nclassifier", fc="#e9f2ea", ec="#3fa45b")
+    _arrow(ax, 0.698, 0.42, 0.735, 0.42)
+
+    # output class boxes
+    out_names = ["SN Ia", "AGN", "RR Lyr", "SN II", "Microlensing"]
+    for k, out_name in enumerate(out_names):
+        y = 0.73 - k * 0.135
+        ax.add_patch(
+            FancyBboxPatch(
+                (0.745, y),
+                0.135,
+                0.10,
+                boxstyle="round,pad=0.006,rounding_size=0.010",
+                transform=ax.transAxes,
+                facecolor="#f7f7f7",
+                edgecolor="#999999",
+                linewidth=0.7,
+            )
+        )
+        ax.text(0.8125, y + 0.05, out_name, transform=ax.transAxes, ha="center", va="center", fontsize=8.5)
+    ax.text(0.845, 0.06, "class scores", transform=ax.transAxes, ha="center", fontsize=8, color="#666666")
+
+    fig.suptitle(
+        f"Light-curve quantification pipeline — PLAsTiCC object {mc.object_id} ({name})",
+        fontsize=13,
+    )
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------- #
+# Figure 3: per-band skill and confusion
+# --------------------------------------------------------------------------- #
+def fig_performance(path: Path) -> None:
+    report = json.loads((ROOT / "results/stage2_multiband.json").read_text())
+    arrays = np.load(ROOT / "results/stage2_arrays.npz")
+    y_true = arrays["y_test"]
+    y_pred = arrays["pred_test"]
+    class_names = report["shapley"]["classes"]
+
+    fig = plt.figure(figsize=(14.0, 4.8))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.25, 1.0], wspace=0.30, left=0.07, right=0.98, top=0.84, bottom=0.16)
+
+    ax = fig.add_subplot(gs[0, 0])
+    bands = list(report["single_band"].keys())
+    values = [report["single_band"][b]["macro_f1"] for b in bands]
+    ns = [report["single_band"][b]["n_test"] for b in bands]
+    all_f1 = report["models"]["all_bands_dropout"]["macro_f1"]
+    xs = np.arange(len(bands) + 1)
+    colors = [BAND_COLORS[[v for v in BANDS if BAND_NAMES[v] == b][0]] for b in bands] + ["#222222"]
+    ax.bar(xs, values + [all_f1], color=colors, width=0.68)
+    for i, (v, n) in enumerate(zip(values, ns)):
+        ax.text(i, v + 0.02, f"{v:.2f}", ha="center", fontsize=8)
+        ax.text(i, 0.03, f"n={n}", ha="center", fontsize=7, color="white" if v > 0.2 else "#333")
+    ax.text(len(bands), all_f1 + 0.02, f"{all_f1:.2f}", ha="center", fontsize=9, weight="bold")
+    ax.axhline(0.2, color="#999999", ls="--", lw=0.8)
+    ax.set_ylabel("macro F1  (chance = 0.20)")
+    ax.set_xticks(xs, bands + ["all\nbands"])
+    ax.set_xlim(-0.6, len(bands) + 0.6)
+    ax.set_ylim(0, 1.0)
+    ax.set_title("Single-band vs multi-band skill", fontsize=10)
+
+    ax = fig.add_subplot(gs[0, 1])
+    n = len(class_names)
+    cm = np.zeros((n, n), dtype=float)
+    for t, p in zip(y_true, y_pred):
+        cm[int(t), int(p)] += 1
+    cm_norm = cm / cm.sum(axis=1, keepdims=True)
+    im = ax.imshow(cm_norm, cmap="Blues", vmin=0, vmax=1)
+    for i in range(n):
+        for j in range(n):
+            ax.text(j, i, f"{cm_norm[i, j]:.2f}", ha="center", va="center", fontsize=8.5,
+                    color="white" if cm_norm[i, j] > 0.55 else "#222222")
+    ax.set_xticks(range(n), class_names, rotation=30, ha="right", fontsize=8)
+    ax.set_yticks(range(n), class_names, fontsize=8)
+    ax.set_xlabel("predicted")
+    ax.set_ylabel("true")
+    ax.set_title("Confusion matrix (row-normalized)", fontsize=10)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+    cb.ax.tick_params(labelsize=7)
+
+    fig.suptitle("Multi-band results on 1,000 real PLAsTiCC light curves", fontsize=12)
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------- #
+# Figure 4: band Shapley attribution
+# --------------------------------------------------------------------------- #
+def fig_attribution(path: Path) -> None:
+    report = json.loads((ROOT / "results/stage2_multiband.json").read_text())
+    arrays = np.load(ROOT / "results/stage2_arrays.npz")
+    phi = arrays["phi"]
+    y_true = arrays["y_test"]
+    y_pred = arrays["pred_test"]
+    class_names = report["shapley"]["classes"]
+    bands = report["shapley"]["bands"]
+    signed = np.array([report["shapley"]["mean_signed"][c] for c in class_names])
+    vmax = float(np.abs(signed).max())
+
+    fig = plt.figure(figsize=(14.5, 5.6))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.45], wspace=0.32, left=0.09, right=0.98, top=0.86, bottom=0.13)
+
+    ax = fig.add_subplot(gs[0, 0])
+    im = ax.imshow(signed, cmap="RdBu_r", vmin=-vmax, vmax=vmax, aspect="auto")
+    for i in range(signed.shape[0]):
+        for j in range(signed.shape[1]):
+            ax.text(j, i, f"{signed[i, j]:+.2f}", ha="center", va="center", fontsize=8,
+                    color="white" if abs(signed[i, j]) > 0.6 * vmax else "#222222")
+    ax.set_xticks(range(len(bands)), bands)
+    ax.set_yticks(range(len(class_names)), class_names, fontsize=8.5)
+    ax.set_xlabel("band")
+    ax.set_title("Mean band Shapley for the true class", fontsize=10)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
+    cb.ax.tick_params(labelsize=7)
+    cb.set_label("φ (probability)", fontsize=8)
+
+    show = ["SN Ia", "RR Lyr", "AGN"]
+    sub = gs[0, 1].subgridspec(3, 1, hspace=0.30)
+    xs = np.arange(len(bands))
+    for k, name in enumerate(show):
+        axk = fig.add_subplot(sub[k])
+        c = class_names.index(name)
+        correct = np.where((y_true == c) & (y_pred == c))[0]
+        pick = correct[np.argmax(np.abs(phi[correct]).sum(axis=1))] if correct.size else None
+        if pick is not None:
+            vals = phi[pick]
+            axk.bar(xs, vals, 0.62, color=["#2a6fdb" if v >= 0 else "#d1495b" for v in vals])
+        axk.axhline(0, color="#555555", lw=0.8)
+        axk.set_xlim(-0.6, len(bands) - 0.4)
+        axk.set_xticks(xs, bands if k == len(show) - 1 else [])
+        if k < len(show) - 1:
+            axk.set_xticklabels([])
+        axk.tick_params(labelsize=8)
+        axk.set_ylabel("φ", fontsize=8)
+        axk.set_title(name, fontsize=8.5, loc="left")
+        if k == len(show) - 1:
+            axk.set_xlabel("band", fontsize=8)
+
+    fig.suptitle("Which passband drives the prediction? Exact Shapley over six bands", fontsize=12)
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+def main() -> None:
+    style()
+    lc, meta = load_training(
+        ROOT / "data/raw/plasticc_train_lightcurves.csv.gz",
+        ROOT / "data/raw/plasticc_train_metadata.csv.gz",
+    )
+    examples = {
+        t: example_curve(lc, meta, t, object_id=CURATED.get(t)) for t in CURATED
+    }
+    out = ROOT / "results"
+    fig_bands(examples, out / "fig_bands.png")
+    fig_pipeline(examples[90], "SN Ia", out / "fig_pipeline.png")
+    fig_performance(out / "fig_performance.png")
+    fig_attribution(out / "fig_attribution.png")
+    print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
+
+
+if __name__ == "__main__":
+    main()

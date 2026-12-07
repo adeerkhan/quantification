@@ -7,18 +7,21 @@ idea, moved from heartbeats to light), then learns from that sparse representati
 Every node keeps its time and flux, so a prediction can be audited by deleting or
 warping a physically meaningful region and scoring the curve again.
 
-Status: **Stage 0 complete**, plus a **Stage 1 smoke test** on real PLAsTiCC light
-curves. No graph neural network yet, on purpose: the point is to validate the
-representation and the audit machinery before scaling anything up.
+Status: **Stage 0 + Stage 1 + Stage 2 (multi-band)** complete. The current model
+is classical (event features + gradient-boosted trees); the graph network and
+forecasting are next, on purpose: the point is to validate the representation,
+the band hierarchy, and the attribution machinery before scaling up.
 
 ## Quick start
 
 ```bash
 uv sync
 uv run pytest
-uv run python scripts/stage0_demo.py     # synthetic, ~5 s on CPU, seed 0
+uv run python scripts/stage0_demo.py       # synthetic, ~5 s on CPU, seed 0
 # after downloading the two PLAsTiCC files into data/raw/ (see Stage 1):
-uv run python scripts/stage1_smoke.py    # real light curves, ~30 s on CPU
+uv run python scripts/stage1_smoke.py      # single-band real light curves
+uv run python scripts/stage2_multiband.py  # six bands as channels + Shapley
+uv run python scripts/make_figures.py      # LYNX-style figure set
 ```
 
 Outputs:
@@ -26,6 +29,10 @@ Outputs:
 - `results/stage0_summary.png` — class examples, one visibility graph, transfer
   scores, deletion audit.
 - `results/stage0_metrics.json` — every number reported below, plus feature names.
+- `results/stage2_multiband.json`, `results/stage2_arrays.npz` — band results and
+  per-object Shapley values.
+- `results/fig_bands.png`, `fig_pipeline.png`, `fig_performance.png`,
+  `fig_attribution.png` — the visual set.
 
 ## Pipeline
 
@@ -115,6 +122,50 @@ Download the public files into `data/raw/` (`plasticc_train_lightcurves.csv.gz`,
 Caveats: one band per object, hand features, 8–20 points per curve, no flux
 uncertainties, no color or redshift. This is a smoke test, not a benchmark entry.
 
+## Stage 2: six passbands as channels
+
+Each object now keeps one curve per passband — the direct analogue of ECG leads.
+Features are computed per band and concatenated with a missing-band mask; the
+classifier is trained with band dropout so it can score any available subset.
+
+1,000 objects, 5.1 bands/object on average, 5 classes, 70/30 split, seed 0:
+
+| Model | macro F1 |
+| --- | --- |
+| all six bands (band dropout) | **0.896** |
+| all six bands (clean) | 0.892 |
+| r band alone | 0.85 |
+| i band alone | 0.81 |
+| g band alone | 0.78 |
+| z band alone | 0.78 |
+| Y band alone | 0.71 |
+| u band alone | 0.70 |
+| chance | 0.200 |
+
+Exact Shapley over the six bands (mean contribution to the true-class
+probability, band-dropout model): r and i carry the signal for the transient and
+periodic classes — SN Ia r +0.30 / i +0.26, RR Lyrae r +0.28 / g +0.23, SN II
+r +0.30 / z +0.21. AGN (best band r +0.10) and microlensing (all bands < 0.05)
+stay weak, matching their low single-band skill. The confusion matrix shows the
+main error is AGN ↔ SN II (0.18 / 0.08), not the well-sampled classes.
+
+Caveat on the visual: PLAsTiCC's ~3-day cadence under-samples sub-day RR Lyrae
+pulsations, so those curves alias. The classifier uses amplitude/colour structure,
+not a resolved pulse; the figure grid therefore uses SN Ia, microlensing and AGN
+as the clean showcase.
+
+Figures (all in `results/`):
+
+| Figure | What it shows |
+| --- | --- |
+| `fig_bands.png` | six-passband grid with turning points, three classes |
+| `fig_pipeline.png` | light curve → turning points → visibility graph → model |
+| `fig_performance.png` | single-band vs multi-band skill, confusion matrix |
+| `fig_attribution.png` | mean band Shapley heatmap + per-object examples |
+
+Caveats: hand features + gradient-boosted trees, single curated band set, curated
+example objects for the figures, no GNN yet.
+
 ## Repository layout
 
 | Path | Contents |
@@ -125,31 +176,36 @@ uncertainties, no color or redshift. This is a smoke test, not a benchmark entry
 | `src/quantification/models.py` | GBDT wrapper and metrics |
 | `src/quantification/audit.py` | waveform-window deletion, event selection |
 | `src/quantification/plasticc.py` | minimal PLAsTiCC reader (single best band) |
+| `src/quantification/multiband.py` | per-band curves, band features, band dropout, Shapley |
 | `scripts/stage0_demo.py` | end-to-end synthetic experiment + figure |
 | `scripts/stage1_smoke.py` | real PLAsTiCC smoke test |
-| `tests/` | visibility correctness, turning points, support gaps, finiteness |
+| `scripts/stage2_multiband.py` | six-band classifier, per-band skill, Shapley |
+| `scripts/make_figures.py` | LYNX-style figure set |
+| `tests/` | visibility correctness, turning points, support gaps, Shapley |
 
 ## Roadmap
 
 **Stage 1 — real light curves (smoke test done).**
 - PLAsTiCC unblinded training light curves: public, ~8k labeled objects, 21.6 MB
   compressed (DOI [10.5281/zenodo.2539456](https://doi.org/10.5281/zenodo.2539456)).
-- Done: single-band event features vs binned curves, 5 classes, 1,000 objects.
-- Next: pool all six passbands as channels (bands ↔ ECG leads), weight by
-  `flux_err`, use the full 14-class target set, and add an early-time cut (first
-  50% of each curve) to test forecasting-style prediction.
-- TESS/Kepler variable stars via MAST (`lightkurve`): near regime, dense and clean,
-  for the cross-survey transfer test in Stage 3.
+- Done: single-band event features vs binned curves, 5 classes, 1,000 objects;
+  six-band channels with band Shapley (Stage 2 below).
+- Next: use the full 14-class target set, weight by `flux_err`, add the early-time
+  cut (first 50% of each curve), and repeat on TESS/Kepler variable stars via MAST
+  (`lightkurve`) for the cross-survey transfer test.
 
-**Stage 2 — graph network.**
-Replace GBDT summaries with a hierarchical GNN mirroring LYNX: GINE within
-segment → attention across segments → attention across bands → head. Target
-~300k parameters. Compare accuracy, compute, storage, and sample efficiency.
+**Stage 2 — multi-band model (done at feature level).**
+- Done: six passbands as channels, band dropout, per-band skill, exact band
+  Shapley.
+- Next: replace the GBDT summary with a hierarchical GNN mirroring LYNX — GINE
+  within a band graph → attention across segments → attention across bands →
+  head. Target ~300k parameters. Compare accuracy, compute, storage, sample
+  efficiency.
 
 **Stage 3 — audits at scale.**
 Phase deletion (rise/plateau/decline), phase scrambling, period rescaling by
-(1+z), exact band Shapley. Pre-register the interventions. Cross-survey transfer
-(Kepler → TESS, ZTF → PLAsTiCC).
+(1+z), band Shapley on the GNN's attention. Pre-register the interventions.
+Cross-survey transfer (Kepler → TESS, ZTF → PLAsTiCC).
 
 **Stage 4 — forecasting next turning points.**
 Given the first half of a curve, predict the *events* that follow (time, amplitude,
@@ -165,8 +221,8 @@ audit hooks.
 - **H3 (audits are physically valid):** interventions change predictions in the
   direction physics predicts, above chance.
 
-Stage 0 and the Stage 1 smoke test are first checks of H1 and H3, on synthetic
-and real light curves. H2 is the open question.
+Stage 0, the Stage 1 smoke test, and Stage 2 are first checks of H1 and H3, on
+synthetic and real light curves. H2 is the open question.
 
 ## License and data
 
