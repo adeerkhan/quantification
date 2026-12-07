@@ -7,8 +7,8 @@ idea, moved from heartbeats to light), then learns from that sparse representati
 Every node keeps its time and flux, so a prediction can be audited by deleting or
 warping a physically meaningful region and scoring the curve again.
 
-Status: **Stage 0** — synthetic data, classical baselines, first audit. No real
-data and no neural network yet, on purpose: the point is to validate the
+Status: **Stage 0 complete**, plus a **Stage 1 smoke test** on real PLAsTiCC light
+curves. No graph neural network yet, on purpose: the point is to validate the
 representation and the audit machinery before scaling anything up.
 
 ## Quick start
@@ -16,7 +16,9 @@ representation and the audit machinery before scaling anything up.
 ```bash
 uv sync
 uv run pytest
-uv run python scripts/stage0_demo.py     # ~5 s on CPU, seed 0
+uv run python scripts/stage0_demo.py     # synthetic, ~5 s on CPU, seed 0
+# after downloading the two PLAsTiCC files into data/raw/ (see Stage 1):
+uv run python scripts/stage1_smoke.py    # real light curves, ~30 s on CPU
 ```
 
 Outputs:
@@ -76,11 +78,42 @@ the region *type* — the same lesson as deleting the QRS complex in every beat.
 - Does show: the event representation is competitive with a dense baseline at a
   fraction of the samples, transfers better across a designed regime shift, and
   its decisions localize to the physically expected events.
-- Does not show: anything about real astronomical light curves; anything about
-  graph neural networks yet; anything about forecasting. Those are Stages 1–4.
+- Does not show: anything about graph neural networks yet, or forecasting; the
+  real-data check below is a smoke test, not a benchmark entry.
 - Caveats: single synthetic grammar, hand-built features, gradient-boosted trees,
   small cohorts, and a shift we designed ourselves. Treat the numbers as a
   pipeline check, not a result about nature.
+
+## Stage 1 smoke: real PLAsTiCC light curves
+
+The public PLAsTiCC training set (7,848 objects; DOI
+[10.5281/zenodo.2539456](https://doi.org/10.5281/zenodo.2539456)) is remarkably
+sparse: after keeping real detections, the median object has **3 detected points
+per passband**. That is exactly the regime the event representation was built for.
+We keep one band per object (the best-sampled one, ≥ 8 points) and five classes
+with enough support: SN Ia, AGN, RR Lyrae, SN II, microlensing.
+
+1,000 objects (200/class), 70/30 split, seed 0:
+
+| Model | macro F1 |
+| --- | --- |
+| event features | **0.759** |
+| binned curve | 0.664 |
+| chance | 0.200 |
+
+Per class, events vs bins: SN Ia 0.85/0.72, AGN 0.56/0.60, RR Lyr 0.91/0.67,
+SN II 0.66/0.70, microlensing 0.82/0.63. Across seeds 0/1/2: events
+0.759/0.748/0.755, bins 0.664/0.662/0.707.
+
+The event representation wins on real light, most clearly for periodic (RR Lyr)
+and smooth (microlensing) classes, while AGN is hard for both — slow stochastic
+variability from ~10 points carries little shape information.
+
+Download the public files into `data/raw/` (`plasticc_train_lightcurves.csv.gz`,
+`plasticc_train_metadata.csv.gz`), then run `uv run python scripts/stage1_smoke.py`.
+
+Caveats: one band per object, hand features, 8–20 points per curve, no flux
+uncertainties, no color or redshift. This is a smoke test, not a benchmark entry.
 
 ## Repository layout
 
@@ -91,19 +124,22 @@ the region *type* — the same lesson as deleting the QRS complex in every beat.
 | `src/quantification/features.py` | 26 event features and the 64-bin baseline |
 | `src/quantification/models.py` | GBDT wrapper and metrics |
 | `src/quantification/audit.py` | waveform-window deletion, event selection |
-| `scripts/stage0_demo.py` | end-to-end Stage 0 experiment + figure |
+| `src/quantification/plasticc.py` | minimal PLAsTiCC reader (single best band) |
+| `scripts/stage0_demo.py` | end-to-end synthetic experiment + figure |
+| `scripts/stage1_smoke.py` | real PLAsTiCC smoke test |
 | `tests/` | visibility correctness, turning points, support gaps, finiteness |
 
 ## Roadmap
 
-**Stage 1 — real light curves (next).**
+**Stage 1 — real light curves (smoke test done).**
 - PLAsTiCC unblinded training light curves: public, ~8k labeled objects, 21.6 MB
   compressed (DOI [10.5281/zenodo.2539456](https://doi.org/10.5281/zenodo.2539456)).
-- TESS/Kepler variable stars via MAST (`lightkurve`): near regime, dense and clean.
-- Add `data/` loaders over a `(time, flux, flux_err, band, label, object_id)`
-  contract; multi-band becomes the lead axis (bands ↔ ECG leads).
-- First real check: classify PLAsTiCC classes from event features vs binned curves,
-  with a survey-style early-time cut (first 50% of each light curve).
+- Done: single-band event features vs binned curves, 5 classes, 1,000 objects.
+- Next: pool all six passbands as channels (bands ↔ ECG leads), weight by
+  `flux_err`, use the full 14-class target set, and add an early-time cut (first
+  50% of each curve) to test forecasting-style prediction.
+- TESS/Kepler variable stars via MAST (`lightkurve`): near regime, dense and clean,
+  for the cross-survey transfer test in Stage 3.
 
 **Stage 2 — graph network.**
 Replace GBDT summaries with a hierarchical GNN mirroring LYNX: GINE within
@@ -129,7 +165,8 @@ audit hooks.
 - **H3 (audits are physically valid):** interventions change predictions in the
   direction physics predicts, above chance.
 
-Stage 0 is a first check of H1 and H3 on synthetic data. H2 is the open question.
+Stage 0 and the Stage 1 smoke test are first checks of H1 and H3, on synthetic
+and real light curves. H2 is the open question.
 
 ## License and data
 

@@ -115,7 +115,9 @@ def summarize(
         autocorr_peak = autocorr_lag_frac = 0.0
 
     d = np.diff(yi)
-    slope_asymmetry = float(np.log((float(d.max()) + _EPS) / (-float(d.min()) + _EPS)))
+    rise = max(float(d.max()), 0.0)
+    fall = max(-float(d.min()), 0.0)
+    slope_asymmetry = float(np.log((rise + _EPS) / (fall + _EPS)))
 
     hi = yi > 0.25
     lo = yi < -0.25
