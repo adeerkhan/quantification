@@ -8,9 +8,11 @@ Every node keeps its time and flux, so a prediction can be audited by deleting o
 warping a physically meaningful region and scoring the curve again.
 
 Status: **Stage 0 + Stage 1 + Stage 2 (multi-band) complete; the matched-budget
-sparsity gate failed on PLAsTiCC** (see below). The current model is classical
-(event features + gradient-boosted trees); no graph network is built on this
-evidence. The Stage 2 sampling was corrected after a baseline-length confound.
+sparsity gate failed on PLAsTiCC but passes on dense synthetic curves at low
+budgets** (see below). The current model is classical (event features +
+gradient-boosted trees); no graph network is built until dense real light
+confirms the sparsity advantage. The Stage 2 sampling was corrected after a
+baseline-length confound.
 
 ## Quick start
 
@@ -22,6 +24,7 @@ uv run python scripts/stage0_demo.py       # synthetic, ~5 s on CPU, seed 0
 uv run python scripts/stage1_smoke.py      # single-band real light curves
 uv run python scripts/stage2_multiband.py  # six bands as channels + Shapley
 uv run python scripts/gate_budget.py       # matched-budget sparsity head-to-head
+uv run python scripts/gate_dense.py        # the same gate where compression is possible
 uv run python scripts/audit_necessity.py   # band Shapley vs retrain-without-band
 uv run python scripts/make_figures.py      # LYNX-style figure set
 ```
@@ -33,9 +36,10 @@ Outputs:
 - `results/stage0_metrics.json` — every number reported below, plus feature names.
 - `results/stage2_multiband.json`, `results/stage2_arrays.npz` — band results and
   per-object Shapley values.
-- `results/budget_headtohead.json`, `results/necessity.json` — the gate and audit.
+- `results/budget_headtohead.json`, `results/dense_gate.json` — the gate.
+- `results/color_ablation.json`, `results/necessity.json` — colour ablation, audit.
 - `results/fig_bands.png`, `fig_pipeline.png`, `fig_performance.png`,
-  `fig_attribution.png`, `fig_budget.png`, `fig_necessity.png` — the visual set.
+  `fig_attribution.png`, `fig_budget.png`, `fig_necessity.png`, `fig_color.png`.
 
 ## Pipeline
 
@@ -245,9 +249,35 @@ so "all points" is only ~2× the turning set: this dataset can barely test
 compression at all. The sparsity claim gets its real test on dense light curves
 (TESS/Kepler), not here.
 
-**Gate verdict: fail as stated on PLAsTiCC.** No GNN is built on this evidence;
-the project moves to audits and early-time forecasting, and the sparsity claim is
-re-tested on dense curves.
+**Gate verdict on PLAsTiCC: fail as stated.** No GNN is built on that evidence
+alone; the project moves to audits and early-time forecasting, and the sparsity
+claim is re-tested on dense curves.
+
+### Regime check: dense synthetic curves
+
+PLAsTiCC cannot test compression (6 points per band), so the same gate runs on
+synthetic curves with 300–700 samples each (4 classes, 720 objects, 3 seeds,
+70/30 split, event features + GBDT). References: event features on all points
+**0.991**, 64-bin dense baseline 0.899, chance 0.25.
+
+| budget | uniform | degree | turning |
+| --- | --- | --- | --- |
+| 10 | 0.729 ± 0.024 (10) | 0.794 ± 0.024 (10) | **0.880 ± 0.023** (10) |
+| 20 | 0.911 ± 0.008 (20) | 0.883 ± 0.017 (20) | **0.933 ± 0.022** (20) |
+| 40 | **0.982 ± 0.006** (40) | 0.962 ± 0.011 (40) | 0.980 ± 0.012 (36) |
+| 80 | **0.994 ± 0.002** (80) | 0.972 ± 0.013 (80) | 0.974 ± 0.012 (49) |
+| 160 | 0.992 ± 0.002 (160) | **0.991 ± 0.007** (160) | 0.975 ± 0.008 (49) |
+
+**Reading.** When there is something to compress, turning points are the best
+selector at small budgets: at 10 nodes they reach 0.880 against 0.729 for uniform
+sampling, and already match the 64-bin dense baseline (0.899) with 10 event
+nodes. At 36–49 nodes they are within ~0.01 of the all-point ceiling, which
+uniform sampling reaches only at 80–160 nodes. Past ~49 nodes turning saturates
+(no more extrema) while uniform keeps adding anti-aliasing information, which is
+why uniform eventually edges ahead. So the sparsity claim is regime-dependent:
+it holds on dense curves at the low-budget end, and it cannot be tested on
+PLAsTiCC at all. The missing step is dense *real* light (TESS/Kepler), which is
+also the only version of this that can carry the GNN decision.
 
 ## Band-necessity audit: Shapley is not necessity
 
@@ -296,6 +326,8 @@ accordingly.
 | `scripts/stage1_smoke.py` | real PLAsTiCC smoke test |
 | `scripts/stage2_multiband.py` | six-band classifier, per-band skill, Shapley |
 | `scripts/gate_budget.py` | matched-budget sparsity head-to-head |
+| `scripts/gate_dense.py` | the gate on dense synthetic curves |
+| `scripts/ablate_color.py` | paired colour-feature ablation |
 | `scripts/audit_necessity.py` | band Shapley vs retrain-without-band |
 | `scripts/make_figures.py` | LYNX-style figure set |
 | `tests/` | visibility correctness, turning points, support gaps, Shapley, selection |

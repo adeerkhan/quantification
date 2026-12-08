@@ -453,51 +453,60 @@ def fig_attribution(path: Path) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Figure 5: matched-budget head-to-head
+# Figure 5: matched-budget head-to-head, dense vs sparse regime
 # --------------------------------------------------------------------------- #
-def fig_budget(path: Path) -> None:
-    report = json.loads((ROOT / "results/budget_headtohead.json").read_text())
+def _budget_panel(ax, report, title: str, refs: dict[str, tuple[str, str, str]]) -> None:
     budgets = report["budgets"]
-    strategies = report["strategies"]
     colors = {"uniform": MUTED, "degree": BLUE, "turning": PEAK}
-
-    fig, axes = plt.subplots(
-        1, 2, figsize=(11.8, 4.3), gridspec_kw={"width_ratios": [1.55, 1.0]}
-    )
-
-    ax = axes[0]
-    for s in strategies:
+    for s in report["strategies"]:
         m = [report["macro_f1"][str(k)][s]["mean"] for k in budgets]
         sd = [report["macro_f1"][str(k)][s]["std"] for k in budgets]
         ax.errorbar(
             budgets, m, yerr=sd, marker="o", ms=4, lw=1.5, capsize=2.5,
             color=colors[s], label=s, zorder=3,
         )
-    ref = report["references"]
-    ax.axhline(ref["event_all"]["mean"], color="#222222", ls=":", lw=1.2,
-               label="event features, all points")
-    ax.axhline(ref["hvg_all"]["mean"], color="#b08968", ls="--", lw=1.2,
-               label="HVG descriptors, all points")
-    ax.set_xlabel("node budget per band (cap)")
+    for name, (color, ls, label) in refs.items():
+        if name in report["references"]:
+            ax.axhline(report["references"][name]["mean"], color=color, ls=ls, lw=1.1,
+                       label=label)
+    ax.set_xlabel("node budget (cap)")
     ax.set_ylabel("macro F1")
     ax.set_xticks(budgets)
-    ax.set_ylim(0.25, 0.85)
-    ax.legend(fontsize=7.5, loc="lower right", ncol=1)
-    ax.set_title("Skill at matched node budgets", fontsize=10)
+    ax.legend(fontsize=7.2, loc="lower right")
+    ax.set_title(title, fontsize=10)
 
-    ax = axes[1]
-    for s in strategies:
-        n = [report["mean_nodes_per_band"][str(k)][s]["mean"] for k in budgets]
-        ax.plot(budgets, n, marker="o", ms=4, lw=1.5, color=colors[s], label=s)
-    ax.set_xlabel("node budget per band (cap)")
-    ax.set_ylabel("mean nodes used per band")
-    ax.set_xticks(budgets)
-    ax.legend(fontsize=7.5)
-    ax.set_title("Nodes actually used", fontsize=10)
+
+def fig_budget(path: Path) -> None:
+    sparse = json.loads((ROOT / "results/budget_headtohead.json").read_text())
+    dense_file = ROOT / "results/dense_gate.json"
+    dense = json.loads(dense_file.read_text()) if dense_file.exists() else None
+
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
+    _budget_panel(
+        axes[1],
+        sparse,
+        f"PLAsTiCC: sparse (~6 points/band), {sparse['n_objects']} objects",
+        {
+            "event_all": ("#222222", ":", "event features, all points"),
+            "hvg_all": ("#b08968", "--", "HVG descriptors, all points"),
+        },
+    )
+    if dense is not None:
+        _budget_panel(
+            axes[0],
+            dense,
+            "Dense synthetic: 300–700 points/curve",
+            {
+                "event_all": ("#222222", ":", "event features, all points"),
+                "binned_all": ("#7b6fd0", "--", "64-bin baseline, all points"),
+            },
+        )
+    else:
+        axes[0].axis("off")
 
     fig.suptitle(
-        f"Matched-budget head-to-head on {report['n_objects']} PLAsTiCC objects "
-        f"({len(report['seeds'])} seeds, mean $\\pm$ s.d.)",
+        "Matched-budget sparsity: does the turning-point graph earn its keep? "
+        "(mean $\\pm$ s.d. over seeds)",
         fontsize=12,
     )
     fig.tight_layout()
