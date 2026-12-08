@@ -147,8 +147,8 @@ evidence.
 
 | Model | macro F1 |
 | --- | --- |
-| all six bands (clean) | **0.752** |
-| all six bands (band dropout; used for Shapley) | 0.737 |
+| all six bands (clean) | **0.761** |
+| all six bands (band dropout; used for Shapley) | **0.802** |
 | u band alone (n=93) | 0.62 |
 | g band alone (n=201) | 0.53 |
 | r band alone (n=263) | 0.52 |
@@ -157,16 +157,25 @@ evidence.
 | Y band alone (n=176) | 0.44 |
 | chance | 0.200 |
 
+The per-band classifier sees only one band's normalized block, so it cannot
+recover colour. Adding cross-band colour (all 15 pairwise log median-flux
+ratios, brightness-independent) and per-band detection counts lifts the
+dropout model from 0.737 to 0.802 and is consistent across seeds: paired
+ablation 0.732→0.802, 0.672→0.746, 0.696→0.720 (mean **+0.056**). Band dropout
+masks a band's colour pairs along with its block, so Shapley still attributes
+exactly what each band contributes. Colour is the single largest feature win so
+far and it costs nothing at inference.
+
 No single passband comes close to the six-band model. The confusion matrix is
 dominated by SN Ia ↔ RR Lyrae (0.15), AGN → SN II (0.22) and RR Lyrae →
 microlensing (0.11) — the remaining errors are physically adjacent classes, not
 well-sampled ones.
 
 Exact Shapley over bands (mean contribution to the true-class probability,
-band-dropout model): SN Ia g +0.06 / r +0.09 / i +0.08; RR Lyrae u +0.19 /
-g +0.09; SN II i +0.23 / z +0.18; AGN Y +0.17 / r +0.15; microlensing Y +0.29 /
-r +0.15. The important bands differ by class, so the band axis carries real
-information rather than acting as a decorative channel.
+band-dropout model): SN Ia r +0.14 / i +0.13; RR Lyrae u +0.19 / g +0.12; SN II
+i +0.20 / z +0.14; AGN z +0.17 / r +0.17; microlensing Y +0.31 / r +0.19. The
+important bands differ by class, so the band axis carries real information
+rather than acting as a decorative channel.
 
 Caveats: PLAsTiCC detections include catastrophic outliers. Robust clipping
 (chord-consistency against neighbours, MAD + `flux_err` thresholds) and
@@ -245,31 +254,31 @@ re-tested on dense curves.
 Is the Stage 2 band attribution actually telling us which passbands matter?
 Shapley explains one trained model's predictions. Necessity asks a different
 question: if a passband were missing from the data entirely, how much skill would
-be lost? Same 900 objects, same split, band-dropout model (baseline macro F1
-0.737):
+be lost? Same 900 objects, same split, colour model (baseline macro F1 0.802):
 
 | band | mean \|Shapley\| | F1 drop, mask at inference | F1 drop, retrain without band |
 | --- | --- | --- | --- |
-| u | 0.067 | +0.039 | **+0.045** |
-| g | 0.086 | +0.029 | +0.032 |
-| r | **0.211** | +0.038 | +0.036 |
-| i | 0.193 | +0.043 | +0.022 |
-| z | 0.180 | +0.054 | **−0.007** |
-| Y | 0.139 | +0.090 | +0.020 |
+| u | 0.057 | +0.040 | +0.036 |
+| g | 0.090 | +0.058 | +0.039 |
+| r | **0.209** | +0.066 | **+0.084** |
+| i | 0.195 | +0.060 | +0.035 |
+| z | 0.183 | +0.068 | **+0.018** |
+| Y | 0.139 | +0.054 | +0.040 |
 
-Rank agreement between Shapley and retrain-necessity: Spearman **ρ = −0.26**
-(p = 0.62). The ranking is inverted at the extremes: `u` has the smallest Shapley
-value but is the band whose removal costs the most, while `z` is third by Shapley
-and is entirely dispensable after retraining. The inference-only drops show the
-model *relies* on `z` and `Y` when they are present, but retraining recovers that
-skill from the other bands: reliance is substitutable.
+Rank agreement between Shapley and retrain-necessity: Spearman **ρ = +0.14**
+(p = 0.79) — no significant agreement, and before the colour features the same
+audit gave ρ = −0.26. The clearest mismatch is stable: `z` ranks third by Shapley
+but last by necessity. The model leans on `z` when it is present (inference drop
++0.068), yet retraining recovers almost all of it (drop +0.018): reliance is
+substitutable, and colour gives the other bands enough information to replace it.
+`r` is both the most attributed and the most necessary band.
 
-Two caveats: all retrain drops are small (≤ 0.045, inside the seed noise of
-±0.03 measured in the gate), so no single band is necessary; and a Spearman
-correlation over six bands has little power. The conclusion that survives both is
-the qualitative one, and it matters for the "auditable" claim: **band Shapley
-describes what the model uses, not what the data needs, and the two can point in
-opposite directions.** Audit claims should be phrased accordingly.
+Caveats: all retrain drops are small (≤ 0.084, comparable to the ±0.03 seed
+noise), so no single band is necessary; and a Spearman correlation over six bands
+has little power. What survives is the qualitative point, and it matters for the
+"auditable" claim: **band Shapley describes what the model uses, not what the
+data needs, and the two rankings do not agree.** Audit claims should be phrased
+accordingly.
 
 ## Repository layout
 
@@ -312,8 +321,8 @@ opposite directions.** Audit claims should be phrased accordingly.
   there is something to compress.
 
 **Stage 3 — audits at scale.**
-- Done: band Shapley vs retrain-without-band necessity, which disagree
-  (ρ = −0.26): attribution is not necessity.
+- Done: band Shapley vs retrain-without-band necessity, which do not agree
+  (ρ = +0.14, n = 6; the pre-colour model gave ρ = −0.26).
 - Next: phase deletion (rise/plateau/decline), phase scrambling, period rescaling
   by (1+z), band Shapley on the GNN's attention. Pre-register the interventions.
   Cross-survey transfer (Kepler → TESS, ZTF → PLAsTiCC).
@@ -335,7 +344,7 @@ audit hooks.
 Stage 0, the Stage 1 smoke test, and Stage 2 are first checks of H1 and H3, on
 synthetic and real light curves. The matched-budget gate found no H1 advantage on
 PLAsTiCC at equal node counts, and the necessity audit showed band attribution
-does not track what the model needs (an H3 caveat). H2 is the open question.
+does not rank what the model needs (an H3 caveat). H2 is the open question.
 
 ## License and data
 

@@ -27,7 +27,16 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-from quantification.multiband import BAND_NAMES, BANDS, MultiCurve
+from quantification.multiband import (
+    BAND_NAMES,
+    BANDS,
+    COLOR_OFFSET,
+    COLOR_PAIRS,
+    COUNT_OFFSET,
+    MultiCurve,
+    band_feature_matrix,
+    curves_multiband,
+)
 from quantification.plasticc import load_training
 from quantification.quantify import quantify
 
@@ -537,6 +546,67 @@ def fig_necessity(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 7: colour features
+# --------------------------------------------------------------------------- #
+def fig_color(lc, meta, path: Path) -> None:
+    ablation = json.loads((ROOT / "results/color_ablation.json").read_text())
+    curves = curves_multiband(
+        lc, meta, TARGETS, n_per_class=180, min_bands=3, min_points=3,
+        window=150.0, seed=0,
+    )
+    x, _ = band_feature_matrix(curves)
+    y = np.array([c.label for c in curves])
+    colors = x[:, COLOR_OFFSET:COUNT_OFFSET]
+    names = [f"{BAND_NAMES[i]}–{BAND_NAMES[j]}" for i, j in COLOR_PAIRS]
+
+    fig = plt.figure(figsize=(14.5, 4.9))
+    gs = fig.add_gridspec(
+        1, 2, width_ratios=[0.85, 1.6], wspace=0.28,
+        left=0.07, right=0.98, top=0.84, bottom=0.19,
+    )
+
+    ax = fig.add_subplot(gs[0, 0])
+    seeds = list(ablation)
+    xs = np.arange(len(seeds))
+    ev = [ablation[s]["events_only"] for s in seeds]
+    co = [ablation[s]["with_color"] for s in seeds]
+    ax.bar(xs - 0.19, ev, 0.36, color=MUTED, label="event features")
+    ax.bar(xs + 0.19, co, 0.36, color=PEAK, label="+ colour & counts")
+    for i, (a, b) in enumerate(zip(ev, co)):
+        ax.text(i - 0.19, a + 0.02, f"{a:.2f}", ha="center", fontsize=8)
+        ax.text(i + 0.19, b + 0.02, f"{b:.2f}", ha="center", fontsize=8, weight="bold")
+        ax.text(i, 0.03, f"{b - a:+.2f}", ha="center", fontsize=8, color="white")
+    ax.set_xticks(xs, [f"seed {s}" for s in seeds])
+    ax.set_ylim(0, 0.95)
+    ax.set_ylabel("macro F1 (band dropout)")
+    ax.legend(fontsize=8, loc="lower right")
+    ax.set_title("Paired ablation: colour lifts every seed", fontsize=10)
+
+    ax = fig.add_subplot(gs[0, 1])
+    means = np.vstack([np.nanmean(colors[y == c], axis=0) for c in range(len(TARGETS))])
+    z = (means - np.nanmean(means, axis=0)) / (np.nanstd(means, axis=0) + 1e-9)
+    vmax = float(np.nanmax(np.abs(z)))
+    im = ax.imshow(z, cmap="RdBu_r", vmin=-vmax, vmax=vmax, aspect="auto")
+    for i in range(z.shape[0]):
+        for j in range(z.shape[1]):
+            if np.isfinite(z[i, j]) and abs(z[i, j]) > 1.2:
+                ax.text(j, i, f"{z[i, j]:+.1f}", ha="center", va="center", fontsize=6.5,
+                        color="white" if abs(z[i, j]) > 0.6 * vmax else "#222222")
+    ax.set_xticks(range(len(names)), names, rotation=60, ha="right", fontsize=7)
+    ax.set_yticks(range(len(TARGETS)), [NAMES[t] for t in TARGETS], fontsize=8.5)
+    ax.set_title("Class mean colour, z-scored per colour pair", fontsize=10)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    cb = fig.colorbar(im, ax=ax, fraction=0.035, pad=0.02)
+    cb.ax.tick_params(labelsize=7)
+    cb.set_label("z across classes", fontsize=8)
+
+    fig.suptitle("Cross-band colour: the information per-band normalization threw away", fontsize=12)
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -553,6 +623,7 @@ def main() -> None:
     fig_attribution(out / "fig_attribution.png")
     fig_budget(out / "fig_budget.png")
     fig_necessity(out / "fig_necessity.png")
+    fig_color(lc, meta, out / "fig_color.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

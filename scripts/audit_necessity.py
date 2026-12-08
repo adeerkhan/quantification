@@ -35,8 +35,12 @@ from quantification.multiband import (
     BAND_NAMES,
     BANDS,
     BLOCK,
+    COLOR_OFFSET,
+    COLOR_PAIRS,
+    COUNT_OFFSET,
     band_feature_matrix,
     curves_multiband,
+    mask_band,
     with_band_dropout,
 )
 from quantification.plasticc import load_training
@@ -74,21 +78,25 @@ def main() -> None:
     }
     for b in BANDS:
         name = BAND_NAMES[b]
-        block = slice(b * BLOCK, (b + 1) * BLOCK)
 
-        # inference-only: the trained model sees a NaN block
+        # inference-only: the trained model sees the band removed
         xm = x.copy()
-        xm[:, block] = np.nan
+        mask_band(xm, b)
         infer_f1 = macro_f1(y[te], base.predict(xm[te]))
 
-        # necessity: the band's features are removed and the model retrains
-        cols = np.r_[np.arange(0, b * BLOCK), np.arange((b + 1) * BLOCK, x.shape[1])]
-        xr = x[:, cols]
+        # necessity: every feature that involves the band is removed and the
+        # model retrains (block, colour pairs containing it, its count)
+        drop = set(range(b * BLOCK, (b + 1) * BLOCK))
+        drop |= {
+            COLOR_OFFSET + k for k, (i, j) in enumerate(COLOR_PAIRS) if b in (i, j)
+        }
+        drop.add(COUNT_OFFSET + b)
+        cols = [c for c in range(x.shape[1]) if c not in drop]
         xa_m, ya_m = with_band_dropout(
-            xr[tr], y[tr], np.random.default_rng(11), copies=3, p=0.2
+            x[tr], y[tr], np.random.default_rng(11), copies=3, p=0.2
         )
-        retrained = make_model(0).fit(xa_m, ya_m)
-        retrain_f1 = macro_f1(y[te], retrained.predict(xr[te]))
+        retrained = make_model(0).fit(xa_m[:, cols], ya_m)
+        retrain_f1 = macro_f1(y[te], retrained.predict(x[te][:, cols]))
 
         report["bands"][name] = {
             "shapley_mean_abs": float(phi[b]),

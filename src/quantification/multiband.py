@@ -19,7 +19,10 @@ from .quantify import QuantifiedCurve, quantify
 BANDS = (0, 1, 2, 3, 4, 5)
 BAND_NAMES = {0: "u", 1: "g", 2: "r", 3: "i", 4: "z", 5: "Y"}
 BLOCK = len(FEATURE_NAMES)
-N_EXTRA = 2
+COLOR_PAIRS = [(i, j) for i in BANDS for j in BANDS if i < j]
+COLOR_OFFSET = len(BANDS) * BLOCK
+COUNT_OFFSET = COLOR_OFFSET + len(COLOR_PAIRS)
+N_EXTRA = 2 + len(COLOR_PAIRS) + len(BANDS)
 
 
 @dataclass
@@ -182,7 +185,33 @@ def curves_multiband(
 
 def band_feature_names() -> list[str]:
     names = [f"{BAND_NAMES[b]}_{name}" for b in BANDS for name in FEATURE_NAMES]
+    names += [f"color_{BAND_NAMES[i]}_{BAND_NAMES[j]}" for i, j in COLOR_PAIRS]
+    names += [f"n_det_{BAND_NAMES[b]}" for b in BANDS]
     return names + ["n_bands", "n_detections"]
+
+
+def _color_block(bands: dict[int, tuple[np.ndarray, np.ndarray]]) -> list[float]:
+    """log10 median-flux ratios between bands: the colour the per-band
+    normalization destroys. Brightness cancels in the ratio; a band whose
+    median flux is not positive carries no colour information (NaN)."""
+    log_med: dict[int, float] = {}
+    for b, (_, y) in bands.items():
+        m = float(np.median(y))
+        if np.isfinite(m) and m > 0:
+            log_med[b] = float(np.log10(m))
+    return [
+        log_med[i] - log_med[j] if i in log_med and j in log_med else np.nan
+        for i, j in COLOR_PAIRS
+    ]
+
+
+def mask_band(x: np.ndarray, b: int, rows: np.ndarray | slice = slice(None)) -> None:
+    """Remove every trace of band ``b`` from the selected rows of ``x``."""
+    x[rows, b * BLOCK : (b + 1) * BLOCK] = np.nan
+    for k, (i, j) in enumerate(COLOR_PAIRS):
+        if b in (i, j):
+            x[rows, COLOR_OFFSET + k] = np.nan
+    x[rows, COUNT_OFFSET + b] = np.nan
 
 
 def band_feature_matrix(
@@ -197,6 +226,8 @@ def band_feature_matrix(
             qcs[(i, b)] = qc
             x[i, b * BLOCK : (b + 1) * BLOCK] = list(summarize(qc).values())
             n_points += int(t.size)
+            x[i, COUNT_OFFSET + b] = t.size
+        x[i, COLOR_OFFSET : COUNT_OFFSET] = _color_block(curve.bands)
         x[i, -2] = len(curve.bands)
         x[i, -1] = n_points
     return x, qcs
@@ -214,7 +245,8 @@ def with_band_dropout(
         xc = x.copy()
         for b in BANDS:
             drop = rng.random(len(x)) < p
-            xc[drop, b * BLOCK : (b + 1) * BLOCK] = np.nan
+            if drop.any():
+                mask_band(xc, b, drop)
         xs.append(xc)
         ys.append(y)
     return np.vstack(xs), np.concatenate(ys)
@@ -253,6 +285,7 @@ def band_shapley(
     x = np.tile(row, (masks.size, 1))
     for b in range(n_players):
         absent = (masks & (1 << b)) == 0
-        x[absent, b * BLOCK : (b + 1) * BLOCK] = np.nan
+        if absent.any():
+            mask_band(x, b, absent)
     values = model.predict_proba(x)[:, class_index]
     return shapley_from_values(values, n_players)
