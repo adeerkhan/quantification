@@ -6,6 +6,7 @@ Produces:
   results/fig_pipeline.png     light curve -> turning points -> graph -> model
   results/fig_performance.png  per-band skill and confusion matrix
   results/fig_attribution.png  exact band Shapley, heatmap and examples
+  results/fig_budget.png       matched-budget sparsity head-to-head
 """
 
 from __future__ import annotations
@@ -442,6 +443,100 @@ def fig_attribution(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 5: matched-budget head-to-head
+# --------------------------------------------------------------------------- #
+def fig_budget(path: Path) -> None:
+    report = json.loads((ROOT / "results/budget_headtohead.json").read_text())
+    budgets = report["budgets"]
+    strategies = report["strategies"]
+    colors = {"uniform": MUTED, "degree": BLUE, "turning": PEAK}
+
+    fig, axes = plt.subplots(
+        1, 2, figsize=(11.8, 4.3), gridspec_kw={"width_ratios": [1.55, 1.0]}
+    )
+
+    ax = axes[0]
+    for s in strategies:
+        m = [report["macro_f1"][str(k)][s]["mean"] for k in budgets]
+        sd = [report["macro_f1"][str(k)][s]["std"] for k in budgets]
+        ax.errorbar(
+            budgets, m, yerr=sd, marker="o", ms=4, lw=1.5, capsize=2.5,
+            color=colors[s], label=s, zorder=3,
+        )
+    ref = report["references"]
+    ax.axhline(ref["event_all"]["mean"], color="#222222", ls=":", lw=1.2,
+               label="event features, all points")
+    ax.axhline(ref["hvg_all"]["mean"], color="#b08968", ls="--", lw=1.2,
+               label="HVG descriptors, all points")
+    ax.set_xlabel("node budget per band (cap)")
+    ax.set_ylabel("macro F1")
+    ax.set_xticks(budgets)
+    ax.set_ylim(0.25, 0.85)
+    ax.legend(fontsize=7.5, loc="lower right", ncol=1)
+    ax.set_title("Skill at matched node budgets", fontsize=10)
+
+    ax = axes[1]
+    for s in strategies:
+        n = [report["mean_nodes_per_band"][str(k)][s]["mean"] for k in budgets]
+        ax.plot(budgets, n, marker="o", ms=4, lw=1.5, color=colors[s], label=s)
+    ax.set_xlabel("node budget per band (cap)")
+    ax.set_ylabel("mean nodes used per band")
+    ax.set_xticks(budgets)
+    ax.legend(fontsize=7.5)
+    ax.set_title("Nodes actually used", fontsize=10)
+
+    fig.suptitle(
+        f"Matched-budget head-to-head on {report['n_objects']} PLAsTiCC objects "
+        f"({len(report['seeds'])} seeds, mean $\\pm$ s.d.)",
+        fontsize=12,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------- #
+# Figure 6: Shapley vs necessity
+# --------------------------------------------------------------------------- #
+def fig_necessity(path: Path) -> None:
+    report = json.loads((ROOT / "results/necessity.json").read_text())
+    bands = list(report["bands"])
+    shap = np.array([report["bands"][b]["shapley_mean_abs"] for b in bands])
+    retr = np.array([report["bands"][b]["retrain_drop"] for b in bands])
+    rho = report["spearman_shapley_vs_retrain"]["rho"]
+
+    fig, axes = plt.subplots(
+        1, 2, figsize=(11.8, 4.2), gridspec_kw={"width_ratios": [1.55, 1.0]}
+    )
+    ax = axes[0]
+    xs = np.arange(len(bands))
+    ax.bar(xs - 0.19, shap / shap.sum(), 0.36, color=BLUE, label="Shapley share")
+    ax.bar(xs + 0.19, retr / max(retr.sum(), 1e-12), 0.36, color=PEAK, label="retrain drop share")
+    ax.set_xticks(xs, bands)
+    ax.set_ylabel("share of total")
+    ax.set_xlabel("passband")
+    ax.legend(fontsize=8)
+    ax.set_title(f"Attribution vs necessity (Spearman $\\rho$ = {rho:.2f})", fontsize=10)
+
+    ax = axes[1]
+    ax.scatter(shap, retr, s=42, color=BLUE, zorder=3)
+    for b, a, c in zip(bands, shap, retr):
+        ax.annotate(b, (a, c), textcoords="offset points", xytext=(4, 3), fontsize=8.5)
+    ax.axhline(0, color="#999999", lw=0.7)
+    ax.set_xlabel("mean |Shapley| (probability)")
+    ax.set_ylabel("macro-F1 drop when retrained without band")
+    ax.set_title("Rank agreement", fontsize=10)
+
+    fig.suptitle(
+        f"Band Shapley vs true necessity (baseline macro F1 {report['baseline_macro_f1']:.3f})",
+        fontsize=12,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -456,6 +551,8 @@ def main() -> None:
     fig_pipeline(examples[90], "SN Ia", out / "fig_pipeline.png")
     fig_performance(out / "fig_performance.png")
     fig_attribution(out / "fig_attribution.png")
+    fig_budget(out / "fig_budget.png")
+    fig_necessity(out / "fig_necessity.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

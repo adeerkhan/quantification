@@ -29,12 +29,59 @@ class MultiCurve:
     bands: dict[int, tuple[np.ndarray, np.ndarray]]
 
 
-def _observed_peak(t: np.ndarray, y: np.ndarray) -> float:
+def clean_points(
+    y: np.ndarray, err: np.ndarray, k_mad: float = 10.0, k_err: float = 10.0
+) -> np.ndarray:
+    """Keep-mask for isolated flux spikes.
+
+    A point is dropped only when it disagrees with the chord through its two
+    neighbours by more than both ``k_mad`` robust spreads and ``k_err`` times
+    its own uncertainty. Comparing with the chord, not a rolling median, keeps
+    smooth monotone trends (a supernova rise) while removing the catastrophic
+    single-point outliers PLAsTiCC contains. The worst point is dropped first
+    and the scale is recomputed, so one spike cannot hide behind the spread it
+    creates itself. Endpoints are never dropped: they anchor the graph.
+    """
+    y = np.asarray(y, dtype=float)
+    n = y.size
+    keep = np.ones(n, dtype=bool)
+    if n < 4:
+        return keep
+    err = np.asarray(err, dtype=float)
+    max_drop = max(1, n // 5)
+    dropped = 0
+    while dropped < max_drop:
+        idx = np.nonzero(keep)[0]
+        if idx.size < 4:
+            break
+        yy = y[idx]
+        resid = yy[1:-1] - 0.5 * (yy[:-2] + yy[2:])
+        # local roughness from consecutive differences: one spike cannot
+        # inflate it the way it inflates the spread of the residuals
+        noise = 1.4826 * float(np.median(np.abs(np.diff(yy)))) / np.sqrt(2.0)
+        thr = np.maximum(k_mad * noise, k_err * err[idx][1:-1])
+        score = np.abs(resid) / np.maximum(thr, 1e-12)
+        j = int(np.argmax(score))
+        if score[j] <= 1.0:
+            break
+        keep[idx[1:-1][j]] = False
+        dropped += 1
+    return keep
+
+
+def _observed_peak(t: np.ndarray, y: np.ndarray, err: np.ndarray | None = None) -> float:
     order = np.argsort(t)
     t, y = t[order], y[order]
     n = y.size
     k = min(9, max(3, 2 * (n // 10) + 1))
-    if n >= 3:
+    if n >= 3 and err is not None:
+        # Inverse-variance weighted local mean: bright, precise detections
+        # decide the window centre.
+        w = 1.0 / (np.asarray(err, dtype=float)[order] ** 2 + 1e-12)
+        num = pd.Series(y * w).rolling(k, center=True, min_periods=1).sum()
+        den = pd.Series(w).rolling(k, center=True, min_periods=1).sum()
+        smooth = (num / den).to_numpy()
+    elif n >= 3:
         smooth = pd.Series(y).rolling(k, center=True, min_periods=1).median().to_numpy()
     else:
         smooth = y
@@ -42,17 +89,36 @@ def _observed_peak(t: np.ndarray, y: np.ndarray) -> float:
 
 
 def windowed_bands(
-    g: pd.DataFrame, window: float = 150.0, min_points: int = 3
+    g: pd.DataFrame,
+    window: float = 150.0,
+    min_points: int = 3,
+    clean: bool = False,
+    weighted_peak: bool = False,
 ) -> dict[int, tuple[np.ndarray, np.ndarray]]:
     """One fixed-width window around the brightest smoothed detection.
 
     This removes the observing-baseline confound: every object is compared on
     the same 150-day evidence, not on how many seasons its host was observed.
+    ``clean`` drops catastrophic outliers per passband first and ``weighted_peak``
+    makes the window centre an inverse-variance weighted peak; both are available
+    but off by default: an ablation showed no macro-F1 gain (see README).
     """
     g = g.sort_values("mjd")
+    if clean:
+        cleaned = []
+        for b in BANDS:
+            gb = g[g["passband"] == b]
+            if len(gb):
+                keep = clean_points(
+                    gb["flux"].to_numpy(dtype=float),
+                    gb["flux_err"].to_numpy(dtype=float),
+                )
+                cleaned.append(gb[keep])
+        g = pd.concat(cleaned).sort_values("mjd") if cleaned else g
     t_all = g["mjd"].to_numpy(dtype=float)
     y_all = g["flux"].to_numpy(dtype=float)
-    peak = _observed_peak(t_all, y_all)
+    e_all = g["flux_err"].to_numpy(dtype=float) if weighted_peak else None
+    peak = _observed_peak(t_all, y_all, e_all)
     w = g[(g["mjd"] >= peak - window / 2) & (g["mjd"] <= peak + window / 2)]
     bands: dict[int, tuple[np.ndarray, np.ndarray]] = {}
     for b in BANDS:
@@ -75,6 +141,8 @@ def curves_multiband(
     min_points: int = 3,
     window: float = 150.0,
     seed: int = 0,
+    clean: bool = False,
+    weighted_peak: bool = False,
 ) -> list[MultiCurve]:
     """Objects with at least ``min_bands`` passbands holding ``min_points``
     real detections each."""
@@ -97,7 +165,13 @@ def curves_multiband(
         label = int(label_of_id[oid])
         if len(per_label[label]) >= n_per_class:
             continue
-        bands = windowed_bands(groups[oid], window=window, min_points=min_points)
+        bands = windowed_bands(
+            groups[oid],
+            window=window,
+            min_points=min_points,
+            clean=clean,
+            weighted_peak=weighted_peak,
+        )
         if len(bands) >= min_bands:
             per_label[label].append(MultiCurve(int(oid), label, bands))
 

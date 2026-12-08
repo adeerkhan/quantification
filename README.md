@@ -7,10 +7,10 @@ idea, moved from heartbeats to light), then learns from that sparse representati
 Every node keeps its time and flux, so a prediction can be audited by deleting or
 warping a physically meaningful region and scoring the curve again.
 
-Status: **Stage 0 + Stage 1 + Stage 2 (multi-band)** complete. The current model
-is classical (event features + gradient-boosted trees); the graph network and
-forecasting are next. The Stage 2 sampling was corrected after a baseline-length
-confound (see below).
+Status: **Stage 0 + Stage 1 + Stage 2 (multi-band) complete; the matched-budget
+sparsity gate failed on PLAsTiCC** (see below). The current model is classical
+(event features + gradient-boosted trees); no graph network is built on this
+evidence. The Stage 2 sampling was corrected after a baseline-length confound.
 
 ## Quick start
 
@@ -21,6 +21,8 @@ uv run python scripts/stage0_demo.py       # synthetic, ~5 s on CPU, seed 0
 # after downloading the two PLAsTiCC files into data/raw/ (see Stage 1):
 uv run python scripts/stage1_smoke.py      # single-band real light curves
 uv run python scripts/stage2_multiband.py  # six bands as channels + Shapley
+uv run python scripts/gate_budget.py       # matched-budget sparsity head-to-head
+uv run python scripts/audit_necessity.py   # band Shapley vs retrain-without-band
 uv run python scripts/make_figures.py      # LYNX-style figure set
 ```
 
@@ -31,8 +33,9 @@ Outputs:
 - `results/stage0_metrics.json` — every number reported below, plus feature names.
 - `results/stage2_multiband.json`, `results/stage2_arrays.npz` — band results and
   per-object Shapley values.
+- `results/budget_headtohead.json`, `results/necessity.json` — the gate and audit.
 - `results/fig_bands.png`, `fig_pipeline.png`, `fig_performance.png`,
-  `fig_attribution.png` — the visual set.
+  `fig_attribution.png`, `fig_budget.png`, `fig_necessity.png` — the visual set.
 
 ## Pipeline
 
@@ -165,12 +168,17 @@ g +0.09; SN II i +0.23 / z +0.18; AGN Y +0.17 / r +0.15; microlensing Y +0.29 /
 r +0.15. The important bands differ by class, so the band axis carries real
 information rather than acting as a decorative channel.
 
-Caveats: PLAsTiCC detections include catastrophic outliers; no robust clipping
-yet, and some individual predictions lean on bad points. There is no `flux_err`
-weighting, the window width is a single choice, and RR Lyrae are under-sampled at
-PLAsTiCC's cadence (their sub-day pulsations alias; the classifier uses
-amplitude/colour structure, not a resolved pulse). The illustrative figures show
-full light curves for context; the model reads the 150-day windows.
+Caveats: PLAsTiCC detections include catastrophic outliers. Robust clipping
+(chord-consistency against neighbours, MAD + `flux_err` thresholds) and
+inverse-variance peak weighting are implemented in `multiband.clean_points` but
+are **off by default**: an ablation showed no macro-F1 gain (seed 0:
+0.737 → 0.707 cleaned, 0.709 weighted peak; seed 1: 0.673 → 0.650 / 0.657). The
+features are already robust because normalization is percentile-based and
+turning points are prominence-thresholded. The window width is a single choice,
+and RR Lyrae are under-sampled at PLAsTiCC's cadence (their sub-day pulsations
+alias; the classifier uses amplitude/colour structure, not a resolved pulse).
+The illustrative figures show full light curves for context; the model reads the
+150-day windows.
 
 Figures (all in `results/`):
 
@@ -184,6 +192,85 @@ Figures (all in `results/`):
 Caveats: hand features + gradient-boosted trees, curated example objects for the
 figures, no GNN yet.
 
+## Gate: matched-budget head-to-head
+
+The sparsity claim needs a fair fight: at the *same number of retained points per
+band*, which points should the graph keep? Three selectors under one cap (the
+budget is a maximum; a band with fewer points keeps all of them, so all 900
+objects participate at every budget and the budget axis is not confounded with
+object difficulty):
+
+- **turning** — endpoints plus the most prominent extrema,
+- **uniform** — evenly spaced detections,
+- **degree** — the highest natural-visibility degree (what an all-point HVG
+  keeps when forced to a budget).
+
+Same 900 objects, 3 seeds (0/1/2), 70/30 split, event features + GBDT, clean
+training. Mean ± s.d. macro F1 across seeds; mean nodes actually used per band in
+parentheses:
+
+| budget | uniform | degree | turning |
+| --- | --- | --- | --- |
+| 4 | 0.565 ± 0.010 (3.8) | 0.581 ± 0.007 (3.8) | **0.584 ± 0.029** (3.2) |
+| 5 | **0.631 ± 0.008** (4.5) | 0.581 ± 0.012 (4.5) | 0.572 ± 0.046 (3.3) |
+| 6 | **0.642 ± 0.025** (5.1) | 0.611 ± 0.030 (5.1) | 0.584 ± 0.043 (3.3) |
+| 8 | **0.662 ± 0.038** (6.1) | 0.659 ± 0.004 (6.1) | 0.577 ± 0.036 (3.4) |
+| 10 | **0.670 ± 0.025** (6.7) | 0.656 ± 0.025 (6.7) | 0.578 ± 0.032 (3.4) |
+
+References with no cap: event features on all points **0.696**; all-point HVG
+degree descriptors 0.478; chance 0.200.
+
+**Reading.** At budget 4 — the only budget where the cap binds for all three —
+they are within noise (turning 0.584 with 3.2 nodes, degree 0.581, uniform 0.565
+with 3.8). Turning-point selection then saturates: these PLAsTiCC bands are so
+sparse that there are only ~3.3 extrema per band on average, so turning cannot
+spend a larger budget while uniform keeps improving (0.565 at 3.8 nodes to 0.670
+at 6.7). At ~3.3 nodes turning recovers ~0.58 of the 0.696 available with all
+points: a useful low-budget summary, but not the same skill at a fraction of the
+nodes.
+
+Two limits on what this shows. The HVG degree reference (0.478) is far below the
+event features on the same all-point data (0.696), so the value is in the event
+summary, not in HVG degree statistics. And PLAsTiCC's median band has 6 points,
+so "all points" is only ~2× the turning set: this dataset can barely test
+compression at all. The sparsity claim gets its real test on dense light curves
+(TESS/Kepler), not here.
+
+**Gate verdict: fail as stated on PLAsTiCC.** No GNN is built on this evidence;
+the project moves to audits and early-time forecasting, and the sparsity claim is
+re-tested on dense curves.
+
+## Band-necessity audit: Shapley is not necessity
+
+Is the Stage 2 band attribution actually telling us which passbands matter?
+Shapley explains one trained model's predictions. Necessity asks a different
+question: if a passband were missing from the data entirely, how much skill would
+be lost? Same 900 objects, same split, band-dropout model (baseline macro F1
+0.737):
+
+| band | mean \|Shapley\| | F1 drop, mask at inference | F1 drop, retrain without band |
+| --- | --- | --- | --- |
+| u | 0.067 | +0.039 | **+0.045** |
+| g | 0.086 | +0.029 | +0.032 |
+| r | **0.211** | +0.038 | +0.036 |
+| i | 0.193 | +0.043 | +0.022 |
+| z | 0.180 | +0.054 | **−0.007** |
+| Y | 0.139 | +0.090 | +0.020 |
+
+Rank agreement between Shapley and retrain-necessity: Spearman **ρ = −0.26**
+(p = 0.62). The ranking is inverted at the extremes: `u` has the smallest Shapley
+value but is the band whose removal costs the most, while `z` is third by Shapley
+and is entirely dispensable after retraining. The inference-only drops show the
+model *relies* on `z` and `Y` when they are present, but retraining recovers that
+skill from the other bands: reliance is substitutable.
+
+Two caveats: all retrain drops are small (≤ 0.045, inside the seed noise of
+±0.03 measured in the gate), so no single band is necessary; and a Spearman
+correlation over six bands has little power. The conclusion that survives both is
+the qualitative one, and it matters for the "auditable" claim: **band Shapley
+describes what the model uses, not what the data needs, and the two can point in
+opposite directions.** Audit claims should be phrased accordingly.
+
 ## Repository layout
 
 | Path | Contents |
@@ -195,11 +282,14 @@ figures, no GNN yet.
 | `src/quantification/audit.py` | waveform-window deletion, event selection |
 | `src/quantification/plasticc.py` | minimal PLAsTiCC reader (single best band) |
 | `src/quantification/multiband.py` | per-band curves, band features, band dropout, Shapley |
+| `src/quantification/selection.py` | matched-budget node selection, HVG descriptors |
 | `scripts/stage0_demo.py` | end-to-end synthetic experiment + figure |
 | `scripts/stage1_smoke.py` | real PLAsTiCC smoke test |
 | `scripts/stage2_multiband.py` | six-band classifier, per-band skill, Shapley |
+| `scripts/gate_budget.py` | matched-budget sparsity head-to-head |
+| `scripts/audit_necessity.py` | band Shapley vs retrain-without-band |
 | `scripts/make_figures.py` | LYNX-style figure set |
-| `tests/` | visibility correctness, turning points, support gaps, Shapley |
+| `tests/` | visibility correctness, turning points, support gaps, Shapley, selection |
 
 ## Roadmap
 
@@ -215,15 +305,18 @@ figures, no GNN yet.
 **Stage 2 — multi-band model (done at feature level).**
 - Done: six passbands as channels, band dropout, per-band skill, exact band
   Shapley.
-- Next: replace the GBDT summary with a hierarchical GNN mirroring LYNX — GINE
-  within a band graph → attention across segments → attention across bands →
-  head. Target ~300k parameters. Compare accuracy, compute, storage, sample
-  efficiency.
+- Gate: matched-budget head-to-head **failed** on PLAsTiCC (turning points are
+  not sufficient at ~3 nodes/band), so the hierarchical GNN (GINE within a band
+  graph → attention across segments → attention across bands → head) is
+  **deferred** until the sparsity claim is re-tested on dense light curves where
+  there is something to compress.
 
 **Stage 3 — audits at scale.**
-Phase deletion (rise/plateau/decline), phase scrambling, period rescaling by
-(1+z), band Shapley on the GNN's attention. Pre-register the interventions.
-Cross-survey transfer (Kepler → TESS, ZTF → PLAsTiCC).
+- Done: band Shapley vs retrain-without-band necessity, which disagree
+  (ρ = −0.26): attribution is not necessity.
+- Next: phase deletion (rise/plateau/decline), phase scrambling, period rescaling
+  by (1+z), band Shapley on the GNN's attention. Pre-register the interventions.
+  Cross-survey transfer (Kepler → TESS, ZTF → PLAsTiCC).
 
 **Stage 4 — forecasting next turning points.**
 Given the first half of a curve, predict the *events* that follow (time, amplitude,
@@ -240,7 +333,9 @@ audit hooks.
   direction physics predicts, above chance.
 
 Stage 0, the Stage 1 smoke test, and Stage 2 are first checks of H1 and H3, on
-synthetic and real light curves. H2 is the open question.
+synthetic and real light curves. The matched-budget gate found no H1 advantage on
+PLAsTiCC at equal node counts, and the necessity audit showed band attribution
+does not track what the model needs (an H3 caveat). H2 is the open question.
 
 ## License and data
 

@@ -5,9 +5,23 @@ from quantification.multiband import (
     BLOCK,
     MultiCurve,
     band_feature_matrix,
+    clean_points,
     shapley_from_values,
     with_band_dropout,
 )
+
+
+def test_clean_points_keeps_trend_drops_spike():
+    # a smooth monotone rise is real signal; one isolated spike is not
+    y = np.array([1.0, 2.0, 4.0, 7.0, 11.0, 16.0, 22.0, 29.0])
+    err = np.full(y.size, 0.5)
+    keep = clean_points(y, err)
+    assert keep.all()
+    y_spike = y.copy()
+    y_spike[4] = 500.0  # inject a catastrophic outlier
+    keep = clean_points(y_spike, err)
+    assert not keep[4]
+    assert keep[[0, -1]].all()  # endpoints always kept
 
 
 def _curve(label: int, bands: dict[int, tuple[np.ndarray, np.ndarray]]) -> MultiCurve:
