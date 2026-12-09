@@ -692,6 +692,82 @@ def fig_tess(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 9: hierarchical GNN
+# --------------------------------------------------------------------------- #
+def fig_gnn(path: Path) -> None:
+    if not (ROOT / "results/gnn.json").exists():
+        return
+    report = json.loads((ROOT / "results/gnn.json").read_text())
+    att = np.load(ROOT / "results/gnn_attention.npz")
+    class_names = report["class_names"]
+    bands = report["bands"]
+    colors = {"graph": BLUE, "hybrid": PEAK}
+
+    fig = plt.figure(figsize=(14.2, 4.5))
+    gs = fig.add_gridspec(
+        1, 3, width_ratios=[1.15, 1.0, 0.8], wspace=0.33,
+        left=0.06, right=0.98, top=0.82, bottom=0.17,
+    )
+
+    ax = fig.add_subplot(gs[0, 0])
+    for variant in ("graph", "hybrid"):
+        run = report["variants"][variant]["runs"][0]
+        ax.plot(run["history"]["val_f1"], color=colors[variant], lw=1.5, label=variant)
+    ax.set_xlabel("epoch")
+    ax.set_ylabel("validation macro F1")
+    ax.legend(fontsize=8)
+    ax.set_title("Validation skill during training (seed 0)", fontsize=10)
+
+    ax = fig.add_subplot(gs[0, 1])
+    attn = att["attn_seed0_hybrid"]
+    y = att["y_seed0_hybrid"]
+    received = np.zeros((len(class_names), len(bands)))
+    for c in range(len(class_names)):
+        m = y == c
+        if m.any():
+            received[c] = attn[m].mean(axis=1).mean(axis=0)  # mean over objects, queries
+    received = received / received.sum(axis=1, keepdims=True)
+    im = ax.imshow(received, cmap="Blues", aspect="auto", vmin=0)
+    for i in range(received.shape[0]):
+        for j in range(received.shape[1]):
+            ax.text(j, i, f"{received[i, j]:.2f}", ha="center", va="center", fontsize=7.5,
+                    color="white" if received[i, j] > 0.6 * received.max() else "#222222")
+    ax.set_xticks(range(len(bands)), bands, fontsize=8)
+    ax.set_yticks(range(len(class_names)), class_names, fontsize=8)
+    ax.set_title("Band attention received (hybrid, seed 0)", fontsize=10)
+    for s in ax.spines.values():
+        s.set_visible(False)
+
+    ax = fig.add_subplot(gs[0, 2])
+    labels = ["GNN\ngraph", "GNN\n+ features", "GBDT\ncolour"]
+    means = [
+        report["variants"]["graph"]["macro_f1"]["mean"],
+        report["variants"]["hybrid"]["macro_f1"]["mean"],
+        report["reference"]["colour_gbdt_mean_over_seeds"],
+    ]
+    per_seed = [
+        report["variants"]["graph"]["macro_f1"]["per_seed"],
+        report["variants"]["hybrid"]["macro_f1"]["per_seed"],
+        [0.802, 0.746, 0.720],
+    ]
+    ax.bar(range(3), means, 0.6, color=[BLUE, PEAK, "#222222"])
+    for i, (m, vals) in enumerate(zip(means, per_seed)):
+        ax.scatter(np.full(len(vals), i), vals, s=12, color="white", edgecolor="#333333", zorder=3, lw=0.6)
+        ax.text(i, m + 0.02, f"{m:.3f}", ha="center", fontsize=9, weight="bold")
+    ax.set_xticks(range(3), labels, fontsize=8.5)
+    ax.set_ylim(0, 0.95)
+    ax.set_ylabel("macro F1")
+    ax.set_title("900 PLAsTiCC objects, 3 seeds", fontsize=10)
+
+    fig.suptitle(
+        "Hierarchical GNN: GINE per band → band attention → head (73k–75k parameters)",
+        fontsize=12,
+    )
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -710,6 +786,7 @@ def main() -> None:
     fig_necessity(out / "fig_necessity.png")
     fig_color(lc, meta, out / "fig_color.png")
     fig_tess(out / "fig_tess.png")
+    fig_gnn(out / "fig_gnn.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

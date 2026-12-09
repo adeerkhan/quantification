@@ -27,6 +27,7 @@ uv run python scripts/gate_dense.py        # the same gate where compression is 
 uv run python scripts/fetch_tess.py        # TESS light curves of GCVS variable stars
 uv run python scripts/gate_tess.py         # the gate on dense real light
 uv run python scripts/audit_necessity.py   # band Shapley vs retrain-without-band
+uv run python scripts/train_gnn.py        # hierarchical GNN vs the feature model
 uv run python scripts/make_figures.py      # LYNX-style figure set
 ```
 
@@ -40,9 +41,10 @@ Outputs:
 - `results/budget_headtohead.json`, `results/dense_gate.json`,
   `results/tess_gate.json` — the gate.
 - `results/color_ablation.json`, `results/necessity.json` — colour ablation, audit.
+- `results/gnn.json`, `results/gnn_attention.npz` — GNN runs and band attention.
 - `results/fig_bands.png`, `fig_pipeline.png`, `fig_performance.png`,
   `fig_attribution.png`, `fig_budget.png`, `fig_necessity.png`, `fig_color.png`,
-  `fig_tess.png`.
+  `fig_tess.png`, `fig_gnn.png`.
 
 ## Pipeline
 
@@ -347,6 +349,30 @@ has little power. What survives is the qualitative point, and it matters for the
 data needs, and the two rankings do not agree.** Audit claims should be phrased
 accordingly.
 
+## Hierarchical GNN: built, and the honest result
+
+The gate on dense real light cleared, so the graph network was built:
+GINE message passing inside each passband graph (3 layers, 64 hidden), one token
+per band (mean-pooled nodes + band embedding + optionally the 26 event features),
+masked multi-head attention across the bands an object actually has, then an MLP
+head. 73k parameters for the graph-only model, 75k with event features. Training
+uses the same 900 objects and split as Stage 2, band dropout 0.2, early stopping
+on a 15% slice of train, three seeds (~6 s per seed on CPU).
+
+| model | macro F1 (3 seeds) |
+| --- | --- |
+| GNN, graph only | 0.604 ± 0.023 |
+| GNN + event features (hybrid) | 0.649 ± 0.008 |
+| colour GBDT (feature model) | **0.756** (0.802 at seed 0) |
+| all-point HVG descriptors | 0.478 |
+
+**Reading.** The GNN works, is tested, and loses: graph structure adds +0.045
+over band tokens alone, but the hybrid is still ~0.1 below the feature GBDT at
+630 training objects. That is the expected failure mode of message passing on
+small data, and it is why the gate came first. The architecture is ready for a
+larger corpus (the TESS curves are the obvious candidate); it is not the
+headline model yet.
+
 ## Repository layout
 
 | Path | Contents |
@@ -359,6 +385,7 @@ accordingly.
 | `src/quantification/plasticc.py` | minimal PLAsTiCC reader (single best band) |
 | `src/quantification/multiband.py` | per-band curves, band features, band dropout, Shapley |
 | `src/quantification/selection.py` | matched-budget node selection, HVG descriptors |
+| `src/quantification/gnn.py` | hierarchical graph network (GINE + band attention) |
 | `scripts/stage0_demo.py` | end-to-end synthetic experiment + figure |
 | `scripts/stage1_smoke.py` | real PLAsTiCC smoke test |
 | `scripts/stage2_multiband.py` | six-band classifier, per-band skill, Shapley |
@@ -368,6 +395,7 @@ accordingly.
 | `scripts/gate_tess.py` | the gate on dense real TESS light |
 | `scripts/ablate_color.py` | paired colour-feature ablation |
 | `scripts/audit_necessity.py` | band Shapley vs retrain-without-band |
+| `scripts/train_gnn.py` | hierarchical GNN vs the feature model |
 | `scripts/make_figures.py` | LYNX-style figure set |
 | `tests/` | visibility correctness, turning points, support gaps, Shapley, selection |
 
