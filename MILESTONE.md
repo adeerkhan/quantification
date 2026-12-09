@@ -1,0 +1,96 @@
+# Milestone: sparse event graphs for light curves (2026-12-09)
+
+Snapshot of what exists, what it shows, what is weak, and what to do next.
+Detailed results live in the main README; this file is the decision view.
+
+## What was built
+
+- **Quantify** (`src/quantification/quantify.py`): robust normalization, noise-aware
+  turning points, support nodes across gaps, natural-visibility edges.
+- **Represent** (`features.py`): 26 interpretable event features per curve, plus
+  a 64-bin dense baseline.
+- **Multi-band** (`multiband.py`): six passbands as channels, band dropout,
+  cross-band colour features, exact band Shapley; `selection.py` adds
+  matched-budget node selection and all-point HVG descriptors.
+- **Models**: gradient-boosted trees (headline), random forest for small N,
+  hierarchical GNN (`gnn.py`: GINE per band → band attention → head).
+- **Experiments**: synthetic near/far demo, PLAsTiCC single-band and six-band,
+  matched-budget gate on PLAsTiCC / dense synthetic / dense real TESS,
+  band-necessity audit, GNN training.
+- **Audits**: waveform deletion (synthetic), band Shapley vs retrain-without-band.
+- **Literature**: validated evidence packet (`outputs/.drafts/`, 12 sources).
+
+## Headline numbers
+
+| Experiment | Result |
+| --- | --- |
+| Synthetic near/far (seed 0) | event 0.994 / 0.736 vs binned 0.873 / 0.721 |
+| PLAsTiCC single band | event 0.759 vs binned 0.664 (chance 0.20) |
+| PLAsTiCC six bands, colour + dropout | **0.802** (event-only 0.737) |
+| PLAsTiCC six bands, clean | 0.761 |
+| Single band alone | 0.44 (Y) … 0.62 (u) |
+| Gate, PLAsTiCC (~6 pts/band) | turning saturates at ~3.3 nodes; uniform wins at higher budgets; all-point 0.696 |
+| Gate, dense synthetic | turning **0.880** vs uniform 0.729 at 10 nodes; ~0.98 at 36–49 vs uniform 0.994 at 80 |
+| Gate, dense TESS (34 curves, 28 stars) | turning **0.699** vs uniform 0.480 at 10 nodes; 0.797 at 80; uniform 0.904 at 160; all-point 0.926 |
+| All-point HVG descriptors | 0.478 on the same PLAsTiCC objects (event features 0.696) |
+| Band Shapley vs retrain necessity | Spearman **ρ = +0.14** (n = 6, p = 0.79); `z` high-Shapley but +0.018 after retrain |
+| Hierarchical GNN | graph 0.604 ± 0.023, hybrid 0.649 ± 0.008 vs GBDT 0.756 (3-seed mean) |
+
+## Analysis: what this says
+
+- **The representation is the win, not the sparsity per se.** Event features beat
+  binned curves everywhere and beat HVG degree descriptors by 0.22 on the same
+  points. Turning points are the best *selector* when curves are dense, and they
+  saturate once all extrema are captured.
+- **Sparsity is regime-dependent.** It pays where there is something to compress
+  (dense synthetic and dense real TESS at low budgets) and is untestable on
+  PLAsTiCC, whose median band has 6 points. Any claim must name the regime.
+- **Small-data GNNs lose.** The graph adds +0.045 over band tokens alone, but
+  630 training objects are not enough for message passing to beat engineered
+  features. That is a data-scale statement, not an architecture verdict.
+- **Attribution is not necessity.** Independent of our model, the literature
+  (S9, S10, S11) establishes that plausible, faithful attributions can fail to
+  identify features a task needs. Our audit reproduces this across models
+  (ρ = −0.26 event-only, +0.14 with colour): no agreement either way.
+- **The specific gap is open.** Searches found no light-curve VG work with
+  matched-budget node selection; the closest prior art (S5) uses all-point
+  HVG/DHVG/W-HVG descriptors on MANTRA. Turning-point-only graphs are used for
+  ECG (S6) but not for light curves.
+
+## What is weak (be suspicious here)
+
+- TESS sample: 28 stars, four broad GCVS bins, mostly one sector per star,
+  ±0.1 fold spread, one-class Mira dropped. It is a first confirmation.
+- TESS labels are catalog bins, not astrophysically vetted per-curve classes.
+- The GNN conclusion is about 900 objects; nothing was tuned after the sweep.
+- The budget gate compares event features only (colour not ablated there).
+- Seed noise on PLAsTiCC is ±0.03; single-split results should not be over-read.
+- PLAsTiCC covers 5 of 14 classes, no redshift; TESS is single-band.
+
+## Next, in order
+
+1. **Scale the TESS corpus** (more GCVS stars per class, 2–3 sectors each, split
+   grouped by star), rerun the gate, then retrain the GNN there. This is the one
+   path that both settles the sparsity claim on real light and gives the GNN
+   enough data. `fetch_tess.py` already resumes and caps disk use.
+2. **Early-time forecasting**: cut at 50%, predict the next turning points
+   (time, amplitude, kind). The representation's home turf and a new capability.
+3. **Harden the attribution protocol** before claiming "auditable": two
+   aggregations, two training runs, retrain a few subsets (S9's recommendation).
+4. **Publish**: add LICENSE, create the GitHub repo (currently local-only).
+5. **Improve the PLAsTiCC model**: 14 classes, per-band `flux_err` features,
+   per-class analysis, and an exact budget-3 comparison at equal realized nodes.
+
+## How to improve the method itself
+
+- **Node selection**: turning points + highest-degree fill was never tried; it
+  could combine the low-budget strength of extrema with the anti-aliasing that
+  uniform sampling adds at larger budgets.
+- **Colour on the graph**: the GNN sees only per-band log median flux; feeding
+  the 15 colour ratios as band-token or edge features is untested.
+- **Models**: test VG descriptors vs GNN on identical graphs at matched data
+  (the literature's own unresolved disagreement, S5 vs S7).
+- **Data**: use `flux_err` as sample weights (implemented, off by default) and
+  as uncertainty-aware edge features.
+- **Audits**: phase deletion/scrambling, period rescaling by (1+z), and a
+  synthetic control where the necessary band is known.
