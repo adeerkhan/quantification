@@ -8,11 +8,10 @@ Every node keeps its time and flux, so a prediction can be audited by deleting o
 warping a physically meaningful region and scoring the curve again.
 
 Status: **Stage 0 + Stage 1 + Stage 2 (multi-band) complete; the matched-budget
-sparsity gate failed on PLAsTiCC but passes on dense synthetic curves at low
-budgets** (see below). The current model is classical (event features +
-gradient-boosted trees); no graph network is built until dense real light
-confirms the sparsity advantage. The Stage 2 sampling was corrected after a
-baseline-length confound.
+sparsity gate failed on PLAsTiCC but passes on dense synthetic and dense real
+(TESS) curves at low budgets** (see below). The current model is classical
+(event features + gradient-boosted trees); the hierarchical graph network is the
+next step. The Stage 2 sampling was corrected after a baseline-length confound.
 
 ## Quick start
 
@@ -25,6 +24,8 @@ uv run python scripts/stage1_smoke.py      # single-band real light curves
 uv run python scripts/stage2_multiband.py  # six bands as channels + Shapley
 uv run python scripts/gate_budget.py       # matched-budget sparsity head-to-head
 uv run python scripts/gate_dense.py        # the same gate where compression is possible
+uv run python scripts/fetch_tess.py        # TESS light curves of GCVS variable stars
+uv run python scripts/gate_tess.py         # the gate on dense real light
 uv run python scripts/audit_necessity.py   # band Shapley vs retrain-without-band
 uv run python scripts/make_figures.py      # LYNX-style figure set
 ```
@@ -36,10 +37,12 @@ Outputs:
 - `results/stage0_metrics.json` — every number reported below, plus feature names.
 - `results/stage2_multiband.json`, `results/stage2_arrays.npz` — band results and
   per-object Shapley values.
-- `results/budget_headtohead.json`, `results/dense_gate.json` — the gate.
+- `results/budget_headtohead.json`, `results/dense_gate.json`,
+  `results/tess_gate.json` — the gate.
 - `results/color_ablation.json`, `results/necessity.json` — colour ablation, audit.
 - `results/fig_bands.png`, `fig_pipeline.png`, `fig_performance.png`,
-  `fig_attribution.png`, `fig_budget.png`, `fig_necessity.png`, `fig_color.png`.
+  `fig_attribution.png`, `fig_budget.png`, `fig_necessity.png`, `fig_color.png`,
+  `fig_tess.png`.
 
 ## Pipeline
 
@@ -276,8 +279,42 @@ uniform sampling reaches only at 80–160 nodes. Past ~49 nodes turning saturate
 (no more extrema) while uniform keeps adding anti-aliasing information, which is
 why uniform eventually edges ahead. So the sparsity claim is regime-dependent:
 it holds on dense curves at the low-budget end, and it cannot be tested on
-PLAsTiCC at all. The missing step is dense *real* light (TESS/Kepler), which is
-also the only version of this that can carry the GNN decision.
+PLAsTiCC at all.
+
+### Dense real light: TESS
+
+The same gate on real dense light. Light curves come from TESS at 120 s cadence
+for GCVS-labeled variable stars, with labels taken from the GCVS catalog via
+HEASARC TAP (Simbad/Vizier are unreachable from this environment). Curves are
+decimated to 2,000 points; cross-validation folds are grouped by star so no
+star leaks between train and test. 34 curves from 28 stars in four classes
+(Cepheid, Delta Scuti, eclipsing, RR Lyrae); a one-curve Mira class is dropped.
+A random forest replaces the GBDT recipe, which collapses to a constant
+prediction at this sample size.
+
+| budget | uniform | degree | turning |
+| --- | --- | --- | --- |
+| 10 | 0.480 ± 0.129 (10) | 0.308 ± 0.128 (10) | **0.699 ± 0.116** (10) |
+| 20 | 0.495 ± 0.126 (20) | 0.581 ± 0.147 (20) | **0.662 ± 0.129** (19.8) |
+| 40 | 0.714 ± 0.137 (40) | 0.631 ± 0.203 (40) | **0.760 ± 0.172** (37.8) |
+| 80 | 0.784 ± 0.153 (80) | 0.521 ± 0.238 (80) | **0.797 ± 0.194** (68.0) |
+| 160 | **0.904 ± 0.114** (160) | 0.679 ± 0.153 (160) | 0.830 ± 0.153 (98.4) |
+
+References: event features on all 2,000 points **0.926 ± 0.103**; 64-bin
+baseline 0.396 ± 0.097; chance 0.25.
+
+**Reading.** On real dense light, turning points are the best selector at every
+cap up to 80 nodes, and the gap is largest where it matters: at 10 nodes (0.5%
+of the samples) they reach 0.699 against 0.480 for uniform sampling, i.e. about
+three quarters of the all-point skill. Uniform only overtakes at 160 nodes, after
+turning has saturated at ~98 extrema. This is the same saturation pattern as the
+dense synthetic check, now on real light with catalog labels. The event
+representation also crushes the binned baseline on these gappy, systematics-heavy
+curves (0.926 vs 0.396 at full length).
+
+Caveats: 28 stars in four broad GCVS classes, one sector per star for most
+stars, ±0.1 fold-to-fold spread from the small sample, and a random forest as the
+classifier. It is a first real-light confirmation, not a benchmark entry.
 
 ## Band-necessity audit: Shapley is not necessity
 
@@ -327,6 +364,8 @@ accordingly.
 | `scripts/stage2_multiband.py` | six-band classifier, per-band skill, Shapley |
 | `scripts/gate_budget.py` | matched-budget sparsity head-to-head |
 | `scripts/gate_dense.py` | the gate on dense synthetic curves |
+| `scripts/fetch_tess.py` | TESS light curves of GCVS variable stars |
+| `scripts/gate_tess.py` | the gate on dense real TESS light |
 | `scripts/ablate_color.py` | paired colour-feature ablation |
 | `scripts/audit_necessity.py` | band Shapley vs retrain-without-band |
 | `scripts/make_figures.py` | LYNX-style figure set |
@@ -346,11 +385,10 @@ accordingly.
 **Stage 2 — multi-band model (done at feature level).**
 - Done: six passbands as channels, band dropout, per-band skill, exact band
   Shapley.
-- Gate: matched-budget head-to-head **failed** on PLAsTiCC (turning points are
-  not sufficient at ~3 nodes/band), so the hierarchical GNN (GINE within a band
-  graph → attention across segments → attention across bands → head) is
-  **deferred** until the sparsity claim is re-tested on dense light curves where
-  there is something to compress.
+- Gate: the matched-budget head-to-head **failed** on PLAsTiCC but **passed on
+  dense synthetic and dense real (TESS) curves at low budgets**, so the
+  hierarchical GNN (GINE within a band graph → attention across segments →
+  attention across bands → head) is now the next step rather than deferred.
 
 **Stage 3 — audits at scale.**
 - Done: band Shapley vs retrain-without-band necessity, which do not agree

@@ -616,6 +616,82 @@ def fig_color(lc, meta, path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 8: TESS dense real light
+# --------------------------------------------------------------------------- #
+def _load_dense(rel_path: str, n_max: int = 2000) -> tuple[np.ndarray, np.ndarray]:
+    data = np.loadtxt(ROOT / rel_path, delimiter=",", skiprows=1)
+    t, y = data[:, 0], data[:, 1]
+    order = np.argsort(t)
+    t, y = t[order], y[order]
+    if t.size > n_max:
+        idx = np.unique(np.round(np.linspace(0, t.size - 1, n_max)).astype(int))
+        t, y = t[idx], y[idx]
+    return t, y
+
+
+def fig_tess(path: Path) -> None:
+    import csv
+
+    from quantification.selection import select
+
+    if not (ROOT / "results/tess_gate.json").exists():
+        return
+    report = json.loads((ROOT / "results/tess_gate.json").read_text())
+    rows = list(csv.DictReader((ROOT / "data/raw/tess/manifest.csv").open()))
+
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
+    _budget_panel(
+        axes[0],
+        report,
+        f"TESS: dense real light ({report['n_stars']} stars, {report['n_curves']} curves)",
+        {
+            "event_all": ("#222222", ":", "event features, all points"),
+            "binned_all": ("#7b6fd0", "--", "64-bin baseline, all points"),
+        },
+    )
+
+    ax = axes[1]
+    row = next(
+        r for r in rows
+        if r["class"] == "RR Lyrae" and r["period"] and np.isfinite(float(r["period"]))
+    )
+    t, y = _load_dense(row["file"])
+    period = float(row["period"])
+    phase = (t / period) % 1.0
+    bins = np.linspace(0, 1, 201)
+    idx = np.clip(np.digitize(phase, bins) - 1, 0, bins.size - 2)
+    grid, folded = [], []
+    for b in range(bins.size - 1):
+        m = idx == b
+        if m.sum() >= 2:
+            grid.append(0.5 * (bins[b] + bins[b + 1]))
+            folded.append(float(np.median(y[m])))
+    grid = np.asarray(grid)
+    folded = np.asarray(folded)
+
+    turn = select(grid, folded, 40, "turning")
+    unif = select(grid, folded, 40, "uniform")
+    ax.scatter(phase, y, s=1.2, color="0.78", zorder=1, rasterized=True)
+    ax.plot(grid, folded, color="#333333", lw=0.9, zorder=2)
+    ax.plot(grid[turn], folded[turn], "^", ms=5, color=PEAK, ls="none", zorder=4,
+            label=f"turning ({turn.size})")
+    ax.plot(grid[unif], folded[unif], "o", ms=4, mfc="white", mec=MUTED, mew=0.9,
+            ls="none", zorder=3, label=f"uniform ({unif.size})")
+    ax.set_xlabel(f"phase  (P = {period:.4f} d)")
+    ax.set_ylabel("normalized flux")
+    ax.set_title(f"{row['name']} ({row['gcvs_type']}), TESS sector {row['sector']}", fontsize=10)
+    ax.legend(fontsize=7.5, loc="upper right")
+
+    fig.suptitle(
+        "Dense real light: the same gate, and what a budget buys on a folded curve",
+        fontsize=12,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -633,6 +709,7 @@ def main() -> None:
     fig_budget(out / "fig_budget.png")
     fig_necessity(out / "fig_necessity.png")
     fig_color(lc, meta, out / "fig_color.png")
+    fig_tess(out / "fig_tess.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
