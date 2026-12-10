@@ -656,7 +656,7 @@ def fig_tess(path: Path) -> None:
     gnn_file = ROOT / "results/gnn_tess.json"
     if gnn_file.exists():
         gnn = json.loads(gnn_file.read_text())["gnn"]
-        ks = sorted(int(k) for k in gnn)
+        ks = sorted(int(k) for k in gnn if int(k) > 0)  # 0 = full graph, not on this axis
         axes[0].errorbar(
             ks,
             [gnn[str(k)]["mean"] for k in ks],

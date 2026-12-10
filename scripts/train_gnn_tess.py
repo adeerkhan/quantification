@@ -31,7 +31,7 @@ from quantification.gnn import BAND_FEATURES, HierarchicalGNN, band_graph, colla
 from quantification.models import macro_f1
 from quantification.selection import select
 
-BUDGETS = (40, 160, 0)  # 0 = the full graph
+BUDGETS = (40, 160, 320, 0)  # 0 = the full graph
 SEEDS = (0, 1, 2)
 N_MAX = 2000
 EPOCHS = 50

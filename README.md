@@ -374,11 +374,12 @@ broken architecture.
 
 The dense TESS graphs show what the GNN is for: it beats the feature model at
 matched budgets (0.774 ± 0.103 vs 0.712 at 40 nodes; 0.810 ± 0.135 vs 0.782 at
-160, four classes) and on the full 2,000-point graphs it reaches **0.952 ± 0.057**
-against **0.860** for all-point event features. The GNN keeps extracting signal
-from density that the hand features saturate on; the turning budget is what caps
-it. The architecture is ready for a larger corpus, and on dense light it is the
-better representation.
+160, four classes), but a 320-node probe adds nothing (0.802): more turning
+points stop helping, while the full 2,000-point graph jumps to **0.952 ± 0.057**
+against **0.860** for all-point event features. The GNN's advantage comes from
+dense sampling, not from more extrema, and the hand features saturate where it
+does not. The architecture is ready for a larger corpus, and on dense light it is
+the better representation.
 
 ## Early-time classification
 
