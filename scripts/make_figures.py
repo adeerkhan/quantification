@@ -892,6 +892,56 @@ def fig_forecast(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 12: intervention audit
+# --------------------------------------------------------------------------- #
+def fig_audit(path: Path) -> None:
+    if not (ROOT / "results/audit_interventions.json").exists():
+        return
+    report = json.loads((ROOT / "results/audit_interventions.json").read_text())
+    names = list(report["interventions"])
+    clean = report["clean"]["macro_f1"]
+    f1 = [report["interventions"][n]["macro_f1"] for n in names]
+
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.3), gridspec_kw={"width_ratios": [1.0, 1.35], "wspace": 0.3})
+
+    ax = axes[0]
+    xs = np.arange(len(names) + 1)
+    colors = ["#222222"] + [PEAK if v < clean - 0.02 else MUTED for v in f1]
+    ax.bar(xs, [clean] + f1, 0.62, color=colors)
+    for i, v in enumerate([clean] + f1):
+        ax.text(i, v + 0.015, f"{v:.3f}", ha="center", fontsize=8)
+    ax.axhline(0.2, color="#999999", ls="--", lw=0.8)
+    ax.set_xticks(xs, ["clean"] + names, rotation=25, ha="right", fontsize=8)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("macro F1 (no retraining)")
+    ax.set_title("Interventions on the trained colour model", fontsize=10)
+
+    ax = axes[1]
+    classes = report["class_names"]
+    mat = np.array(
+        [report["interventions"][n]["per_class_f1"] for n in names]
+    ).T - np.array(report["clean"]["per_class_f1"])[:, None]
+    vmax = float(np.abs(mat).max())
+    im = ax.imshow(mat, cmap="RdBu_r", vmin=-vmax, vmax=vmax, aspect="auto")
+    for i in range(mat.shape[0]):
+        for j in range(mat.shape[1]):
+            ax.text(j, i, f"{mat[i, j]:+.2f}", ha="center", va="center", fontsize=8,
+                    color="white" if abs(mat[i, j]) > 0.6 * vmax else "#222222")
+    ax.set_xticks(range(len(names)), names, rotation=25, ha="right", fontsize=8)
+    ax.set_yticks(range(len(classes)), classes, fontsize=8.5)
+    ax.set_title("Per-class F1 change vs clean", fontsize=10)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
+    cb.ax.tick_params(labelsize=7)
+
+    fig.suptitle("What does the model actually rely on? Intervention audit (900 PLAsTiCC objects)", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -913,6 +963,7 @@ def main() -> None:
     fig_gnn(out / "fig_gnn.png")
     fig_early(out / "fig_early.png")
     fig_forecast(out / "fig_forecast.png")
+    fig_audit(out / "fig_audit.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

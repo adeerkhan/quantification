@@ -447,6 +447,29 @@ are quasi-regular (TESS pulsators: the median interval is already optimal and
 alternation determines the kind). That is a useful boundary for the method, not
 a failure of the implementation.
 
+## Intervention audit: what the model relies on
+
+The colour dropout model is trained once (0.802), then the test curves are
+altered in physically meaningful ways and re-scored with no retraining:
+
+| intervention | macro F1 | Δ | mean true-class p |
+| --- | --- | --- | --- |
+| clean | 0.802 | — | 0.746 |
+| time reversal | 0.722 | −0.080 | 0.675 |
+| timescale × 0.5 | 0.802 | **0.000** | 0.747 |
+| timescale × 2 | 0.802 | **0.000** | 0.747 |
+| rest frame, 1/(1+z) | 0.802 | **0.000** | 0.746 |
+| flux shuffled across times | 0.576 | −0.226 | 0.563 |
+
+**Reading.** The event summary is exactly invariant to time dilation: every time
+feature is relative to the curve's span, so halving, doubling or de-redshifting
+the times changes no prediction at all. That helps H2 (robustness to distance)
+but means duration carries no weight, which costs discriminative power. Time
+reversal costs 0.08, so the model does use rise/decay asymmetry. Shuffling flux
+costs 0.23 but still leaves 0.58, far above chance: part of the skill is the
+ordered event structure and part is marginal/colour statistics that survive
+shuffling.
+
 ## Repository layout
 
 | Path | Contents |
