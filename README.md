@@ -381,6 +381,12 @@ dense sampling, not from more extrema, and the hand features saturate where it
 does not. The architecture is ready for a larger corpus, and on dense light it is
 the better representation.
 
+Transfer was tested and does not work: pretraining the GNN on TESS full graphs
+and fine-tuning on PLAsTiCC gives 0.632 ± 0.028 vs 0.639 ± 0.017 from scratch
+(identical fine-tuning recipe, 3 seeds). Dense-light graph features do not carry
+to sparse multi-band transients, so the data-hunger of the sparse regime is not
+fixed by pretraining elsewhere.
+
 ## Early-time classification
 
 How fast does the evidence accumulate? Truncate each 150-day window at

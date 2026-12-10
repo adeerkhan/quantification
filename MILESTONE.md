@@ -35,6 +35,7 @@ Detailed results live in the main README; this file is the decision view.
 | All-point HVG descriptors | 0.478 on the same PLAsTiCC objects (event features 0.696) |
 | Band Shapley vs retrain necessity | Spearman **ρ = +0.14** (n = 6, p = 0.79); `z` high-Shapley but +0.018 after retrain |
 | Hierarchical GNN | PLAsTiCC: hybrid 0.649 ± 0.008 vs GBDT 0.756. Dense synthetic: 0.964 vs 0.975. Dense TESS: 0.774/0.810/0.802 at 40/160/320 nodes vs 0.712/0.782 features; full graph **0.952 vs 0.860** |
+| TESS → PLAsTiCC transfer | pretrained 0.632 ± 0.028 vs scratch 0.639 ± 0.017: no gain |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 | Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |
 
