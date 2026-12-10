@@ -31,10 +31,10 @@ Detailed results live in the main README; this file is the decision view.
 | Single band alone | 0.44 (Y) … 0.62 (u) |
 | Gate, PLAsTiCC (~6 pts/band) | turning saturates at ~3.3 nodes; uniform wins at higher budgets; all-point 0.696 |
 | Gate, dense synthetic | turning **0.880** vs uniform 0.729 at 10 nodes; ~0.98 at 36–49 vs uniform 0.994 at 80 |
-| Gate, dense TESS (104 curves, 51 stars) | turning **0.591** vs uniform 0.379 at 10 nodes; 0.782 vs 0.747 at 160; all-point 0.860 |
+| Gate, dense TESS (112 curves, 51 stars) | turning **0.628** vs uniform 0.402 at 10 nodes; 0.800 vs 0.775 at 160; all-point 0.857 |
 | All-point HVG descriptors | 0.478 on the same PLAsTiCC objects (event features 0.696) |
 | Band Shapley vs retrain necessity | Spearman **ρ = +0.14** (n = 6, p = 0.79); `z` high-Shapley but +0.018 after retrain |
-| Hierarchical GNN | PLAsTiCC: hybrid 0.649 ± 0.008 vs GBDT 0.756. Dense synthetic: 0.964 vs 0.975. Dense TESS: 0.774/0.810/0.802 at 40/160/320 nodes vs 0.712/0.782 features; full graph **0.952 vs 0.860** |
+| Hierarchical GNN | PLAsTiCC: hybrid 0.649 ± 0.008 vs GBDT 0.756. Dense synthetic: 0.964 vs 0.975. Dense TESS (like-for-like, 4 classes): 0.768/0.839/0.913 vs 0.806/0.834/0.909 at 40/160/full nodes — ties at best |
 | TESS → PLAsTiCC transfer | pretrained 0.632 ± 0.028 vs scratch 0.639 ± 0.017: no gain |
 | Intervention audit | reverse −0.080; stretch / rest-frame **exactly 0** (scale-invariant features); shuffle −0.226 |
 | 13-class PLAsTiCC | clean 0.473, dropout 0.404 (chance 0.077); rare classes collapse, dropout hurts |
@@ -68,17 +68,17 @@ Detailed results live in the main README; this file is the decision view.
   ±0.1 fold spread. Better than the first 28-star pass but still small.
 - TESS labels are catalog bins, not astrophysically vetted per-curve classes.
 - The GNN conclusion on PLAsTiCC is about 900 objects; the TESS comparison has
-  only 101 curves and its GNN-vs-feature gaps (0.03–0.05) are within one σ.
+  only 109 curves and its GNN-vs-feature gaps (0.03–0.05) are within one σ.
 - The budget gate compares event features only (colour not ablated there).
 - Seed noise on PLAsTiCC is ±0.03; single-split results should not be over-read.
 - PLAsTiCC covers 5 of 14 classes, no redshift; TESS is single-band.
 
 ## Next, in order
 
-1. **Scale the TESS corpus** (done to 104 curves / 51 stars), rerun the gate
-   (done: turning leads at every budget), then retrain the GNN there (done:
-   GNN 0.767/0.810 vs features 0.712/0.782). Next: more sectors per star and
-   per-class analysis to tighten ±0.1.
+1. **Scale the TESS corpus** (done to 112 curves / 51 stars), rerun the gate
+   (done: turning leads at every budget but 80), then retrain the GNN there
+   (done: like-for-like it ties the feature model at best). Next: more sectors
+   per star and per-class analysis to tighten ±0.1.
 2. **Early-time forecasting**: done in first form on both regimes. Sparse
    PLAsTiCC: timing predictable (5.05 d MAE vs 12.29), kind not. Dense TESS:
    kind trivial from alternation, timing no better than the median interval.

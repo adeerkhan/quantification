@@ -35,7 +35,7 @@ CLASS_QUERIES = {
     "Delta Sct": "variability_type LIKE 'DSCT%'",
 }
 MAX_MAG = 11.5
-MAX_SECTORS = 1
+MAX_SECTORS = 2
 
 
 def catalog(n_per_class: int) -> list[dict]:

@@ -301,30 +301,32 @@ The same gate on real dense light. Light curves come from TESS at 120 s cadence
 for GCVS-labeled variable stars, with labels taken from the GCVS catalog via
 HEASARC TAP (Simbad/Vizier are unreachable from this environment). Curves are
 decimated to 2,000 points; cross-validation folds are grouped by star so no
-star leaks between train and test. 104 curves from 51 stars in five classes
-(Cepheid, Delta Scuti, eclipsing, Mira, RR Lyrae). A random forest replaces the
-GBDT recipe, which collapses to a constant prediction at this sample size.
+star leaks between train and test. 112 curves from 51 stars in five classes
+(Cepheid, Delta Scuti, eclipsing, Mira, RR Lyrae), second sectors included where
+available. A random forest replaces the GBDT recipe, which collapses to a
+constant prediction at this sample size.
 
 | budget | uniform | degree | turning |
 | --- | --- | --- | --- |
-| 10 | 0.379 ± 0.080 (10) | 0.369 ± 0.097 (10) | **0.591 ± 0.096** (10) |
-| 20 | 0.529 ± 0.116 (20) | 0.544 ± 0.080 (20) | **0.625 ± 0.128** (19.6) |
-| 40 | 0.600 ± 0.083 (40) | 0.509 ± 0.114 (40) | **0.712 ± 0.046** (37.5) |
-| 80 | 0.737 ± 0.113 (80) | 0.629 ± 0.083 (80) | **0.740 ± 0.084** (65.9) |
-| 160 | 0.747 ± 0.101 (160) | 0.643 ± 0.102 (160) | **0.782 ± 0.078** (95.7) |
+| 10 | 0.402 ± 0.073 (10) | 0.395 ± 0.079 (10) | **0.628 ± 0.101** (10) |
+| 20 | 0.500 ± 0.090 (20) | 0.623 ± 0.073 (20) | **0.661 ± 0.116** (19.6) |
+| 40 | 0.618 ± 0.101 (40) | 0.609 ± 0.116 (40) | **0.729 ± 0.097** (37.6) |
+| 80 | **0.749 ± 0.115** (80) | 0.699 ± 0.089 (80) | 0.742 ± 0.124 (66.2) |
+| 160 | 0.775 ± 0.079 (160) | 0.691 ± 0.086 (160) | **0.800 ± 0.113** (97.4) |
 
-References: event features on all 2,000 points **0.860 ± 0.109**; 64-bin
-baseline 0.472 ± 0.100; chance 0.20.
+References: event features on all 2,000 points **0.857 ± 0.098**; 64-bin
+baseline 0.482 ± 0.076; chance 0.20.
 
 **Reading.** On real dense light, turning points are the best selector at every
-cap: at 10 nodes (0.5% of the samples) they reach 0.591 against 0.379 for
-uniform sampling, and they still lead at 160 nodes (0.782 vs 0.747). The gap is
-largest where it matters, at small budgets. The event representation also
-crushes the binned baseline on these gappy, systematics-heavy curves (0.860 vs
-0.472 at full length). The ordering matches the dense synthetic check; the
-absolute level is lower here because the real set is harder and larger.
+cap except a hairline loss at 80 nodes: at 10 nodes (0.5% of the samples) they
+reach 0.628 against 0.402 for uniform sampling, and they lead at 160 (0.800 vs
+0.775). The gap is largest where it matters, at small budgets. The event
+representation also crushes the binned baseline on these gappy,
+systematics-heavy curves (0.857 vs 0.482 at full length). The ordering matches
+the dense synthetic check; the absolute level is lower here because the real set
+is harder.
 
-Caveats: 51 stars in five broad GCVS classes, about one sector per star, ±0.1
+Caveats: 51 stars in five broad GCVS classes, one to two sectors per star, ±0.1
 fold-to-fold spread from the sample size, and a random forest as the classifier.
 It is a real-light confirmation, not a benchmark entry.
 
@@ -376,22 +378,15 @@ on a 15% slice of train, three seeds (~6 s per seed on CPU).
 | colour GBDT (feature model) | **0.756** (0.802 at seed 0) |
 | all-point HVG descriptors | 0.478 |
 
-**Reading.** The GNN works, is tested, and loses: graph structure adds +0.045
-over band tokens alone, but the hybrid is still ~0.1 below the feature GBDT at
-630 training objects. That is the expected failure mode of message passing on
-small data, and it is why the gate came first. On 720 dense synthetic curves it
-reaches **0.958/0.964** against 0.980/0.975 for features at the same graphs, so
-with ample data the two are close and the PLAsTiCC gap is data scale, not a
-broken architecture.
-
-The dense TESS graphs show what the GNN is for: it beats the feature model at
-matched budgets (0.774 ± 0.103 vs 0.712 at 40 nodes; 0.810 ± 0.135 vs 0.782 at
-160, four classes), but a 320-node probe adds nothing (0.802): more turning
-points stop helping, while the full 2,000-point graph jumps to **0.952 ± 0.057**
-against **0.860** for all-point event features. The GNN's advantage comes from
-dense sampling, not from more extrema, and the hand features saturate where it
-does not. The architecture is ready for a larger corpus, and on dense light it is
-the better representation.
+**Reading.** The GNN works, is tested, and does not beat the feature model
+anywhere. PLAsTiCC: hybrid 0.649 ± 0.008 vs 0.756. Dense synthetic: 0.964 vs
+0.975. Dense TESS, on exactly the same 109 curves and four classes: 0.768 vs
+0.806 at 40 nodes, 0.839 vs 0.834 at 160, and 0.913 vs 0.909 on the full graph —
+ties at best. An earlier apparent TESS win disappeared once the feature
+reference was recomputed on the GNN's own class set (the five-class reference is
+harder). The GNN is a working architecture without a demonstrated advantage; the
+feature model stays the default, and the GNN's data hunger on PLAsTiCC is the
+only clear verdict.
 
 Transfer was tested and does not work: pretraining the GNN on TESS full graphs
 and fine-tuning on PLAsTiCC gives 0.632 ± 0.028 vs 0.639 ± 0.017 from scratch
