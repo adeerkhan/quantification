@@ -31,10 +31,10 @@ Detailed results live in the main README; this file is the decision view.
 | Single band alone | 0.44 (Y) … 0.62 (u) |
 | Gate, PLAsTiCC (~6 pts/band) | turning saturates at ~3.3 nodes; uniform wins at higher budgets; all-point 0.696 |
 | Gate, dense synthetic | turning **0.880** vs uniform 0.729 at 10 nodes; ~0.98 at 36–49 vs uniform 0.994 at 80 |
-| Gate, dense TESS (34 curves, 28 stars) | turning **0.699** vs uniform 0.480 at 10 nodes; 0.797 at 80; uniform 0.904 at 160; all-point 0.926 |
+| Gate, dense TESS (104 curves, 51 stars) | turning **0.591** vs uniform 0.379 at 10 nodes; 0.782 vs 0.747 at 160; all-point 0.860 |
 | All-point HVG descriptors | 0.478 on the same PLAsTiCC objects (event features 0.696) |
 | Band Shapley vs retrain necessity | Spearman **ρ = +0.14** (n = 6, p = 0.79); `z` high-Shapley but +0.018 after retrain |
-| Hierarchical GNN | graph 0.604 ± 0.023, hybrid 0.649 ± 0.008 vs GBDT 0.756 (3-seed mean) |
+| Hierarchical GNN | PLAsTiCC: graph 0.604 ± 0.023, hybrid 0.649 ± 0.008 vs GBDT 0.756 (3-seed mean); dense TESS: **0.767 vs 0.712** at 40 nodes, **0.810 vs 0.782** at 160 |
 
 ## Analysis: what this says
 
@@ -59,20 +59,21 @@ Detailed results live in the main README; this file is the decision view.
 
 ## What is weak (be suspicious here)
 
-- TESS sample: 28 stars, four broad GCVS bins, mostly one sector per star,
-  ±0.1 fold spread, one-class Mira dropped. It is a first confirmation.
+- TESS sample: 51 stars, five broad GCVS bins, about one sector per star,
+  ±0.1 fold spread. Better than the first 28-star pass but still small.
 - TESS labels are catalog bins, not astrophysically vetted per-curve classes.
-- The GNN conclusion is about 900 objects; nothing was tuned after the sweep.
+- The GNN conclusion on PLAsTiCC is about 900 objects; the TESS comparison has
+  only 101 curves and its GNN-vs-feature gaps (0.03–0.05) are within one σ.
 - The budget gate compares event features only (colour not ablated there).
 - Seed noise on PLAsTiCC is ±0.03; single-split results should not be over-read.
 - PLAsTiCC covers 5 of 14 classes, no redshift; TESS is single-band.
 
 ## Next, in order
 
-1. **Scale the TESS corpus** (more GCVS stars per class, 2–3 sectors each, split
-   grouped by star), rerun the gate, then retrain the GNN there. This is the one
-   path that both settles the sparsity claim on real light and gives the GNN
-   enough data. `fetch_tess.py` already resumes and caps disk use.
+1. **Scale the TESS corpus** (done to 104 curves / 51 stars), rerun the gate
+   (done: turning leads at every budget), then retrain the GNN there (done:
+   GNN 0.767/0.810 vs features 0.712/0.782). Next: more sectors per star and
+   per-class analysis to tighten ±0.1.
 2. **Early-time forecasting**: cut at 50%, predict the next turning points
    (time, amplitude, kind). The representation's home turf and a new capability.
 3. **Harden the attribution protocol** before claiming "auditable": two

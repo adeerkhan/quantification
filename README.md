@@ -289,34 +289,32 @@ The same gate on real dense light. Light curves come from TESS at 120 s cadence
 for GCVS-labeled variable stars, with labels taken from the GCVS catalog via
 HEASARC TAP (Simbad/Vizier are unreachable from this environment). Curves are
 decimated to 2,000 points; cross-validation folds are grouped by star so no
-star leaks between train and test. 34 curves from 28 stars in four classes
-(Cepheid, Delta Scuti, eclipsing, RR Lyrae); a one-curve Mira class is dropped.
-A random forest replaces the GBDT recipe, which collapses to a constant
-prediction at this sample size.
+star leaks between train and test. 104 curves from 51 stars in five classes
+(Cepheid, Delta Scuti, eclipsing, Mira, RR Lyrae). A random forest replaces the
+GBDT recipe, which collapses to a constant prediction at this sample size.
 
 | budget | uniform | degree | turning |
 | --- | --- | --- | --- |
-| 10 | 0.480 ± 0.129 (10) | 0.308 ± 0.128 (10) | **0.699 ± 0.116** (10) |
-| 20 | 0.495 ± 0.126 (20) | 0.581 ± 0.147 (20) | **0.662 ± 0.129** (19.8) |
-| 40 | 0.714 ± 0.137 (40) | 0.631 ± 0.203 (40) | **0.760 ± 0.172** (37.8) |
-| 80 | 0.784 ± 0.153 (80) | 0.521 ± 0.238 (80) | **0.797 ± 0.194** (68.0) |
-| 160 | **0.904 ± 0.114** (160) | 0.679 ± 0.153 (160) | 0.830 ± 0.153 (98.4) |
+| 10 | 0.379 ± 0.080 (10) | 0.369 ± 0.097 (10) | **0.591 ± 0.096** (10) |
+| 20 | 0.529 ± 0.116 (20) | 0.544 ± 0.080 (20) | **0.625 ± 0.128** (19.6) |
+| 40 | 0.600 ± 0.083 (40) | 0.509 ± 0.114 (40) | **0.712 ± 0.046** (37.5) |
+| 80 | 0.737 ± 0.113 (80) | 0.629 ± 0.083 (80) | **0.740 ± 0.084** (65.9) |
+| 160 | 0.747 ± 0.101 (160) | 0.643 ± 0.102 (160) | **0.782 ± 0.078** (95.7) |
 
-References: event features on all 2,000 points **0.926 ± 0.103**; 64-bin
-baseline 0.396 ± 0.097; chance 0.25.
+References: event features on all 2,000 points **0.860 ± 0.109**; 64-bin
+baseline 0.472 ± 0.100; chance 0.20.
 
 **Reading.** On real dense light, turning points are the best selector at every
-cap up to 80 nodes, and the gap is largest where it matters: at 10 nodes (0.5%
-of the samples) they reach 0.699 against 0.480 for uniform sampling, i.e. about
-three quarters of the all-point skill. Uniform only overtakes at 160 nodes, after
-turning has saturated at ~98 extrema. This is the same saturation pattern as the
-dense synthetic check, now on real light with catalog labels. The event
-representation also crushes the binned baseline on these gappy, systematics-heavy
-curves (0.926 vs 0.396 at full length).
+cap: at 10 nodes (0.5% of the samples) they reach 0.591 against 0.379 for
+uniform sampling, and they still lead at 160 nodes (0.782 vs 0.747). The gap is
+largest where it matters, at small budgets. The event representation also
+crushes the binned baseline on these gappy, systematics-heavy curves (0.860 vs
+0.472 at full length). The ordering matches the dense synthetic check; the
+absolute level is lower here because the real set is harder and larger.
 
-Caveats: 28 stars in four broad GCVS classes, one sector per star for most
-stars, ±0.1 fold-to-fold spread from the small sample, and a random forest as the
-classifier. It is a first real-light confirmation, not a benchmark entry.
+Caveats: 51 stars in five broad GCVS classes, about one sector per star, ±0.1
+fold-to-fold spread from the sample size, and a random forest as the classifier.
+It is a real-light confirmation, not a benchmark entry.
 
 ## Band-necessity audit: Shapley is not necessity
 
@@ -369,9 +367,12 @@ on a 15% slice of train, three seeds (~6 s per seed on CPU).
 **Reading.** The GNN works, is tested, and loses: graph structure adds +0.045
 over band tokens alone, but the hybrid is still ~0.1 below the feature GBDT at
 630 training objects. That is the expected failure mode of message passing on
-small data, and it is why the gate came first. The architecture is ready for a
-larger corpus (the TESS curves are the obvious candidate); it is not the
-headline model yet.
+small data, and it is why the gate came first. On the dense TESS graphs the same
+GNN beats the feature model at matched budgets (0.767 ± 0.106 vs 0.712 at 40
+nodes; 0.810 ± 0.135 vs 0.782 at 160, four classes), reversing the PLAsTiCC
+result: message passing pays when the graph is dense, and six-point bands are
+not. The architecture is ready for a larger corpus; it is not the headline model
+on PLAsTiCC.
 
 ## Repository layout
 

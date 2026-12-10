@@ -11,6 +11,8 @@ Usage:  uv run python scripts/fetch_tess.py [n_per_class]
 
 from __future__ import annotations
 
+import shutil
+import socket
 import sys
 import warnings
 from pathlib import Path
@@ -22,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/raw/tess"
 SCRATCH = Path("/tmp/opencode/tess_dl")
 TAP = "https://heasarc.gsfc.nasa.gov/xamin/vo/tap"
+socket.setdefaulttimeout(120)
 
 # GCVS variability types grouped into the classes we compare.
 CLASS_QUERIES = {
@@ -72,6 +75,18 @@ def _plain(a) -> np.ndarray:
     return data
 
 
+def _write_manifest(manifest: list[dict]) -> None:
+    """Persist after every download so a cancelled run still resumes."""
+    if not manifest:
+        return
+    import csv
+
+    with (OUT / "manifest.csv").open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(manifest[0]))
+        writer.writeheader()
+        writer.writerows(manifest)
+
+
 def main() -> None:
     n_per_class = int(sys.argv[1]) if len(sys.argv) > 1 else 8
     warnings.filterwarnings("ignore")
@@ -91,15 +106,32 @@ def main() -> None:
             manifest = list(_csv.DictReader(fh))
         manifest = [{k: (float(v) if k in ("ra", "dec", "max_mag", "period") else int(v) if k in ("sector", "n") else v) for k, v in r.items()} for r in manifest]
     done = {(r["name"], r["sector"]) for r in manifest}
+    # recover files a cancelled run wrote but never recorded
+    cat_by_name = {row["name"]: row for row in rows}
+    for path in sorted(OUT.rglob("*.csv")):
+        if path.name == "manifest.csv" or "_s" not in path.stem:
+            continue
+        name, sector = path.stem.rsplit("_s", 1)
+        name = name.replace("_", " ")
+        if name not in cat_by_name or not sector.isdigit() or (name, int(sector)) in done:
+            continue
+        with path.open() as fh:
+            n = sum(1 for _ in fh) - 1
+        manifest.append({**cat_by_name[name], "sector": int(sector), "file": str(path.relative_to(ROOT)), "n": n})
+        done.add((name, int(sector)))
+    _write_manifest(manifest)
+    print(f"resuming with {len(done)} curves already on disk", flush=True)
     for k, row in enumerate(rows):
+        if sum(1 for n, _ in done if n == row["name"]) >= MAX_SECTORS:
+            continue
         target = SkyCoord(row["ra"], row["dec"], unit="deg")
         try:
             found = lk.search_lightcurve(target, mission="TESS", exptime=120)
         except Exception as exc:  # noqa: BLE001
-            print(f"[{k}] {row['name']}: search failed ({exc})")
+            print(f"[{k}] {row['name']}: search failed ({exc})", flush=True)
             continue
         if len(found) == 0:
-            print(f"[{k}] {row['name']}: no TESS 120s data")
+            print(f"[{k}] {row['name']}: no TESS 120s data", flush=True)
             continue
         seen = set()
         for item in found:
@@ -116,8 +148,6 @@ def main() -> None:
             except Exception:  # noqa: BLE001
                 continue
             finally:
-                import shutil
-
                 shutil.rmtree(SCRATCH, ignore_errors=True)
             lc = lc.remove_nans().normalize()
             if len(lc) < 100:
@@ -138,17 +168,11 @@ def main() -> None:
                 comments="",
             )
             manifest.append({**row, "sector": sector, "file": str(path.relative_to(ROOT)), "n": int(ok.sum())})
-            print(f"[{k}] {row['name']} s{sector}: {int(ok.sum())} points")
+            _write_manifest(manifest)
+            print(f"[{k}] {row['name']} s{sector}: {int(ok.sum())} points", flush=True)
             if len(seen) >= MAX_SECTORS:
                 break
 
-    import csv
-
-    if manifest:
-        with (OUT / "manifest.csv").open("w", newline="") as fh:
-            writer = csv.DictWriter(fh, fieldnames=list(manifest[0]))
-            writer.writeheader()
-            writer.writerows(manifest)
     print(f"manifest holds {len(manifest)} light curves -> {OUT / 'manifest.csv'}")
 
 

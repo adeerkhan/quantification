@@ -650,6 +650,18 @@ def fig_tess(path: Path) -> None:
             "binned_all": ("#7b6fd0", "--", "64-bin baseline, all points"),
         },
     )
+    gnn_file = ROOT / "results/gnn_tess.json"
+    if gnn_file.exists():
+        gnn = json.loads(gnn_file.read_text())["gnn"]
+        ks = sorted(int(k) for k in gnn)
+        axes[0].errorbar(
+            ks,
+            [gnn[str(k)]["mean"] for k in ks],
+            yerr=[gnn[str(k)]["std"] for k in ks],
+            marker="D", ms=5, lw=0, elinewidth=1.0, capsize=2.5, color="#222222",
+            label="GNN, same graphs",
+        )
+        axes[0].legend(fontsize=7.2, loc="lower right")
 
     ax = axes[1]
     row = next(
