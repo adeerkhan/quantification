@@ -637,8 +637,11 @@ def fig_tess(path: Path) -> None:
 
     if not (ROOT / "results/tess_gate.json").exists():
         return
+    manifest = ROOT / "data/raw/tess/manifest.csv"
+    if not manifest.exists():
+        return
     report = json.loads((ROOT / "results/tess_gate.json").read_text())
-    rows = list(csv.DictReader((ROOT / "data/raw/tess/manifest.csv").open()))
+    rows = list(csv.DictReader(manifest.open()))
 
     fig, axes = plt.subplots(1, 2, figsize=(12.6, 4.4))
     _budget_panel(
@@ -780,6 +783,50 @@ def fig_gnn(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 10: early-time classification
+# --------------------------------------------------------------------------- #
+def fig_early(path: Path) -> None:
+    if not (ROOT / "results/early_classify.json").exists():
+        return
+    report = json.loads((ROOT / "results/early_classify.json").read_text())
+    fracs = report["fractions"]
+    xs = [100.0 * f for f in fracs]
+    mean = [report["macro_f1"][str(f)]["mean"] for f in fracs]
+    sd = [report["macro_f1"][str(f)]["std"] for f in fracs]
+
+    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.2), gridspec_kw={"wspace": 0.28})
+    ax = axes[0]
+    ax.errorbar(xs, mean, yerr=sd, marker="o", ms=5, lw=1.6, capsize=3, color=PEAK)
+    for x, m, f in zip(xs, mean, fracs):
+        pts = report["mean_points_per_object"][str(f)]
+        bands = report["mean_bands_per_object"][str(f)]
+        ax.annotate(f"{pts:.0f} pts\n{bands:.1f} bands", (x, m), textcoords="offset points",
+                    xytext=(6, -18), fontsize=7.5, color="#444444")
+    ax.set_xlabel("fraction of the 150-day window observed (%)")
+    ax.set_ylabel("macro F1 (band dropout)")
+    ax.set_xticks(xs)
+    ax.set_ylim(0, 0.9)
+    ax.set_title("Skill accumulates with the window", fontsize=10)
+
+    ax = axes[1]
+    per_class = report["per_class_f1_seed0"]
+    for c, name in enumerate(report["class_names"]):
+        vals = [per_class[str(f)][c] for f in fracs]
+        ax.plot(xs, vals, marker="o", ms=3.5, lw=1.3, label=name)
+    ax.set_xlabel("fraction of the window observed (%)")
+    ax.set_ylabel("per-class F1 (seed 0)")
+    ax.set_xticks(xs)
+    ax.set_ylim(0, 1.0)
+    ax.legend(fontsize=7.5, ncol=2, loc="upper left")
+    ax.set_title("Which classes need the full window?", fontsize=10)
+
+    fig.suptitle("Early-time classification on 900 PLAsTiCC objects (mean ± s.d., 3 seeds)", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -799,6 +846,7 @@ def main() -> None:
     fig_color(lc, meta, out / "fig_color.png")
     fig_tess(out / "fig_tess.png")
     fig_gnn(out / "fig_gnn.png")
+    fig_early(out / "fig_early.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

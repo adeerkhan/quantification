@@ -35,6 +35,7 @@ Detailed results live in the main README; this file is the decision view.
 | All-point HVG descriptors | 0.478 on the same PLAsTiCC objects (event features 0.696) |
 | Band Shapley vs retrain necessity | Spearman **ρ = +0.14** (n = 6, p = 0.79); `z` high-Shapley but +0.018 after retrain |
 | Hierarchical GNN | PLAsTiCC: graph 0.604 ± 0.023, hybrid 0.649 ± 0.008 vs GBDT 0.756 (3-seed mean); dense TESS: **0.767 vs 0.712** at 40 nodes, **0.810 vs 0.782** at 160 |
+| Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 
 ## Analysis: what this says
 
@@ -74,8 +75,9 @@ Detailed results live in the main README; this file is the decision view.
    (done: turning leads at every budget), then retrain the GNN there (done:
    GNN 0.767/0.810 vs features 0.712/0.782). Next: more sectors per star and
    per-class analysis to tighten ±0.1.
-2. **Early-time forecasting**: cut at 50%, predict the next turning points
-   (time, amplitude, kind). The representation's home turf and a new capability.
+2. **Early-time forecasting**: classification from a prefix is done (0.52 at the
+   peak cut, 0.76 with the full window); next is forecasting the *next turning
+   points* (time, amplitude, kind) from the prefix.
 3. **Harden the attribution protocol** before claiming "auditable": two
    aggregations, two training runs, retrain a few subsets (S9's recommendation).
 4. **Publish**: add LICENSE, create the GitHub repo (currently local-only).

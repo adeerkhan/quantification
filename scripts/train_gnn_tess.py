@@ -38,8 +38,12 @@ EPOCHS = 50
 MANIFEST = ROOT / "data/raw/tess/manifest.csv"
 
 
-def _load(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    data = np.loadtxt(ROOT / path, delimiter=",", skiprows=1)
+def _load(path: Path) -> tuple[np.ndarray, np.ndarray] | None:
+    try:
+        data = np.loadtxt(ROOT / path, delimiter=",", skiprows=1)
+    except Exception:  # noqa: BLE001 - one bad file must not kill the run
+        print(f"  skipping unreadable {path}")
+        return None
     t, y = data[:, 0], data[:, 1]
     order = np.argsort(t)
     t, y = t[order], y[order]
@@ -89,7 +93,13 @@ def main() -> None:
     rows = [r for r in rows if r["class"] in kept]
     classes = sorted(kept)
     label_of = {c: i for i, c in enumerate(classes)}
-    curves = [(r["name"], label_of[r["class"]], *_load(Path(r["file"]))) for r in rows]
+    curves = []
+    for r in rows:
+        loaded = _load(Path(r["file"]))
+        if loaded is None:
+            continue
+        t, y = loaded
+        curves.append((r["name"], label_of[r["class"]], t, y))
     y = np.array([c[1] for c in curves])
     groups = np.array([c[0] for c in curves])
     print(f"{len(curves)} curves, {len(set(groups))} stars, classes {classes}")

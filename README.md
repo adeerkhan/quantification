@@ -374,6 +374,26 @@ result: message passing pays when the graph is dense, and six-point bands are
 not. The architecture is ready for a larger corpus; it is not the headline model
 on PLAsTiCC.
 
+## Early-time classification
+
+How fast does the evidence accumulate? Truncate each 150-day window at
+25/50/75/100% of its span, rebuild features (colour and counts included) from
+the prefix, and score the same dropout model, 3 seeds:
+
+| fraction | points/object | bands/object | macro F1 |
+| --- | --- | --- | --- |
+| 25% | 6.0 | 1.7 | 0.396 ± 0.031 |
+| 50% | 14.4 | 2.9 | 0.519 ± 0.024 |
+| 75% | 22.2 | 3.5 | 0.577 ± 0.030 |
+| 100% | 35.5 | 4.5 | **0.756 ± 0.034** |
+
+Skill accumulates roughly steadily; there is no early plateau. At the halfway
+cut (near the brightest point) we already hold ~69% of the final skill, and the
+largest single jump is the last quarter, the post-peak decline, where
+supernova types separate. Caveat: the cut is a fraction of the peak-centered
+window, so this measures "predict the rest given up to the peak", not blind
+early detection.
+
 ## Repository layout
 
 | Path | Contents |

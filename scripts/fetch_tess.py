@@ -167,6 +167,12 @@ def main() -> None:
                 header="time,flux",
                 comments="",
             )
+            try:  # a truncated write (full disk) must never enter the dataset
+                np.loadtxt(path, delimiter=",", skiprows=1)
+            except Exception:  # noqa: BLE001
+                path.unlink(missing_ok=True)
+                print(f"[{k}] {row['name']} s{sector}: corrupt write, skipped", flush=True)
+                continue
             manifest.append({**row, "sector": sector, "file": str(path.relative_to(ROOT)), "n": int(ok.sum())})
             _write_manifest(manifest)
             print(f"[{k}] {row['name']} s{sector}: {int(ok.sum())} points", flush=True)

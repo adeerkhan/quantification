@@ -42,8 +42,12 @@ def _model(seed: int) -> RandomForestClassifier:
     return RandomForestClassifier(n_estimators=400, random_state=seed)
 
 
-def _load(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    data = np.loadtxt(ROOT / path, delimiter=",", skiprows=1)
+def _load(path: Path) -> tuple[np.ndarray, np.ndarray] | None:
+    try:
+        data = np.loadtxt(ROOT / path, delimiter=",", skiprows=1)
+    except Exception:  # noqa: BLE001 - one bad file must not kill the run
+        print(f"  skipping unreadable {path}")
+        return None
     t, y = data[:, 0], data[:, 1]
     order = np.argsort(t)
     t, y = t[order], y[order]
@@ -90,7 +94,10 @@ def main() -> None:
 
     curves = []
     for r in rows:
-        t, y = _load(Path(r["file"]))
+        loaded = _load(Path(r["file"]))
+        if loaded is None:
+            continue
+        t, y = loaded
         curves.append((r["name"], label_of[r["class"]], t, y))
     labels = np.array([c[1] for c in curves])
     groups = np.array([c[0] for c in curves])
