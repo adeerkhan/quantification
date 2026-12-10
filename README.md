@@ -511,8 +511,15 @@ Features are the single-channel event summary of each curve.
 bandpasses about 2× above chance without any adaptation, which is a real H2
 signal. But pooling the surveys *hurts* the Kepler score (0.828 vs 0.879): the
 TESS feature distribution pulls the model away from Kepler's, so naive mixing is
-worse than using the target survey alone. Domain adaptation or survey-wise
-normalization would be the fix, not more data from the wrong instrument.
+worse than using the target survey alone.
+
+Per-survey z-scoring (unsupervised, no labels; in-survey scores are unchanged
+because trees are invariant to monotone transforms) does not fix it cleanly:
+pooling improves to 0.868 (still below Kepler-only 0.879) while zero-shot
+transfer *drops* from 0.478 to 0.325. The cross-survey shift is not a simple
+location/scale shift, so real domain adaptation (not standardization) is what
+the transfer result calls for. The practical rule stands: use the target
+survey's own data; mixing surveys needs explicit adaptation.
 
 ## Data
 

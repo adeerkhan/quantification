@@ -156,6 +156,30 @@ def main() -> None:
         scores.append(macro_f1(yk[te], m.predict(feats["Kepler"][te])))
     report["both_to_kepler_cv"] = float(np.mean(scores))
 
+    # 4. per-survey standardization: unsupervised domain adaptation, no labels
+    zf = {name: (v - v.mean(0)) / (v.std(0) + 1e-9) for name, v in feats.items()}
+    norm: dict = {
+        "tess_cv": grouped_cv(zf["TESS"], ys["TESS"], groups["TESS"]),
+        "kepler_cv": grouped_cv(zf["Kepler"], yk, groups["Kepler"]),
+    }
+    model_z = RandomForestClassifier(n_estimators=400, random_state=0).fit(
+        zf["TESS"], ys["TESS"]
+    )
+    pred_z = model_z.predict(zf["Kepler"])
+    norm["tess_to_kepler"] = {
+        "macro_f1_present_classes": macro_f1(ys["Kepler"], pred_z),
+        "accuracy": float(np.mean(pred_z == ys["Kepler"])),
+    }
+    scores_z = []
+    cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=0)
+    for tr, te in cv.split(zf["Kepler"], yk, groups["Kepler"]):
+        x = np.vstack([zf["TESS"][shared], zf["Kepler"][tr]])
+        yy = np.concatenate([ys_tess_shared, yk[tr]])
+        m = RandomForestClassifier(n_estimators=400, random_state=0).fit(x, yy)
+        scores_z.append(macro_f1(yk[te], m.predict(zf["Kepler"][te])))
+    norm["both_to_kepler_cv"] = float(np.mean(scores_z))
+    report["normalized"] = norm
+
     report["runtime_s"] = time.perf_counter() - t0
     (ROOT / "results/transfer_survey.json").write_text(json.dumps(report, indent=2))
     print(json.dumps({k: v for k, v in report.items() if k != "runtime_s"}, indent=2))

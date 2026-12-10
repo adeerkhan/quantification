@@ -30,5 +30,14 @@
     "accuracy": 0.5421686746987951
   },
   "both_to_kepler_cv": 0.8275864760239761,
-  "runtime_s": 3.8867675220026285
+  "normalized": {
+    "tess_cv": 0.8446086493784702,
+    "kepler_cv": 0.8785409035409036,
+    "tess_to_kepler": {
+      "macro_f1_present_classes": 0.32539184952978056,
+      "accuracy": 0.37349397590361444
+    },
+    "both_to_kepler_cv": 0.8675973332223332
+  },
+  "runtime_s": 6.9740054279973265
 }

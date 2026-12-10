@@ -1005,28 +1005,40 @@ def fig_transfer(path: Path) -> None:
     if not (ROOT / "results/transfer_survey.json").exists():
         return
     report = json.loads((ROOT / "results/transfer_survey.json").read_text())
-    labels = ["TESS\nin-survey", "Kepler\nin-survey", "TESS→Kepler\nzero-shot", "both→Kepler\npooled"]
+    norm = report.get("normalized", {})
+    labels = [
+        "TESS\nin-survey", "Kepler\nin-survey",
+        "TESS→Kepler\nzero-shot", "zero-shot\nz-scored",
+        "both→Kepler\npooled", "pooled\nz-scored",
+    ]
     values = [
         report["tess_cv"],
         report["kepler_cv"],
         report["tess_to_kepler"]["macro_f1_present_classes"],
+        norm.get("tess_to_kepler", {}).get("macro_f1_present_classes", np.nan),
         report["both_to_kepler_cv"],
+        norm.get("both_to_kepler_cv", np.nan),
     ]
     chance = report["tess_to_kepler"]["chance"]
 
-    fig, ax = plt.subplots(figsize=(7.4, 4.2))
-    colors = [MUTED, MUTED, PEAK, BLUE]
-    ax.bar(range(len(values)), values, 0.6, color=colors)
+    fig, ax = plt.subplots(figsize=(9.0, 4.2))
+    colors = [MUTED, MUTED, PEAK, PEAK, BLUE, BLUE]
+    alphas = [1.0, 1.0, 1.0, 0.45, 1.0, 0.45]
+    bars = ax.bar(range(len(values)), values, 0.62)
+    for bar, col, alpha in zip(bars, colors, alphas):
+        bar.set_color(col)
+        bar.set_alpha(alpha)
     for i, v in enumerate(values):
-        ax.text(i, v + 0.015, f"{v:.3f}", ha="center", fontsize=9, weight="bold")
+        ax.text(i, v + 0.015, f"{v:.3f}", ha="center", fontsize=8.5, weight="bold")
     ax.axhline(chance, color="#999999", ls="--", lw=0.9, label=f"chance ({chance:.2f})")
-    ax.set_xticks(range(len(labels)), labels, fontsize=8.5)
+    ax.set_xticks(range(len(labels)), labels, fontsize=7.8)
     ax.set_ylim(0, 1.0)
     ax.set_ylabel("macro F1")
     ax.legend(fontsize=8)
     ax.set_title(
-        f"Cross-survey transfer: TESS {report['counts']['TESS']} curves → Kepler {report['counts']['Kepler']} curves",
-        fontsize=10,
+        f"Cross-survey transfer: TESS {report['counts']['TESS']} curves → Kepler {report['counts']['Kepler']} curves "
+        "(faded = per-survey z-scored)",
+        fontsize=9.5,
     )
     fig.tight_layout()
     fig.savefig(path, dpi=170)
