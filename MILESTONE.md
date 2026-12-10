@@ -36,7 +36,7 @@ Detailed results live in the main README; this file is the decision view.
 | Band Shapley vs retrain necessity | Spearman **ρ = +0.14** (n = 6, p = 0.79); `z` high-Shapley but +0.018 after retrain |
 | Hierarchical GNN | PLAsTiCC: graph 0.604 ± 0.023, hybrid 0.649 ± 0.008 vs GBDT 0.756 (3-seed mean); dense TESS: **0.767 vs 0.712** at 40 nodes, **0.810 vs 0.782** at 160 |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
-| Next turning-point forecast | dt MAE 5.05 d vs 12.29 median; dy 0.81 vs 0.87; kind 0.90 vs 0.90 alternation (cut 0 d) |
+| Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |
 
 ## Analysis: what this says
 
@@ -76,10 +76,10 @@ Detailed results live in the main README; this file is the decision view.
    (done: turning leads at every budget), then retrain the GNN there (done:
    GNN 0.767/0.810 vs features 0.712/0.782). Next: more sectors per star and
    per-class analysis to tighten ±0.1.
-2. **Early-time forecasting**: done in first form. Classification from a
-   prefix (0.52 at the peak cut, 0.76 full) and next-turning-point timing
-   (5.05 d MAE vs 12.29 baseline); the event *kind* is not yet predictable.
-   Repeat on the dense TESS corpus, where each curve has many more events.
+2. **Early-time forecasting**: done in first form on both regimes. Sparse
+   PLAsTiCC: timing predictable (5.05 d MAE vs 12.29), kind not. Dense TESS:
+   kind trivial from alternation, timing no better than the median interval.
+   The boundary is event irregularity, not data density.
 3. **Harden the attribution protocol** before claiming "auditable": two
    aggregations, two training runs, retrain a few subsets (S9's recommendation).
 4. **Publish**: add LICENSE, create the GitHub repo (currently local-only).

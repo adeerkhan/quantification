@@ -417,6 +417,23 @@ reliably in *what*.
 Caveats: 427/384 band samples from 183/147 objects, per-band on sparse
 PLAsTiCC; a dense corpus would give more suffix events per curve.
 
+**Dense TESS repeat.** On TESS sectors (cuts at 30–70% of the span, folds
+grouped by star, 104 samples per cut from 51 stars) the profile inverts:
+predicting the *kind* is trivial (0.99–1.00, exactly matching "flip last", because
+extrema alternate), while timing is no better than the median interval.
+
+| cut | dt MAE model | median interval | kind acc model | flip last |
+| --- | --- | --- | --- | --- |
+| 30% | 0.42 d | 0.40 | 0.991 | 0.991 |
+| 50% | 1.17 d | 1.09 | 1.000 | 1.000 |
+| 70% | 0.37 d | 0.33 | 0.990 | 0.990 |
+
+So next-event prediction pays off where events are irregular (PLAsTiCC
+transients: timing halves the baseline error) and has nothing to add where they
+are quasi-regular (TESS pulsators: the median interval is already optimal and
+alternation determines the kind). That is a useful boundary for the method, not
+a failure of the implementation.
+
 ## Repository layout
 
 | Path | Contents |
