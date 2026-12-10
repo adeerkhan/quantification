@@ -827,6 +827,47 @@ def fig_early(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 11: next turning-point forecast
+# --------------------------------------------------------------------------- #
+def fig_forecast(path: Path) -> None:
+    if not (ROOT / "results/forecast_next.json").exists():
+        return
+    report = json.loads((ROOT / "results/forecast_next.json").read_text())
+    cuts = report["cuts"]
+    labels = [f"cut {c:+.0f} d" for c in cuts]
+    xs = np.arange(len(cuts))
+
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.0), gridspec_kw={"wspace": 0.3})
+
+    def bars(ax, keys, names, colors, title, ylabel):
+        for j, (k, name, col) in enumerate(zip(keys, names, colors)):
+            vals = [report["per_cut"][str(c)]["metrics"][k]["mean"] for c in cuts]
+            errs = [report["per_cut"][str(c)]["metrics"][k]["std"] for c in cuts]
+            ax.bar(xs + (j - 1) * 0.26, vals, 0.26, yerr=errs, capsize=2, color=col, label=name)
+        ax.set_xticks(xs, labels)
+        ax.set_title(title, fontsize=10)
+        ax.set_ylabel(ylabel)
+        ax.legend(fontsize=7.5)
+
+    bars(axes[0], ["dt_model", "dt_median", "dt_persist"],
+         ["model", "median interval", "persistence"], [PEAK, MUTED, "#cfcfcf"],
+         "Time to the next turning point", "MAE (days), lower better")
+    bars(axes[1], ["dy_model", "dy_zero"], ["model", "no change"], [PEAK, MUTED],
+         "Amplitude change", "MAE, lower better")
+    bars(axes[2], ["kind_model", "kind_major", "kind_flip"],
+         ["model", "majority", "flip last"], [PEAK, MUTED, "#cfcfcf"],
+         "Kind of the next event", "accuracy, higher better")
+
+    fig.suptitle(
+        "Forecasting the next turning point from the prefix (PLAsTiCC, 3 seeds)",
+        fontsize=12,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -847,6 +888,7 @@ def main() -> None:
     fig_tess(out / "fig_tess.png")
     fig_gnn(out / "fig_gnn.png")
     fig_early(out / "fig_early.png")
+    fig_forecast(out / "fig_forecast.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

@@ -394,6 +394,29 @@ supernova types separate. Caveat: the cut is a fraction of the peak-centered
 window, so this measures "predict the rest given up to the peak", not blind
 early detection.
 
+## Forecasting the next turning point
+
+The "next heartbeat" capability. Per band, cut the window at 0 d (brightest
+point) or −25 d, describe the prefix (26 event features + last event's time,
+amplitude, prominence, kind, spacing), and predict the next turning point after
+the last observed sample: time gap, amplitude change, kind. Grouped 70/30 split
+by object, 3 seeds. Baselines are the trivial ones.
+
+| cut | dt MAE model | median interval | persistence | dy MAE model | no change | kind acc model | majority | flip last |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 d | **5.05 d** | 12.29 | 16.23 | **0.808** | 0.874 | 0.899 | 0.793 | **0.904** |
+| −25 d | **4.88 d** | 10.83 | 25.60 | **1.209** | 1.319 | **0.835** | 0.674 | 0.807 |
+
+**Reading.** Timing is the real win: the model halves the error of the best
+trivial interval baseline. Amplitude is a marginal gain. The kind of the next
+event is the honest failure: at the peak cut, simply alternating peak/trough
+beats the model (0.904 vs 0.899); only with the earlier cut does the model beat
+alternation (0.835 vs 0.807). So the next event is predictable in *when*, not
+reliably in *what*.
+
+Caveats: 427/384 band samples from 183/147 objects, per-band on sparse
+PLAsTiCC; a dense corpus would give more suffix events per curve.
+
 ## Repository layout
 
 | Path | Contents |

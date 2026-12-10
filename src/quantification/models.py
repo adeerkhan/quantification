@@ -3,12 +3,23 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.metrics import f1_score
 
 
 def make_model(seed: int = 0) -> HistGradientBoostingClassifier:
     return HistGradientBoostingClassifier(
+        max_iter=400,
+        learning_rate=0.06,
+        max_leaf_nodes=31,
+        min_samples_leaf=10,
+        l2_regularization=1.0,
+        random_state=seed,
+    )
+
+
+def make_regressor(seed: int = 0) -> HistGradientBoostingRegressor:
+    return HistGradientBoostingRegressor(
         max_iter=400,
         learning_rate=0.06,
         max_leaf_nodes=31,
