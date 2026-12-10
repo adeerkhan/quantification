@@ -1,0 +1,72 @@
+"""Toy Earth-light: disk-integrated spectra of a rotating, patchy planet.
+
+The observer sees a sphere whose surface is a mixture of ocean, land,
+vegetation and cloud patches, each with its own six-band reflectance spectrum.
+As the planet spins, different patches rotate into view, so the light curve is
+a noisy, multi-band projection of the planet's *content* - the Earth-light
+thought experiment the project is aimed at, in miniature.
+
+Ground-truth content is the class mixture; the task is to recover it from the
+light curve (and from its event graph at a node budget).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+# Six bands, u g r i z Y-like. Vegetation has the red edge (dark in r, bright in
+# i/z); ocean is blue; clouds are grey and bright; land is a warm continuum.
+SPECTRA = {
+    "ocean": [0.06, 0.12, 0.28, 0.34, 0.32, 0.18],
+    "land": [0.24, 0.30, 0.42, 0.46, 0.50, 0.52],
+    "vegetation": [0.08, 0.18, 0.12, 0.44, 0.52, 0.34],
+    "cloud": [0.86, 0.87, 0.88, 0.87, 0.86, 0.85],
+}
+
+PLANETS = {
+    "earth-like": {"ocean": 0.52, "land": 0.20, "vegetation": 0.20, "cloud": 0.08},
+    "ocean world": {"ocean": 0.88, "land": 0.05, "vegetation": 0.00, "cloud": 0.07},
+    "desert": {"ocean": 0.05, "land": 0.78, "vegetation": 0.05, "cloud": 0.12},
+    "vegetated": {"ocean": 0.18, "land": 0.12, "vegetation": 0.60, "cloud": 0.10},
+    "cloudy": {"ocean": 0.30, "land": 0.10, "vegetation": 0.10, "cloud": 0.50},
+}
+
+CLASSES = tuple(PLANETS)
+
+
+def _fibonacci_sphere(n: int) -> np.ndarray:
+    i = np.arange(n) + 0.5
+    phi = np.arccos(1.0 - 2.0 * i / n)
+    theta = np.pi * (1.0 + 5.0**0.5) * i
+    return np.c_[np.cos(theta) * np.sin(phi), np.sin(theta) * np.sin(phi), np.cos(phi)]
+
+
+def simulate_planet(
+    kind: str,
+    rng: np.random.Generator,
+    n_patches: int = 150,
+    n_steps: int = 720,
+    days: float = 15.0,
+    period: float = 1.0,
+    noise: float = 0.01,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return (t in days, flux[n_steps, 6]) for one planet of class ``kind``."""
+    mix = PLANETS[kind]
+    types = rng.choice(list(mix), size=n_patches, p=list(mix.values()))
+    spec = np.array([SPECTRA[t] for t in types])  # (P, 6)
+    normals = _fibonacci_sphere(n_patches)
+
+    tilt = rng.uniform(0.0, np.pi / 3.0)
+    phase = rng.uniform(0.0, 2.0 * np.pi)
+    t = np.linspace(0.0, days, n_steps)
+    theta = 2.0 * np.pi * t / period + phase
+
+    # spin about z, observer along x, spin axis tilted toward the observer
+    x = normals[None, :, 0] * np.cos(theta)[:, None] - normals[None, :, 1] * np.sin(theta)[:, None]
+    z = np.broadcast_to(normals[:, 2], x.shape)
+    vis = np.clip(x * np.cos(tilt) + z * np.sin(tilt), 0.0, None)  # (T, P), Lambertian
+
+    flux = (vis @ spec) / (vis.sum(axis=1, keepdims=True) + 1e-12)
+    flux *= rng.uniform(0.9, 1.1)
+    flux += rng.normal(0.0, noise, size=flux.shape)
+    return t, flux

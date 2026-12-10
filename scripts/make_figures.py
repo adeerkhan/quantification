@@ -1045,6 +1045,45 @@ def fig_transfer(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 15: Earth-light
+# --------------------------------------------------------------------------- #
+def fig_earth(path: Path) -> None:
+    if not (ROOT / "results/earthlight_gate.json").exists():
+        return
+    from quantification.earthshine import simulate_planet
+
+    report = json.loads((ROOT / "results/earthlight_gate.json").read_text())
+    rng = np.random.default_rng(0)
+
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.3), gridspec_kw={"width_ratios": [1.3, 1.0], "wspace": 0.27})
+
+    ax = axes[0]
+    for kind, color in (("earth-like", BLUE), ("vegetated", "#3fa45b"), ("ocean world", "#7b6fd0")):
+        t, flux = simulate_planet(kind, rng)
+        ax.plot(t[:96], flux[:96, 4], color=color, lw=1.1, label=f"{kind} (z)")
+        ax.plot(t[:96], flux[:96, 2], color=color, lw=0.8, ls=":")
+    ax.set_xlabel("days")
+    ax.set_ylabel("disk-integrated flux")
+    ax.legend(fontsize=7.5)
+    ax.set_title("Scattered light of three planets (solid z, dotted r), first 2 days", fontsize=9.5)
+
+    _budget_panel(
+        axes[1],
+        report,
+        "Content recovery vs node budget",
+        {"event_all": ("#222222", ":", "event features, all points")},
+    )
+
+    fig.suptitle(
+        f"Earth-light in miniature: recover a planet's content from its scattered light ({len(report['classes'])} classes)",
+        fontsize=12,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1069,6 +1108,7 @@ def main() -> None:
     fig_audit(out / "fig_audit.png")
     fig_14class(out / "fig_14class.png")
     fig_transfer(out / "fig_transfer.png")
+    fig_earth(out / "fig_earth.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
