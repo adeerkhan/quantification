@@ -1,0 +1,34 @@
+{
+  "classes": [
+    "Cepheid",
+    "RR Lyrae",
+    "Eclipsing",
+    "Mira",
+    "Delta Sct"
+  ],
+  "counts": {
+    "TESS": 112,
+    "Kepler": 83
+  },
+  "tess_cv": 0.8446086493784702,
+  "kepler_cv": 0.8785409035409036,
+  "kepler_cv_classes": [
+    "RR Lyrae",
+    "Eclipsing",
+    "Mira",
+    "Delta Sct"
+  ],
+  "tess_to_kepler": {
+    "macro_f1_present_classes": 0.4780847953216374,
+    "classes_present": [
+      "RR Lyrae",
+      "Eclipsing",
+      "Mira",
+      "Delta Sct"
+    ],
+    "chance": 0.25,
+    "accuracy": 0.5421686746987951
+  },
+  "both_to_kepler_cv": 0.8275864760239761,
+  "runtime_s": 3.8867675220026285
+}

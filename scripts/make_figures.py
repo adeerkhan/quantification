@@ -998,6 +998,41 @@ def fig_14class(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 14: cross-survey transfer
+# --------------------------------------------------------------------------- #
+def fig_transfer(path: Path) -> None:
+    if not (ROOT / "results/transfer_survey.json").exists():
+        return
+    report = json.loads((ROOT / "results/transfer_survey.json").read_text())
+    labels = ["TESS\nin-survey", "Kepler\nin-survey", "TESS→Kepler\nzero-shot", "both→Kepler\npooled"]
+    values = [
+        report["tess_cv"],
+        report["kepler_cv"],
+        report["tess_to_kepler"]["macro_f1_present_classes"],
+        report["both_to_kepler_cv"],
+    ]
+    chance = report["tess_to_kepler"]["chance"]
+
+    fig, ax = plt.subplots(figsize=(7.4, 4.2))
+    colors = [MUTED, MUTED, PEAK, BLUE]
+    ax.bar(range(len(values)), values, 0.6, color=colors)
+    for i, v in enumerate(values):
+        ax.text(i, v + 0.015, f"{v:.3f}", ha="center", fontsize=9, weight="bold")
+    ax.axhline(chance, color="#999999", ls="--", lw=0.9, label=f"chance ({chance:.2f})")
+    ax.set_xticks(range(len(labels)), labels, fontsize=8.5)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("macro F1")
+    ax.legend(fontsize=8)
+    ax.set_title(
+        f"Cross-survey transfer: TESS {report['counts']['TESS']} curves → Kepler {report['counts']['Kepler']} curves",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1021,6 +1056,7 @@ def main() -> None:
     fig_forecast(out / "fig_forecast.png")
     fig_audit(out / "fig_audit.png")
     fig_14class(out / "fig_14class.png")
+    fig_transfer(out / "fig_transfer.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

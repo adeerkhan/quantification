@@ -477,6 +477,27 @@ costs 0.23 but still leaves 0.58, far above chance: part of the skill is the
 ordered event structure and part is marginal/colour statistics that survive
 shuffling.
 
+## Cross-survey transfer: TESS → Kepler
+
+A second real survey, same label source. 138 Kepler long-cadence curves were
+downloaded from MAST for GCVS stars in the Kepler field (HEASARC TAP), 83 of
+them in our five classes (no Cepheids were observed in the field sample).
+Features are the single-channel event summary of each curve.
+
+| setting | macro F1 |
+| --- | --- |
+| TESS in-survey (grouped CV) | 0.845 |
+| Kepler in-survey (grouped CV) | 0.879 |
+| TESS → Kepler, zero-shot | **0.478** (chance 0.25) |
+| TESS + Kepler pooled → Kepler | 0.828 |
+
+**Reading.** The representation transfers across instruments, cadences and
+bandpasses about 2× above chance without any adaptation, which is a real H2
+signal. But pooling the surveys *hurts* the Kepler score (0.828 vs 0.879): the
+TESS feature distribution pulls the model away from Kepler's, so naive mixing is
+worse than using the target survey alone. Domain adaptation or survey-wise
+normalization would be the fix, not more data from the wrong instrument.
+
 ## Repository layout
 
 | Path | Contents |
