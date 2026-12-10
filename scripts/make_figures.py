@@ -942,6 +942,62 @@ def fig_audit(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 13: 13-class PLAsTiCC
+# --------------------------------------------------------------------------- #
+def fig_14class(path: Path) -> None:
+    if not (ROOT / "results/stage2_14class.json").exists():
+        return
+    report = json.loads((ROOT / "results/stage2_14class.json").read_text())
+    arrays = np.load(ROOT / "results/stage2_14class_arrays.npz")
+    cm = arrays["cm"].astype(float)
+    cm = cm / cm.sum(axis=1, keepdims=True)
+    names = report["class_names"]
+
+    fig, axes = plt.subplots(
+        1, 2, figsize=(14.8, 5.6), gridspec_kw={"width_ratios": [1.55, 1.0], "wspace": 0.34}
+    )
+    ax = axes[0]
+    im = ax.imshow(cm, cmap="Blues", vmin=0, vmax=1)
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            if cm[i, j] > 0.04:
+                ax.text(j, i, f"{cm[i, j]:.2f}", ha="center", va="center", fontsize=6.5,
+                        color="white" if cm[i, j] > 0.5 else "#222222")
+    ax.set_xticks(range(len(names)), names, rotation=55, ha="right", fontsize=7.5)
+    ax.set_yticks(range(len(names)), names, fontsize=7.5)
+    ax.set_xlabel("predicted")
+    ax.set_ylabel("true")
+    ax.set_title(
+        f"13 classes: macro F1 {report['dropout_macro_f1']:.3f} vs chance {report['chance_macro_f1']:.3f}",
+        fontsize=10,
+    )
+    for s in ax.spines.values():
+        s.set_visible(False)
+    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02)
+    cb.ax.tick_params(labelsize=7)
+
+    ax = axes[1]
+    order = np.argsort(report["per_class_f1"])
+    ax.barh(
+        range(len(names)),
+        [report["per_class_f1"][i] for i in order],
+        color=[PEAK if report["per_class_f1"][i] > 0.3 else MUTED for i in order],
+    )
+    ax.set_yticks(range(len(names)), [names[i] for i in order], fontsize=8)
+    ax.axvline(report["chance_macro_f1"], ls="--", color="#999999", lw=0.8)
+    ax.set_xlabel("F1 (dropout model)")
+    ax.set_title("Per-class F1, sorted", fontsize=10)
+
+    fig.suptitle(
+        f"All PLAsTiCC classes ({report['n_objects']} objects) - the representation extends, the rare classes collapse",
+        fontsize=12,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -964,6 +1020,7 @@ def main() -> None:
     fig_early(out / "fig_early.png")
     fig_forecast(out / "fig_forecast.png")
     fig_audit(out / "fig_audit.png")
+    fig_14class(out / "fig_14class.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

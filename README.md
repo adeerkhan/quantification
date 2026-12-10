@@ -210,6 +210,18 @@ Figures (all in `results/`):
 Caveats: hand features + gradient-boosted trees, curated example objects for the
 figures, no GNN yet.
 
+## Stage 2, all PLAsTiCC classes
+
+The same pipeline on every target (names only where certain, the rest numeric):
+
+| model | macro F1 |
+| --- | --- |
+| clean, 13 classes | **0.473** |
+| band dropout | 0.404 |
+| chance | 0.077 |
+
+1,643 objects; target 64 had no usable windowed curves and was dropped. The representation extends to every class at ~6× chance, but the 5-class numbers do not carry over: with 13 overlapping classes and strong imbalance the macro F1 halves. RR Lyrae (0.77), SN II (0.71) and microlensing (0.68) stay strong, TDE reaches 0.62, while rare or confusable classes collapse (target 53: 0.00 on 21 objects, target 6: 0.08, target 67: 0.13, target 52: 0.14). Band dropout *hurts* at this class count (0.404 vs 0.473) because removing bands at random dilutes the few examples of rare classes. The five-class result remains the headline for comparability.
+
 ## Gate: matched-budget head-to-head
 
 The sparsity claim needs a fair fight: at the *same number of retained points per

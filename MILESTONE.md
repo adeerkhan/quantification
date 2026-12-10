@@ -37,6 +37,7 @@ Detailed results live in the main README; this file is the decision view.
 | Hierarchical GNN | PLAsTiCC: hybrid 0.649 ± 0.008 vs GBDT 0.756. Dense synthetic: 0.964 vs 0.975. Dense TESS: 0.774/0.810/0.802 at 40/160/320 nodes vs 0.712/0.782 features; full graph **0.952 vs 0.860** |
 | TESS → PLAsTiCC transfer | pretrained 0.632 ± 0.028 vs scratch 0.639 ± 0.017: no gain |
 | Intervention audit | reverse −0.080; stretch / rest-frame **exactly 0** (scale-invariant features); shuffle −0.226 |
+| 13-class PLAsTiCC | clean 0.473, dropout 0.404 (chance 0.077); rare classes collapse, dropout hurts |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 | Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |
 
