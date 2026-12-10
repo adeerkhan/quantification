@@ -31,7 +31,7 @@ from quantification.gnn import BAND_FEATURES, HierarchicalGNN, band_graph, colla
 from quantification.models import macro_f1
 from quantification.selection import select
 
-BUDGETS = (40, 160)
+BUDGETS = (40, 160, 0)  # 0 = the full graph
 SEEDS = (0, 1, 2)
 N_MAX = 2000
 EPOCHS = 50
@@ -121,7 +121,7 @@ def main() -> None:
     for k in BUDGETS:
         store = {}
         for i, (_, _, t, yy) in enumerate(curves):
-            idx = select(t, yy, k, "turning")
+            idx = select(t, yy, k, "turning") if k else np.arange(t.size)
             store[(i, 0)] = band_graph(t[idx], yy[idx])
         scores = []
         for seed in SEEDS:

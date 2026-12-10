@@ -367,12 +367,18 @@ on a 15% slice of train, three seeds (~6 s per seed on CPU).
 **Reading.** The GNN works, is tested, and loses: graph structure adds +0.045
 over band tokens alone, but the hybrid is still ~0.1 below the feature GBDT at
 630 training objects. That is the expected failure mode of message passing on
-small data, and it is why the gate came first. On the dense TESS graphs the same
-GNN beats the feature model at matched budgets (0.767 ± 0.106 vs 0.712 at 40
-nodes; 0.810 ± 0.135 vs 0.782 at 160, four classes), reversing the PLAsTiCC
-result: message passing pays when the graph is dense, and six-point bands are
-not. The architecture is ready for a larger corpus; it is not the headline model
-on PLAsTiCC.
+small data, and it is why the gate came first. On 720 dense synthetic curves it
+reaches **0.958/0.964** against 0.980/0.975 for features at the same graphs, so
+with ample data the two are close and the PLAsTiCC gap is data scale, not a
+broken architecture.
+
+The dense TESS graphs show what the GNN is for: it beats the feature model at
+matched budgets (0.774 ± 0.103 vs 0.712 at 40 nodes; 0.810 ± 0.135 vs 0.782 at
+160, four classes) and on the full 2,000-point graphs it reaches **0.952 ± 0.057**
+against **0.860** for all-point event features. The GNN keeps extracting signal
+from density that the hand features saturate on; the turning budget is what caps
+it. The architecture is ready for a larger corpus, and on dense light it is the
+better representation.
 
 ## Early-time classification
 
