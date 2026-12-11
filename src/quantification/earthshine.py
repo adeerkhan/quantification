@@ -49,12 +49,35 @@ def simulate_planet(
     days: float = 15.0,
     period: float = 1.0,
     noise: float = 0.01,
+    patchiness: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Return (t in days, flux[n_steps, 6]) for one planet of class ``kind``."""
+    """Return (t in days, flux[n_steps, 6]) for one planet of class ``kind``.
+
+    ``patchiness`` controls only the *spatial arrangement* of the surface types,
+    not their counts: 0 is a well-mixed surface, 1 puts every type in one
+    contiguous region. The mean spectrum is therefore identical across
+    patchiness levels, and only the rotation modulation differs.
+    """
     mix = PLANETS[kind]
-    types = rng.choice(list(mix), size=n_patches, p=list(mix.values()))
-    spec = np.array([SPECTRA[t] for t in types])  # (P, 6)
+    names = list(mix)
+    counts = np.array([mix[k] for k in names])
+    counts = np.floor(counts / counts.sum() * n_patches).astype(int)
+    counts[int(np.argmax(counts))] += n_patches - int(counts.sum())
+    multiset = np.repeat(names, counts)
+
     normals = _fibonacci_sphere(n_patches)
+    if patchiness > 0:
+        axis = rng.normal(size=3)
+        order = np.argsort(normals @ axis)
+        assignment = np.empty(n_patches, dtype=multiset.dtype)
+        assignment[order] = multiset  # contiguous blocks = clustered types
+        perm = rng.permutation(multiset)
+        n_mix = int(round((1.0 - patchiness) * n_patches))
+        swap = rng.choice(n_patches, n_mix, replace=False)
+        assignment[swap] = perm[swap]
+    else:
+        assignment = rng.permutation(multiset)
+    spec = np.array([SPECTRA[t] for t in assignment])  # (P, 6)
 
     tilt = rng.uniform(0.0, np.pi / 3.0)
     phase = rng.uniform(0.0, 2.0 * np.pi)

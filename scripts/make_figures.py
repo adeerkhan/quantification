@@ -1084,6 +1084,44 @@ def fig_earth(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 16: patchiness - temporal content
+# --------------------------------------------------------------------------- #
+def fig_patchiness(path: Path) -> None:
+    if not (ROOT / "results/earthlight_patchiness.json").exists():
+        return
+    from quantification.earthshine import simulate_planet
+
+    report = json.loads((ROOT / "results/earthlight_patchiness.json").read_text())
+    rng = np.random.default_rng(0)
+
+    fig, axes = plt.subplots(1, 2, figsize=(12.8, 4.3), gridspec_kw={"width_ratios": [1.3, 1.0], "wspace": 0.27})
+
+    ax = axes[0]
+    for level, color, name in ((0.0, MUTED, "well-mixed"), (1.0, PEAK, "clustered")):
+        t, flux = simulate_planet("earth-like", rng, patchiness=level)
+        ax.plot(t[:120], flux[:120, 4], color=color, lw=1.2, label=name)
+    ax.set_xlabel("days")
+    ax.set_ylabel("disk-integrated flux (z band)")
+    ax.legend(fontsize=8)
+    ax.set_title("Same mean colour, different surface arrangement", fontsize=9.5)
+
+    _budget_panel(
+        axes[1],
+        report,
+        "Patchiness recovery vs node budget",
+        {"event_all": ("#222222", ":", "event features, all points")},
+    )
+
+    fig.suptitle(
+        "Earth-light, harder: content that colour cannot see (3 patchiness levels)",
+        fontsize=12,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1109,6 +1147,7 @@ def main() -> None:
     fig_14class(out / "fig_14class.png")
     fig_transfer(out / "fig_transfer.png")
     fig_earth(out / "fig_earth.png")
+    fig_patchiness(out / "fig_patchiness.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

@@ -565,9 +565,17 @@ Result: all-point macro F1 **1.000**, and the event graph at a 10-node budget
 still reaches **0.98–1.00** (chance 0.20). The honest reading is that mean
 content is carried by the disk-averaged colours, so this task does not stress
 sparsity at all — but it does show the pipeline recovers "what the light
-contains" from very few nodes. The harder version of the experiment is
-time-structured content (surface patchiness, cloud dynamics, rotation period),
-which the current simulator does not yet model.
+contains" from very few nodes.
+
+**Temporal content.** The harder version keeps the same mixture and mean colour
+and changes only the *spatial arrangement* of the surface (well-mixed vs
+clustered), so the rotation modulation is the only clue. Recovery: all-point
+**0.906** (chance 0.33); at 10 nodes uniform 0.788, degree 0.772, turning
+**0.626**. Turning points are the *worst* small-budget selector here, because
+the modulation lives between the extrema, not at them; they only catch up at 40
+nodes (0.880 vs 0.875). What content you want decides which nodes are right:
+event-shaped classes favour turning points, modulation-shaped content favours
+even coverage.
 
 ## Repository layout
 
