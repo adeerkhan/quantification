@@ -165,8 +165,10 @@ class HierarchicalGNN(nn.Module):
         node_dim: int = NODE_FEATURES,
         edge_dim: int = EDGE_FEATURES,
         band_feat_dim: int = 0,
+        regression: bool = False,
     ) -> None:
         super().__init__()
+        self.regression = regression
         self.node_in = nn.Linear(node_dim, hidden)
         self.gine = nn.ModuleList(
             [GINELayer(hidden, edge_dim, dropout) for _ in range(n_layers)]

@@ -1157,6 +1157,51 @@ def fig_earth_gnn(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 18: Earth-light rotation-period regression
+# --------------------------------------------------------------------------- #
+def fig_earth_period(path: Path) -> None:
+    if not (ROOT / "results/earthlight_period.json").exists():
+        return
+    report = json.loads((ROOT / "results/earthlight_period.json").read_text())
+    models = ["gnn", "features", "naive"]
+    labels = ["GNN (GPU)", "event features", "predict median"]
+    colors = [PEAK, BLUE, MUTED]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.2), gridspec_kw={"width_ratios": [1.0, 1.15], "wspace": 0.28})
+
+    ax = axes[0]
+    mae = [report[m]["mae_days"]["mean"] for m in models]
+    err = [report[m]["mae_days"]["std"] for m in models]
+    ax.bar(range(3), mae, 0.6, yerr=err, capsize=3, color=colors)
+    for i, v in enumerate(mae):
+        ax.text(i, v + 0.05, f"{v:.2f} d", ha="center", fontsize=9, weight="bold")
+    ax.set_xticks(range(3), labels, fontsize=8.5)
+    ax.set_ylabel("period MAE (days)")
+    ax.set_title("Error in recovered rotation period", fontsize=10)
+
+    ax = axes[1]
+    for m, lab, col in zip(models, labels, colors):
+        acc = report[m]["rel_err"]["mean"]
+        r2 = report[m]["r2"]["mean"]
+        ax.scatter([acc], [r2], s=90, color=col, label=lab, zorder=3)
+        ax.annotate(f"{r2:.2f}", (acc, r2), textcoords="offset points", xytext=(6, 4), fontsize=8.5)
+    ax.set_xlabel("mean relative error (lower better)")
+    ax.set_ylabel("R² on log period (higher better)")
+    ax.axhline(0, color="#999999", lw=0.8)
+    ax.legend(fontsize=8)
+    ax.set_title("Accuracy vs explained variance", fontsize=10)
+
+    fig.suptitle(
+        "Earth-light: can the light reveal how fast the planet spins? "
+        f"({report['n_curves']} curves, periods {report['period_range_days'][0]}–{report['period_range_days'][1]} d)",
+        fontsize=11.5,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1184,6 +1229,7 @@ def main() -> None:
     fig_earth(out / "fig_earth.png")
     fig_patchiness(out / "fig_patchiness.png")
     fig_earth_gnn(out / "fig_earth_gnn.png")
+    fig_earth_period(out / "fig_earth_period.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
