@@ -577,6 +577,13 @@ nodes (0.880 vs 0.875). What content you want decides which nodes are right:
 event-shaped classes favour turning points, modulation-shaped content favours
 even coverage.
 
+A 50/50 hybrid (half the budget to turning points, half to an even fill) was the
+obvious hedge and it fails: split budgets dilute both halves. On TESS at 10
+nodes it reaches 0.511 against 0.628 for turning alone; on this patchiness task
+0.717 against 0.788 for uniform. It wins nowhere and loses clearly at small
+budgets. A selector has to commit to a content type or allocate nodes
+adaptively; halving is not hedging.
+
 ## Repository layout
 
 | Path | Contents |

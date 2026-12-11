@@ -4,6 +4,7 @@ from quantification.multiband import MultiCurve
 from quantification.selection import (
     HVG_BLOCK,
     degree_select,
+    hybrid_select,
     hvg_descriptors,
     hvg_feature_matrix,
     resample_curves,
@@ -41,6 +42,17 @@ def test_turning_select_endpoints_and_cap():
     assert idx.size <= 5
     assert idx.min() == 0 and idx.max() == t.size - 1
     assert turning_select(t, y, 3).size >= 3
+
+
+def test_hybrid_mixes_both_ends():
+    rng = np.random.default_rng(3)
+    t = np.arange(200, dtype=float)
+    y = np.sin(t / 5.0) + 0.05 * rng.normal(size=t.size)
+    idx = hybrid_select(t, y, 20)
+    assert idx.size <= 20
+    gaps = np.diff(idx)
+    assert gaps.max() <= 20  # even fill covers the span, not just extrema
+    assert idx[0] == 0 and idx[-1] == t.size - 1
 
 
 def test_hvg_descriptors_shape():

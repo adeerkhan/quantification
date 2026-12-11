@@ -20,7 +20,7 @@ import numpy as np
 from .multiband import MultiCurve
 from .quantify import quantify, visibility_edges
 
-STRATEGIES = ("uniform", "degree", "turning")
+STRATEGIES = ("uniform", "degree", "turning", "hybrid")
 HVG_STATS = ("mean", "std", "max", "median", "p90", "skew", "kurt", "leaf_frac")
 HVG_BLOCK = len(HVG_STATS)
 
@@ -73,6 +73,28 @@ def turning_select(t: np.ndarray, y: np.ndarray, k: int) -> np.ndarray:
     return np.sort(np.asarray(picked, dtype=int))
 
 
+def hybrid_select(t: np.ndarray, y: np.ndarray, k: int) -> np.ndarray:
+    """Half the budget goes to turning points, half to an even fill.
+
+    Turning points capture event shape; the even fill keeps the modulation
+    between extrema that an extrema-only sample throws away.
+    """
+    n = t.size
+    k = min(k, n)
+    if n <= 3:
+        return np.arange(n)
+    k_turn = max(2, k // 2)
+    seed_idx = turning_select(t, y, min(k_turn, k - 1))
+    picked = set(int(i) for i in seed_idx)
+    slots = k - len(picked)
+    if slots > 0:
+        for i in np.linspace(0, n - 1, slots + 2).round().astype(int)[1:-1]:
+            if len(picked) >= k:
+                break
+            picked.add(int(i))
+    return np.sort(np.asarray(sorted(picked), dtype=int))
+
+
 def select(t: np.ndarray, y: np.ndarray, k: int, strategy: str) -> np.ndarray:
     if strategy == "uniform":
         return uniform_select(t, y, k)
@@ -80,6 +102,8 @@ def select(t: np.ndarray, y: np.ndarray, k: int, strategy: str) -> np.ndarray:
         return degree_select(t, y, k)
     if strategy == "turning":
         return turning_select(t, y, k)
+    if strategy == "hybrid":
+        return hybrid_select(t, y, k)
     raise ValueError(f"unknown strategy {strategy!r}")
 
 
