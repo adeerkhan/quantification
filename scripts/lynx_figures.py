@@ -295,6 +295,55 @@ def audit(mc: MultiCurve, path: Path) -> None:
     plt.close(fig)
 
 
+def node_selection(path: Path) -> None:
+    """One dense TESS object under every selector at the same budget."""
+    from quantification.selection import select
+
+    import csv
+
+    rows = list(csv.DictReader((ROOT / "data/raw/tess/manifest.csv").open()))
+    # a dense RR Lyrae, folded for legibility
+    cand = [r for r in rows if r["class"] == "RR Lyrae" and r.get("period")]
+    row = max(cand, key=lambda r: int(r["n"]))
+    data = np.loadtxt(ROOT / row["file"], delimiter=",", skiprows=1)
+    t, y = data[:, 0], data[:, 1]
+    order = np.argsort(t)
+    t, y = t[order], y[order]
+    if t.size > 2000:
+        idx = np.unique(np.round(np.linspace(0, t.size - 1, 2000)).astype(int))
+        t, y = t[idx], y[idx]
+    period = float(row["period"])
+    phase = (t / period) % 1.0
+    sort = np.argsort(phase)
+    phase, y = phase[sort], y[sort]
+    grid_t = phase * period
+    keep = np.concatenate([[True], np.diff(grid_t) > 0])
+    grid_t, y = grid_t[keep], y[keep]
+
+    names = ["uniform", "degree", "turning", "hybrid"]
+    fig, axes = plt.subplots(1, len(names), figsize=(15.5, 3.6), sharey=True,
+                             gridspec_kw={"wspace": 0.08})
+    for ax, name in zip(axes, names):
+        idx = select(grid_t, y, 60, name)
+        ax.plot(grid_t, y, color="0.86", lw=0.8)
+        for i in np.nonzero(np.isin(np.arange(grid_t.size), np.arange(1, grid_t.size)))[0][:0]:
+            pass
+        edges = []
+        from quantification.quantify import visibility_edges
+        sub_t, sub_y = grid_t[idx], y[idx]
+        for i, j in visibility_edges(sub_t, sub_y):
+            ax.plot([sub_t[i], sub_t[j]], [sub_y[i], sub_y[j]], color=BLUE, lw=0.35, alpha=0.25)
+        ax.plot(sub_t, sub_y, "o", ms=2.8, color=PEAK if name != "uniform" else MUTED)
+        ax.set_title(f"{name} ({idx.size} nodes)", fontsize=9.5)
+        ax.set_xlabel("days within one period", fontsize=8)
+        ax.tick_params(labelsize=7)
+    axes[0].set_ylabel("normalized flux")
+    fig.suptitle(f"Same budget, different nodes: {row['name']} ({row['gcvs_type']}), folded", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -320,6 +369,7 @@ def main() -> None:
     pipeline(by_class[90], "SN Ia", out / "lynx_pipeline.png")
     objects(by_class, out / "lynx_objects.png")
     audit(by_class[16], out / "lynx_audit.png")
+    node_selection(out / "lynx_nodes.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("lynx_*.png"))))
 
 

@@ -79,6 +79,17 @@ class GraphBatch:
     present: torch.Tensor  # (B, N_BAND) bool
     band_feat: torch.Tensor  # (B, N_BAND, BAND_FEATURES), zero where absent
 
+    def to(self, device: torch.device | str) -> "GraphBatch":
+        return GraphBatch(
+            x=self.x.to(device),
+            edge_index=self.edge_index.to(device),
+            edge_attr=self.edge_attr.to(device),
+            node_obj=self.node_obj.to(device),
+            node_band=self.node_band.to(device),
+            present=self.present.to(device),
+            band_feat=self.band_feat.to(device),
+        )
+
 
 def collate(
     indices: list[int],
@@ -178,8 +189,8 @@ class HierarchicalGNN(nn.Module):
             h = layer(h, batch.edge_index, batch.edge_attr)
 
         key = batch.node_obj * N_BAND + batch.node_band
-        tok = torch.zeros(b * N_BAND, h.shape[1]).index_add_(0, key, h)
-        cnt = torch.zeros(b * N_BAND).index_add_(0, key, torch.ones(h.shape[0]))
+        tok = h.new_zeros(b * N_BAND, h.shape[1]).index_add_(0, key, h)
+        cnt = h.new_zeros(b * N_BAND).index_add_(0, key, torch.ones(h.shape[0], device=h.device))
         tok = (tok / cnt.clamp(min=1.0).unsqueeze(-1)).view(b, N_BAND, -1) + self.band_pos
         if self.band_feat_in is not None:
             tok = tok + self.band_feat_in(batch.band_feat)
