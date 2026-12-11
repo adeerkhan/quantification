@@ -1202,6 +1202,50 @@ def fig_earth_period(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 19: period recovery vs the Lomb-Scargle baseline
+# --------------------------------------------------------------------------- #
+def fig_period_baselines(path: Path) -> None:
+    ls_file = ROOT / "results/earthlight_period_ls.json"
+    clean_file = ROOT / "results/earthlight_period.json"
+    noisy_file = ROOT / "results/earthlight_period_0.02.json"
+    if not (ls_file.exists() and clean_file.exists() and noisy_file.exists()):
+        return
+    ls = json.loads(ls_file.read_text())
+    clean = json.loads(clean_file.read_text())
+    noisy = json.loads(noisy_file.read_text())
+
+    methods = ["GNN (GPU)", "event features", "Lomb–Scargle"]
+    colors = [PEAK, BLUE, MUTED]
+    rows = {
+        "0.5% noise": [
+            clean["gnn"]["mae_days"]["mean"],
+            clean["features"]["mae_days"]["mean"],
+            ls["per_noise"]["0.005"]["ls_multiband"]["mae_days"]["mean"],
+        ],
+        "2% noise": [
+            noisy["gnn"]["mae_days"]["mean"],
+            noisy["features"]["mae_days"]["mean"],
+            ls["per_noise"]["0.02"]["ls_multiband"]["mae_days"]["mean"],
+        ],
+    }
+
+    fig, ax = plt.subplots(figsize=(8.2, 4.2))
+    xs = np.arange(len(rows))
+    for j, (label, color) in enumerate(zip(methods, colors)):
+        vals = [rows[k][j] for k in rows]
+        ax.bar(xs + (j - 1) * 0.26, vals, 0.26, color=color, label=label)
+        for i, v in enumerate(vals):
+            ax.text(xs[i] + (j - 1) * 0.26, v + 0.012, f"{v:.2f}", ha="center", fontsize=8)
+    ax.set_xticks(xs, list(rows))
+    ax.set_ylabel("period MAE (days)")
+    ax.set_title("Rotation-period recovery against the field's standard baseline", fontsize=10)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1230,6 +1274,7 @@ def main() -> None:
     fig_patchiness(out / "fig_patchiness.png")
     fig_earth_gnn(out / "fig_earth_gnn.png")
     fig_earth_period(out / "fig_earth_period.png")
+    fig_period_baselines(out / "fig_period_baselines.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
