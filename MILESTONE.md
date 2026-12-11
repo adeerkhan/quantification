@@ -42,6 +42,7 @@ Detailed results live in the main README; this file is the decision view.
 | Earth-light content recovery | all-point 1.000; 10-node event graph 0.98–1.00 (chance 0.20) — content is colour-carried, sparsity is not the bottleneck |
 | Earth-light patchiness (temporal content) | all-point 0.906 (chance 0.33); at 10 nodes uniform 0.788 > hybrid 0.717 > turning 0.626; turning only ahead at 40 (0.880 vs 0.875) |
 | Hybrid selector (½ turning + ½ fill) | fails: dominated on TESS (10 nodes 0.511 vs turning 0.628) and on patchiness (0.717 vs uniform 0.788); split budget dilutes both |
+| Earth-light full density (GPU) | content: features 1.000 vs GNN 0.998; patchiness: features **0.915** vs GNN 0.804 — more compute does not beat the right summary |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 | Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |
 

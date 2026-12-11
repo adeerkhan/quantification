@@ -1124,6 +1124,39 @@ def fig_patchiness(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 17: full-density Earth-light GNN vs features
+# --------------------------------------------------------------------------- #
+def fig_earth_gnn(path: Path) -> None:
+    if not (ROOT / "results/earthlight_gnn.json").exists():
+        return
+    report = json.loads((ROOT / "results/earthlight_gnn.json").read_text())
+    tasks = [("content", "planet content\n(5 classes)"), ("patchiness", "surface patchiness\n(3 levels)")]
+    xs = np.arange(len(tasks))
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    gnn = [report[t]["gnn"]["mean"] for t, _ in tasks]
+    feats = [report[t]["features"]["mean"] for t, _ in tasks]
+    ax.bar(xs - 0.19, feats, 0.36, color=BLUE, label="event features (RF)")
+    ax.bar(xs + 0.19, gnn, 0.36, color=PEAK, label=f"GNN ({report['device']})")
+    for i, (g, f) in enumerate(zip(gnn, feats)):
+        ax.text(i - 0.19, f + 0.015, f"{f:.3f}", ha="center", fontsize=8.5)
+        ax.text(i + 0.19, g + 0.015, f"{g:.3f}", ha="center", fontsize=8.5)
+        ax.axhline(report[tasks[i][0]]["chance"], xmin=0.05 + 0.45 * i, xmax=0.5 + 0.45 * i,
+                   color="#999999", ls="--", lw=0.8)
+    ax.set_xticks(xs, [label for _, label in tasks])
+    ax.set_ylim(0, 1.08)
+    ax.set_ylabel("macro F1")
+    ax.legend(fontsize=8, loc="lower right")
+    ax.set_title(
+        f"Earth-light at full density (6 x 720-point band graphs, {report['n_per_class']}/class, 3 seeds)",
+        fontsize=9.5,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1150,6 +1183,7 @@ def main() -> None:
     fig_transfer(out / "fig_transfer.png")
     fig_earth(out / "fig_earth.png")
     fig_patchiness(out / "fig_patchiness.png")
+    fig_earth_gnn(out / "fig_earth_gnn.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
