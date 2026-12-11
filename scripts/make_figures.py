@@ -457,13 +457,15 @@ def fig_attribution(path: Path) -> None:
 # --------------------------------------------------------------------------- #
 def _budget_panel(ax, report, title: str, refs: dict[str, tuple[str, str, str]]) -> None:
     budgets = report["budgets"]
-    colors = {"uniform": MUTED, "degree": BLUE, "turning": PEAK}
+    colors = {"uniform": MUTED, "degree": BLUE, "turning": PEAK, "hybrid": "#3fa45b"}
     for s in report["strategies"]:
+        if any(s not in report["macro_f1"][str(k)] for k in budgets):
+            continue  # a stale result without this strategy
         m = [report["macro_f1"][str(k)][s]["mean"] for k in budgets]
         sd = [report["macro_f1"][str(k)][s]["std"] for k in budgets]
         ax.errorbar(
             budgets, m, yerr=sd, marker="o", ms=4, lw=1.5, capsize=2.5,
-            color=colors[s], label=s, zorder=3,
+            color=colors.get(s, "#777777"), label=s, zorder=3,
         )
     for name, (color, ls, label) in refs.items():
         if name in report["references"]:
