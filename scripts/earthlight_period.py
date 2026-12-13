@@ -35,7 +35,10 @@ from quantification.multiband import MultiCurve, band_feature_matrix
 
 N_CURVES = int(sys.argv[1]) if len(sys.argv) > 1 else 1500
 NOISE = float(sys.argv[2]) if len(sys.argv) > 2 else 0.005
+CLOUD = float(sys.argv[3]) if len(sys.argv) > 3 else 0.0
 TAG = f"_{NOISE:g}" if len(sys.argv) > 2 else ""
+if CLOUD:
+    TAG += f"_cloud{CLOUD:g}"
 SEEDS = (0, 1, 2)
 EPOCHS = 100
 BATCH = 16
@@ -50,7 +53,8 @@ def build(seed: int) -> tuple[list[MultiCurve], np.ndarray]:
         kind = CLASSES[int(rng.integers(len(CLASSES)))]
         # log-uniform period so short and long spins are equally represented
         period = float(np.exp(rng.uniform(np.log(PERIOD_RANGE[0]), np.log(PERIOD_RANGE[1]))))
-        t, flux = simulate_planet(kind, rng, period=period, days=20.0, n_steps=960, noise=NOISE)
+        t, flux = simulate_planet(kind, rng, period=period, days=20.0, n_steps=960,
+                                  noise=NOISE, cloud_cover=CLOUD)
         curves.append(
             MultiCurve(i, 0, {b: (t, flux[:, b]) for b in range(flux.shape[1])})
         )
@@ -105,6 +109,7 @@ def main() -> None:
         "device": str(DEVICE),
         "n_curves": N_CURVES,
         "noise": NOISE,
+        "cloud_cover": CLOUD,
         "period_range_days": list(PERIOD_RANGE),
         "epochs": EPOCHS,
         "seeds": list(SEEDS),
@@ -164,7 +169,7 @@ def main() -> None:
             f"{key:9s}: MAE {r['mae_days']['mean']:.2f} d | rel {r['rel_err']['mean']:.2f} | "
             f"R2 {r['r2']['mean']:.3f}"
         )
-    print(f"wrote {ROOT / 'results/earthlight_period.json'}")
+    print(f"wrote {ROOT / f'results/earthlight_period{TAG}.json'}")
 
 
 if __name__ == "__main__":

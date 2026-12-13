@@ -50,6 +50,7 @@ def simulate_planet(
     period: float = 1.0,
     noise: float = 0.01,
     patchiness: float = 0.0,
+    cloud_cover: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return (t in days, flux[n_steps, 6]) for one planet of class ``kind``.
 
@@ -57,6 +58,11 @@ def simulate_planet(
     not their counts: 0 is a well-mixed surface, 1 puts every type in one
     contiguous region. The mean spectrum is therefore identical across
     patchiness levels, and only the rotation modulation differs.
+
+    ``cloud_cover`` adds time-variable clouds: each day, every patch is
+    independently covered by cloud with that probability and then uncovered
+    again the next day. This is the non-stationary case that makes surface
+    retrieval hard (Teinturier et al. 2022).
     """
     mix = PLANETS[kind]
     names = list(mix)
@@ -79,9 +85,27 @@ def simulate_planet(
         assignment = rng.permutation(multiset)
     spec = np.array([SPECTRA[t] for t in assignment])  # (P, 6)
 
+    # geometry drawn before any cloud randomness so clear and cloudy runs with
+    # the same seed describe the same planet
     tilt = rng.uniform(0.0, np.pi / 3.0)
     phase = rng.uniform(0.0, 2.0 * np.pi)
+
     t = np.linspace(0.0, days, n_steps)
+    if cloud_cover > 0:
+        # per-day cloud masks: (n_days, P, 6) spectra
+        day = np.clip(np.floor(t).astype(int), 0, int(np.ceil(days)))
+        n_days = int(day.max()) + 1
+        specs = np.repeat(spec[None, :, :], n_days, axis=0)
+        cloud = np.asarray(SPECTRA["cloud"])
+        for d in range(n_days):
+            mask = rng.random(n_patches) < cloud_cover
+            specs[d, mask] = cloud
+        day_spec = specs[day]  # (T, P, 6)
+    else:
+        day_spec = np.broadcast_to(spec[None, :, :], (n_steps, n_patches, spec.shape[1]))
+
+    tilt = rng.uniform(0.0, np.pi / 3.0)
+    phase = rng.uniform(0.0, 2.0 * np.pi)
     theta = 2.0 * np.pi * t / period + phase
 
     # spin about z, observer along x, spin axis tilted toward the observer
@@ -89,7 +113,7 @@ def simulate_planet(
     z = np.broadcast_to(normals[:, 2], x.shape)
     vis = np.clip(x * np.cos(tilt) + z * np.sin(tilt), 0.0, None)  # (T, P), Lambertian
 
-    flux = (vis @ spec) / (vis.sum(axis=1, keepdims=True) + 1e-12)
+    flux = np.einsum("tp,tpc->tc", vis, day_spec) / (vis.sum(axis=1, keepdims=True) + 1e-12)
     flux *= rng.uniform(0.9, 1.1)
     flux += rng.normal(0.0, noise, size=flux.shape)
     return t, flux

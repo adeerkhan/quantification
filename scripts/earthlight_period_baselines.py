@@ -30,6 +30,8 @@ N_CURVES = 600
 SEEDS = (0, 1, 2)
 NOISE = (0.005, 0.02)
 PERIOD_RANGE = (0.5, 10.0)
+CLOUD = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
+OUT = ROOT / (f"results/earthlight_period_ls_cloud{CLOUD:g}.json" if CLOUD else "results/earthlight_period_ls.json")
 
 
 def build(seed: int, noise: float):
@@ -38,7 +40,8 @@ def build(seed: int, noise: float):
     for _ in range(N_CURVES):
         kind = CLASSES[int(rng.integers(len(CLASSES)))]
         period = float(np.exp(rng.uniform(np.log(PERIOD_RANGE[0]), np.log(PERIOD_RANGE[1]))))
-        t, flux = simulate_planet(kind, rng, period=period, days=20.0, n_steps=960, noise=noise)
+        t, flux = simulate_planet(kind, rng, period=period, days=20.0, n_steps=960,
+                                  noise=noise, cloud_cover=CLOUD)
         rows.append((t, flux, period))
     return rows
 
@@ -87,12 +90,12 @@ def main() -> None:
             },
         }
     report["runtime_s"] = time.perf_counter() - t0
-    (ROOT / "results/earthlight_period_ls.json").write_text(json.dumps(report, indent=2))
+    (ROOT / f"results/earthlight_period_ls{('_cloud' + format(CLOUD, 'g')) if CLOUD else ''}.json").write_text(json.dumps(report, indent=2))
     for noise in NOISE:
         r = report["per_noise"][str(noise)]["ls_multiband"]
         print(f"noise {noise:.3f}: Lomb-Scargle MAE {r['mae_days']['mean']:.2f} d, "
               f"rel {r['rel_err']['mean']:.2f}, R2 {r['r2']['mean']:.3f}")
-    print(f"wrote {ROOT / 'results/earthlight_period_ls.json'}")
+    print(f"wrote {OUT}")
 
 
 if __name__ == "__main__":

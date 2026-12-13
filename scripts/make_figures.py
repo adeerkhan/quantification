@@ -1246,6 +1246,90 @@ def fig_period_baselines(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 20: real-data period check against catalogues
+# --------------------------------------------------------------------------- #
+def fig_period_real(path: Path) -> None:
+    f = ROOT / "results/tess_period_check.json"
+    if not f.exists():
+        return
+    report = json.loads(f.read_text())
+    res = report["results"]
+    classes = sorted({r["class"] for r in res})
+    colors = {c: col for c, col in zip(classes, ["#7b6fd0", "#3fa45b", "#d1495b", "#e08a2e", "#9b2226"])}
+
+    fig, ax = plt.subplots(figsize=(6.8, 5.2))
+    xs = [r["catalog"] for r in res]
+    ys = [r["found"] for r in res]
+    for c in classes:
+        m = [i for i, r in enumerate(res) if r["class"] == c]
+        ax.scatter([xs[i] for i in m], [ys[i] for i in m], s=34, label=c,
+                   color=colors[c], alpha=0.85, edgecolor="white", lw=0.4)
+    lim = [min(xs + ys) * 0.8, max(xs + ys) * 1.2]
+    ax.plot(lim, lim, color="#333333", lw=1.0, label="perfect")
+    ax.plot(lim, [v / 2 for v in lim], color="#999999", lw=0.8, ls="--", label="P/2")
+    ax.plot(lim, [v * 2 for v in lim], color="#999999", lw=0.8, ls=":", label="2P")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_xlim(lim)
+    ax.set_ylim(lim)
+    ax.set_xlabel("catalogued period (days)")
+    ax.set_ylabel("Lomb–Scargle period from TESS (days)")
+    ax.legend(fontsize=7.5, ncol=2, loc="upper left")
+    ax.set_title(
+        f"Real TESS: {report['frac_within_5pct_direct']:.0%} within 5% of the catalogue, "
+        f"{report['frac_at_harmonic']:.0%} at a harmonic",
+        fontsize=9.5,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------- #
+# Figure 21: period recovery with time-variable clouds
+# --------------------------------------------------------------------------- #
+def fig_period_clouds(path: Path) -> None:
+    cloud_ls = ROOT / "results/earthlight_period_ls_cloud0.3.json"
+    cloud_models = ROOT / "results/earthlight_period_0.02_cloud0.3.json"
+    if not (cloud_ls.exists() and cloud_models.exists()):
+        return
+    ls = json.loads(cloud_ls.read_text())
+    mod = json.loads(cloud_models.read_text())
+    clean_ls = json.loads((ROOT / "results/earthlight_period_ls.json").read_text())
+    clean_mod = json.loads((ROOT / "results/earthlight_period_0.02.json").read_text())
+
+    rows = {
+        "no clouds": [
+            clean_mod["gnn"]["mae_days"]["mean"],
+            clean_mod["features"]["mae_days"]["mean"],
+            clean_ls["per_noise"]["0.02"]["ls_multiband"]["mae_days"]["mean"],
+        ],
+        "daily clouds (30%)": [
+            mod["gnn"]["mae_days"]["mean"],
+            mod["features"]["mae_days"]["mean"],
+            ls["per_noise"]["0.02"]["ls_multiband"]["mae_days"]["mean"],
+        ],
+    }
+    methods = ["GNN (GPU)", "event features", "Lomb–Scargle"]
+    colors = [PEAK, BLUE, MUTED]
+
+    fig, ax = plt.subplots(figsize=(8.4, 4.3))
+    xs = np.arange(len(rows))
+    for j, (label, color) in enumerate(zip(methods, colors)):
+        vals = [rows[k][j] for k in rows]
+        ax.bar(xs + (j - 1) * 0.26, vals, 0.26, color=color, label=label)
+        for i, v in enumerate(vals):
+            ax.text(xs[i] + (j - 1) * 0.26, v + 0.03, f"{v:.2f}", ha="center", fontsize=8)
+    ax.set_xticks(xs, list(rows))
+    ax.set_ylabel("period MAE (days)")
+    ax.set_title("Rotation-period recovery at 2% noise, with and without changing clouds", fontsize=10)
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1275,6 +1359,8 @@ def main() -> None:
     fig_earth_gnn(out / "fig_earth_gnn.png")
     fig_earth_period(out / "fig_earth_period.png")
     fig_period_baselines(out / "fig_period_baselines.png")
+    fig_period_real(out / "fig_period_real.png")
+    fig_period_clouds(out / "fig_period_clouds.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

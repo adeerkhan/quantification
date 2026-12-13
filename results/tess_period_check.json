@@ -1,0 +1,1040 @@
+{
+  "n_curves": 103,
+  "frac_within_5pct_direct": 0.5436893203883495,
+  "frac_at_harmonic": 0.22330097087378642,
+  "median_abs_log_ratio": 0.024567697258846916,
+  "n_short_period": 94,
+  "frac_within_5pct_short": 0.5957446808510638,
+  "results": [
+    {
+      "name": "S Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 9.66007,
+      "found": 9.841704668482004,
+      "ratio": 1.018802624461521,
+      "baseline_days": 25.247293723260555,
+      "n": 4000
+    },
+    {
+      "name": "S Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 9.66007,
+      "found": 9.425635869479835,
+      "ratio": 0.9757316323256288,
+      "baseline_days": 26.695776086809474,
+      "n": 4000
+    },
+    {
+      "name": "Y Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.646626,
+      "found": 0.6466845519814866,
+      "ratio": 1.000090549995649,
+      "baseline_days": 23.462050851915592,
+      "n": 4000
+    },
+    {
+      "name": "TZ Men",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/D",
+      "catalog": 8.56898,
+      "found": 1.4252490747295452,
+      "ratio": 0.1663265726760414,
+      "baseline_days": 24.828003131443893,
+      "n": 4000
+    },
+    {
+      "name": "TZ Men",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/D",
+      "catalog": 8.56898,
+      "found": 4.288624569329082,
+      "ratio": 0.500482504257109,
+      "baseline_days": 28.43596538170641,
+      "n": 4000
+    },
+    {
+      "name": "S Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 9.66007,
+      "found": 8.50659293917482,
+      "ratio": 0.8805933020335069,
+      "baseline_days": 26.91713455650006,
+      "n": 4000
+    },
+    {
+      "name": "R Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 7.510211,
+      "found": 7.811194000703042,
+      "ratio": 1.04007650393618,
+      "baseline_days": 25.24735048504317,
+      "n": 4000
+    },
+    {
+      "name": "RT Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 3.086131,
+      "found": 3.092357886164614,
+      "ratio": 1.0020176998852655,
+      "baseline_days": 25.37134601564958,
+      "n": 4000
+    },
+    {
+      "name": "R TrA",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 3.389287,
+      "found": 3.413225773418744,
+      "ratio": 1.0070630706159567,
+      "baseline_days": 26.694967500976873,
+      "n": 4000
+    },
+    {
+      "name": "MS Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 1.39143,
+      "found": 1.3906768994698937,
+      "ratio": 0.9994587578749156,
+      "baseline_days": 25.319802097966658,
+      "n": 4000
+    },
+    {
+      "name": "UU Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 11.63641,
+      "found": 10.623262567062698,
+      "ratio": 0.912932989389571,
+      "baseline_days": 25.371335835828177,
+      "n": 4000
+    },
+    {
+      "name": "TZ Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 4.944885,
+      "found": 4.955931307357448,
+      "ratio": 1.0022338855923743,
+      "baseline_days": 25.367979126136106,
+      "n": 4000
+    },
+    {
+      "name": "XX Car",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 15.7072,
+      "found": 7.7809047050889655,
+      "ratio": 0.49537184890298497,
+      "baseline_days": 25.371124547839827,
+      "n": 4000
+    },
+    {
+      "name": "UV Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.542625,
+      "found": 0.5424845406779767,
+      "ratio": 0.9997411484505444,
+      "baseline_days": 26.512752964472384,
+      "n": 4000
+    },
+    {
+      "name": "SS Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.621825,
+      "found": 0.6218343163989016,
+      "ratio": 1.0000149823485733,
+      "baseline_days": 28.434758193861853,
+      "n": 4000
+    },
+    {
+      "name": "RY Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.563469,
+      "found": 0.5635082018023772,
+      "ratio": 1.0000695722433304,
+      "baseline_days": 28.43631076256679,
+      "n": 4000
+    },
+    {
+      "name": "TY Aps",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.5016957,
+      "found": 0.5016614184684179,
+      "ratio": 0.9999316686756892,
+      "baseline_days": 26.69628018540925,
+      "n": 4000
+    },
+    {
+      "name": "VW Dor",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.57061,
+      "found": 0.570234007225226,
+      "ratio": 0.9993410687250943,
+      "baseline_days": 24.166634482852714,
+      "n": 4000
+    },
+    {
+      "name": "TZ Men",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/D",
+      "catalog": 8.56898,
+      "found": 2.14634512808955,
+      "ratio": 0.25047848496431896,
+      "baseline_days": 23.49276340653796,
+      "n": 4000
+    },
+    {
+      "name": "EW Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 3.81876,
+      "found": 1.9130659371143781,
+      "ratio": 0.5009652183207057,
+      "baseline_days": 24.858676876619484,
+      "n": 4000
+    },
+    {
+      "name": "RZ Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 2.8320867,
+      "found": 1.415197146819893,
+      "ratio": 0.4997012085893744,
+      "baseline_days": 27.889114864726253,
+      "n": 4000
+    },
+    {
+      "name": "BC Oct",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 17.63953,
+      "found": 8.728613826815641,
+      "ratio": 0.494832562251695,
+      "baseline_days": 27.880029293426787,
+      "n": 4000
+    },
+    {
+      "name": "RS Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA+DSCTC:",
+      "catalog": 1.669885,
+      "found": 0.8350743183713008,
+      "ratio": 0.5000789385923586,
+      "baseline_days": 24.85715898826993,
+      "n": 4000
+    },
+    {
+      "name": "Y Hyi",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/SD",
+      "catalog": 3.53597,
+      "found": 1.7696559616791334,
+      "ratio": 0.500472561045239,
+      "baseline_days": 27.880205229341527,
+      "n": 4000
+    },
+    {
+      "name": "R Oct",
+      "class": "Mira",
+      "gcvs_type": "M",
+      "catalog": 405.39,
+      "found": 30.0,
+      "ratio": 0.07400281210686006,
+      "baseline_days": 24.828014954467562,
+      "n": 4000
+    },
+    {
+      "name": "EF Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.05288,
+      "found": 0.39207370308603573,
+      "ratio": 7.414404370008239,
+      "baseline_days": 25.247553725705984,
+      "n": 4000
+    },
+    {
+      "name": "DX Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.03003,
+      "found": 5.38123469634865,
+      "ratio": 179.19529458370462,
+      "baseline_days": 25.248915231723913,
+      "n": 4000
+    },
+    {
+      "name": "EE Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.02951,
+      "found": 2.320060633949598,
+      "ratio": 78.61947251608261,
+      "baseline_days": 25.248901113805005,
+      "n": 4000
+    },
+    {
+      "name": "V336 Aps",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.1322093,
+      "found": 0.13223088402308777,
+      "ratio": 1.0001632564659806,
+      "baseline_days": 26.11642938168052,
+      "n": 4000
+    },
+    {
+      "name": "BV Cir",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.157,
+      "found": 0.15802540543444935,
+      "ratio": 1.0065312448054098,
+      "baseline_days": 27.93583425896213,
+      "n": 4000
+    },
+    {
+      "name": "AX Cir",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 5.273446,
+      "found": 5.268209158361505,
+      "ratio": 0.9990069412603267,
+      "baseline_days": 27.934390069894107,
+      "n": 4000
+    },
+    {
+      "name": "KN Cen",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 34.0124,
+      "found": 10.038650737877722,
+      "ratio": 0.29514679169590274,
+      "baseline_days": 26.472536541155023,
+      "n": 4000
+    },
+    {
+      "name": "MS Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 1.39143,
+      "found": 1.3906768994698937,
+      "ratio": 0.9994587578749156,
+      "baseline_days": 26.69556648358366,
+      "n": 4000
+    },
+    {
+      "name": "MZ Cen",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 10.353361,
+      "found": 10.402961524456853,
+      "ratio": 1.004790765477689,
+      "baseline_days": 25.6057690783623,
+      "n": 4000
+    },
+    {
+      "name": "RT Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 3.086131,
+      "found": 3.092357886164614,
+      "ratio": 1.0020176998852655,
+      "baseline_days": 25.319816996333884,
+      "n": 4000
+    },
+    {
+      "name": "R Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 7.510211,
+      "found": 7.750849406384435,
+      "ratio": 1.0320414974205698,
+      "baseline_days": 26.917218151781526,
+      "n": 4000
+    },
+    {
+      "name": "R TrA",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 3.389287,
+      "found": 3.356137563769802,
+      "ratio": 0.9902193481312742,
+      "baseline_days": 27.94547609468873,
+      "n": 4000
+    },
+    {
+      "name": "S Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 9.66007,
+      "found": 8.65333025643984,
+      "ratio": 0.8957833904350425,
+      "baseline_days": 27.888707001550756,
+      "n": 4000
+    },
+    {
+      "name": "S TrA",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 6.32344,
+      "found": 6.538541178521997,
+      "ratio": 1.0340164813016328,
+      "baseline_days": 24.887174530970242,
+      "n": 4000
+    },
+    {
+      "name": "UU Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 11.63641,
+      "found": 11.811363099456651,
+      "ratio": 1.015034972079589,
+      "baseline_days": 25.48881865024714,
+      "n": 4000
+    },
+    {
+      "name": "VW Cen",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 15.036861,
+      "found": 7.7809047050889655,
+      "ratio": 0.5174553854749981,
+      "baseline_days": 26.472544104658482,
+      "n": 4000
+    },
+    {
+      "name": "XY Car",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 12.43582,
+      "found": 10.402961524456853,
+      "ratio": 0.8365320119185428,
+      "baseline_days": 25.371118603673494,
+      "n": 4000
+    },
+    {
+      "name": "DX Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.03003,
+      "found": 14.24261127596439,
+      "ratio": 474.27942976904393,
+      "baseline_days": 25.95533176952995,
+      "n": 4000
+    },
+    {
+      "name": "EE Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.02951,
+      "found": 2.3093800159355187,
+      "ratio": 78.2575403570152,
+      "baseline_days": 25.95670427656205,
+      "n": 4000
+    },
+    {
+      "name": "EF Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.05288,
+      "found": 0.5044358947626846,
+      "ratio": 9.53925670882535,
+      "baseline_days": 25.95535902654774,
+      "n": 4000
+    },
+    {
+      "name": "BC Oct",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 17.63953,
+      "found": 8.88318033757773,
+      "ratio": 0.5035950695725867,
+      "baseline_days": 24.362388800349663,
+      "n": 4000
+    },
+    {
+      "name": "EW Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 3.81876,
+      "found": 1.9057980451887309,
+      "ratio": 0.49906201101633274,
+      "baseline_days": 27.936090742288798,
+      "n": 4000
+    },
+    {
+      "name": "RS Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA+DSCTC:",
+      "catalog": 1.669885,
+      "found": 0.8350743183713008,
+      "ratio": 0.5000789385923586,
+      "baseline_days": 27.93460138570572,
+      "n": 4000
+    },
+    {
+      "name": "RZ Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 2.8320867,
+      "found": 1.4161959546700216,
+      "ratio": 0.5000538841801776,
+      "baseline_days": 24.928947921171584,
+      "n": 4000
+    },
+    {
+      "name": "TZ Men",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/D",
+      "catalog": 8.56898,
+      "found": 2.14634512808955,
+      "ratio": 0.25047848496431896,
+      "baseline_days": 26.696355461069743,
+      "n": 4000
+    },
+    {
+      "name": "Y Hyi",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/SD",
+      "catalog": 3.53597,
+      "found": 1.768096637206739,
+      "ratio": 0.5000315718761016,
+      "baseline_days": 24.872773708742443,
+      "n": 4000
+    },
+    {
+      "name": "R Oct",
+      "class": "Mira",
+      "gcvs_type": "M",
+      "catalog": 405.39,
+      "found": 13.945655711031565,
+      "ratio": 0.03440059130968096,
+      "baseline_days": 28.435944672468395,
+      "n": 4000
+    },
+    {
+      "name": "BI Cen",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.4531937,
+      "found": 0.4531707678154112,
+      "ratio": 0.9999493987127607,
+      "baseline_days": 24.44877487051781,
+      "n": 4000
+    },
+    {
+      "name": "BN Pav",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.567173,
+      "found": 0.5671716006761023,
+      "ratio": 0.9999975328093937,
+      "baseline_days": 28.436247465228007,
+      "n": 4000
+    },
+    {
+      "name": "BP Pav",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.5374,
+      "found": 0.5272329431614468,
+      "ratio": 0.9810810256074558,
+      "baseline_days": 28.43488992850871,
+      "n": 4000
+    },
+    {
+      "name": "IU Car",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.737225,
+      "found": 0.7372051646261444,
+      "ratio": 0.9999730945452804,
+      "baseline_days": 21.772450918236245,
+      "n": 4000
+    },
+    {
+      "name": "RW TrA",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.3740438,
+      "found": 0.37402258336600996,
+      "ratio": 0.9999432776749941,
+      "baseline_days": 27.945925593105585,
+      "n": 4000
+    },
+    {
+      "name": "RY Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.563469,
+      "found": 0.5635082018023772,
+      "ratio": 1.0000695722433304,
+      "baseline_days": 24.359568506641608,
+      "n": 4000
+    },
+    {
+      "name": "SS Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.621825,
+      "found": 0.6218343163989016,
+      "ratio": 1.0000149823485733,
+      "baseline_days": 24.187252008728365,
+      "n": 4000
+    },
+    {
+      "name": "TY Aps",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.5016957,
+      "found": 0.501410705988146,
+      "ratio": 0.9994319385000628,
+      "baseline_days": 27.944101857066926,
+      "n": 4000
+    },
+    {
+      "name": "UV Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.542625,
+      "found": 0.5426312419279565,
+      "ratio": 1.0000115032074757,
+      "baseline_days": 28.435735338860468,
+      "n": 4000
+    },
+    {
+      "name": "VW Dor",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.57061,
+      "found": 0.5705582906740436,
+      "ratio": 0.9999093788648002,
+      "baseline_days": 24.04168315866673,
+      "n": 4000
+    },
+    {
+      "name": "W Tuc",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.64222988,
+      "found": 0.6423372824776615,
+      "ratio": 1.0001672336977867,
+      "baseline_days": 27.88085830672412,
+      "n": 4000
+    },
+    {
+      "name": "X Ret",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.4919885,
+      "found": 0.4918246459095358,
+      "ratio": 0.9996669554461858,
+      "baseline_days": 23.671105935996366,
+      "n": 4000
+    },
+    {
+      "name": "S Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 9.66007,
+      "found": 9.793669708297285,
+      "ratio": 1.0138300973282064,
+      "baseline_days": 27.129079883456143,
+      "n": 4000
+    },
+    {
+      "name": "R Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 7.510211,
+      "found": 7.5467924528301875,
+      "ratio": 1.0048708954821892,
+      "baseline_days": 27.887363136000204,
+      "n": 4000
+    },
+    {
+      "name": "RT Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 3.086131,
+      "found": 3.092357886164614,
+      "ratio": 1.0020176998852655,
+      "baseline_days": 26.695604370251658,
+      "n": 4000
+    },
+    {
+      "name": "R TrA",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 3.389287,
+      "found": 3.3958964199801898,
+      "ratio": 1.0019500915620867,
+      "baseline_days": 27.887887377244624,
+      "n": 4000
+    },
+    {
+      "name": "MS Mus",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 1.39143,
+      "found": 1.3897137509786388,
+      "ratio": 0.9987665574111805,
+      "baseline_days": 25.229065086785795,
+      "n": 4000
+    },
+    {
+      "name": "AX Cir",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 5.273446,
+      "found": 5.544804258622602,
+      "ratio": 1.0514574831377057,
+      "baseline_days": 26.696206806037935,
+      "n": 4000
+    },
+    {
+      "name": "S TrA",
+      "class": "Cepheid",
+      "gcvs_type": "DCEP",
+      "catalog": 6.32344,
+      "found": 6.064284631323596,
+      "ratio": 0.9590167110502505,
+      "baseline_days": 24.76489900278648,
+      "n": 4000
+    },
+    {
+      "name": "UV Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.542625,
+      "found": 0.542337918728407,
+      "ratio": 0.999470939835811,
+      "baseline_days": 27.945967789934457,
+      "n": 4000
+    },
+    {
+      "name": "SS Oct",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.621825,
+      "found": 0.6218343163989016,
+      "ratio": 1.0000149823485733,
+      "baseline_days": 27.946340229790167,
+      "n": 4000
+    },
+    {
+      "name": "VW Dor",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.57061,
+      "found": 0.5705582906740436,
+      "ratio": 0.9999093788648002,
+      "baseline_days": 23.67639190467753,
+      "n": 4000
+    },
+    {
+      "name": "X Ret",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.4919885,
+      "found": 0.4919452240799549,
+      "ratio": 0.9999120387569118,
+      "baseline_days": 26.051061762639165,
+      "n": 4000
+    },
+    {
+      "name": "W Tuc",
+      "class": "RR Lyrae",
+      "gcvs_type": "RRAB",
+      "catalog": 0.64222988,
+      "found": 0.6423372824776615,
+      "ratio": 1.0001672336977867,
+      "baseline_days": 27.405208628206765,
+      "n": 4000
+    },
+    {
+      "name": "TZ Men",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/D",
+      "catalog": 8.56898,
+      "found": 2.14634512808955,
+      "ratio": 0.25047848496431896,
+      "baseline_days": 27.944624622747142,
+      "n": 4000
+    },
+    {
+      "name": "EW Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 3.81876,
+      "found": 1.9076098361281213,
+      "ratio": 0.49953645584643214,
+      "baseline_days": 26.917248255153936,
+      "n": 4000
+    },
+    {
+      "name": "BC Oct",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 17.63953,
+      "found": 8.61617336607643,
+      "ratio": 0.4884582166348213,
+      "baseline_days": 25.846312020360983,
+      "n": 4000
+    },
+    {
+      "name": "RS Cha",
+      "class": "Eclipsing",
+      "gcvs_type": "EA+DSCTC:",
+      "catalog": 1.669885,
+      "found": 0.8350743183713008,
+      "ratio": 0.5000789385923586,
+      "baseline_days": 28.435628584380538,
+      "n": 4000
+    },
+    {
+      "name": "Y Hyi",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/SD",
+      "catalog": 3.53597,
+      "found": 1.768096637206739,
+      "ratio": 0.5000315718761016,
+      "baseline_days": 24.936222276082844,
+      "n": 4000
+    },
+    {
+      "name": "UX Men",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/DM",
+      "catalog": 4.1811,
+      "found": 2.086097550799015,
+      "ratio": 0.49893510100189303,
+      "baseline_days": 27.87888229389864,
+      "n": 4000
+    },
+    {
+      "name": "DU Oct",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/RS:",
+      "catalog": 2.47867,
+      "found": 1.2394870746022597,
+      "ratio": 0.5000613533073219,
+      "baseline_days": 28.436251363977135,
+      "n": 4000
+    },
+    {
+      "name": "OT Aps",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 2.426577,
+      "found": 1.213256705600673,
+      "ratio": 0.499986897428218,
+      "baseline_days": 25.231918481209505,
+      "n": 4000
+    },
+    {
+      "name": "R Oct",
+      "class": "Mira",
+      "gcvs_type": "M",
+      "catalog": 405.39,
+      "found": 10.089125060958176,
+      "ratio": 0.0248874542069567,
+      "baseline_days": 23.489954775549677,
+      "n": 4000
+    },
+    {
+      "name": "EF Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.05288,
+      "found": 0.3926106972133062,
+      "ratio": 7.42455932702924,
+      "baseline_days": 26.69607279686852,
+      "n": 4000
+    },
+    {
+      "name": "DX Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.03003,
+      "found": 4.582442258340461,
+      "ratio": 152.59547979821716,
+      "baseline_days": 26.69465460453148,
+      "n": 4000
+    },
+    {
+      "name": "EE Cha",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.02951,
+      "found": 1.1599540635222605,
+      "ratio": 39.30715227117114,
+      "baseline_days": 26.696027947865787,
+      "n": 4000
+    },
+    {
+      "name": "V336 Aps",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.1322093,
+      "found": 0.1322395983947073,
+      "ratio": 1.000229169920023,
+      "baseline_days": 24.19575013850681,
+      "n": 4000
+    },
+    {
+      "name": "BV Cir",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.157,
+      "found": 0.1580129613978736,
+      "ratio": 1.0064519834259464,
+      "baseline_days": 26.6962552073378,
+      "n": 4000
+    },
+    {
+      "name": "ES Cir",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.1015651,
+      "found": 0.10156401163372356,
+      "ratio": 0.9999892840525294,
+      "baseline_days": 27.934403427853795,
+      "n": 4000
+    },
+    {
+      "name": "BS Tuc",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.065,
+      "found": 0.41399540028111687,
+      "ratio": 6.369160004324875,
+      "baseline_days": 27.88094591041795,
+      "n": 4000
+    },
+    {
+      "name": "V393 Car",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.1412949,
+      "found": 0.14129028976319505,
+      "ratio": 0.9999673715271751,
+      "baseline_days": 27.878775439010496,
+      "n": 4000
+    },
+    {
+      "name": "V954 Cen",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.109391,
+      "found": 0.1093992513799582,
+      "ratio": 1.0000754301538353,
+      "baseline_days": 24.961142480387934,
+      "n": 4000
+    },
+    {
+      "name": "EZ Tuc",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.122071,
+      "found": 0.1220709642135144,
+      "ratio": 0.999999706838761,
+      "baseline_days": 27.88078522491037,
+      "n": 4000
+    },
+    {
+      "name": "UX Men",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/DM",
+      "catalog": 4.1811,
+      "found": 2.088268564765667,
+      "ratio": 0.4994543456902889,
+      "baseline_days": 27.405131985932258,
+      "n": 4000
+    },
+    {
+      "name": "DU Oct",
+      "class": "Eclipsing",
+      "gcvs_type": "EA/RS:",
+      "catalog": 2.47867,
+      "found": 1.24025318967727,
+      "ratio": 0.5003704364345677,
+      "baseline_days": 24.36227294731384,
+      "n": 4000
+    },
+    {
+      "name": "OT Aps",
+      "class": "Eclipsing",
+      "gcvs_type": "EA",
+      "catalog": 2.426577,
+      "found": 1.2125235696053644,
+      "ratio": 0.4996847697828523,
+      "baseline_days": 24.216728343914838,
+      "n": 4000
+    },
+    {
+      "name": "ES Cir",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.1015651,
+      "found": 0.10156401163372356,
+      "ratio": 0.9999892840525294,
+      "baseline_days": 26.258721265884105,
+      "n": 4000
+    },
+    {
+      "name": "BS Tuc",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.065,
+      "found": 0.41467984769429933,
+      "ratio": 6.379689964527682,
+      "baseline_days": 27.405293874490326,
+      "n": 4000
+    },
+    {
+      "name": "V393 Car",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.1412949,
+      "found": 0.14130023916261292,
+      "ratio": 1.0000377873696285,
+      "baseline_days": 25.389320833347938,
+      "n": 4000
+    },
+    {
+      "name": "V954 Cen",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.109391,
+      "found": 0.1093992513799582,
+      "ratio": 1.0000754301538353,
+      "baseline_days": 26.695702231997984,
+      "n": 4000
+    },
+    {
+      "name": "EZ Tuc",
+      "class": "Delta Sct",
+      "gcvs_type": "DSCT",
+      "catalog": 0.122071,
+      "found": 0.1220709642135144,
+      "ratio": 0.999999706838761,
+      "baseline_days": 27.40501380460455,
+      "n": 4000
+    }
+  ]
+}

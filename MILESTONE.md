@@ -44,6 +44,8 @@ Detailed results live in the main README; this file is the decision view.
 | Hybrid selector (½ turning + ½ fill) | fails: dominated on TESS (10 nodes 0.511 vs turning 0.628) and on patchiness (0.717 vs uniform 0.788); split budget dilutes both |
 | Earth-light full density (GPU) | content: features 1.000 vs GNN 0.998; patchiness: features **0.915** vs GNN 0.804 — more compute does not beat the right summary |
 | Earth-light rotation period (GPU) | 0.5% noise: GNN 0.21 d / R² 0.991, features 0.23, **Lomb–Scargle 0.15**; 2% noise: GNN 0.46, features 0.51, **LS 0.17** — the classical periodogram wins |
+| Real TESS period check | only **54% within 5%** of the GCVS catalogue; 22% at a harmonic; eclipsing binaries off by a factor (median 0.50) |
+| Period with changing clouds (GPU) | **GNN 0.74 d / R² 0.892**, features 0.76 / 0.885, **LS 1.87 d / R² −0.03** — non-stationary clouds reverse the ranking |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 | Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |
 
