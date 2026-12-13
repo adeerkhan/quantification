@@ -1330,6 +1330,50 @@ def fig_period_clouds(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 22: harmonic/alias-aware period selection, before vs after
+# --------------------------------------------------------------------------- #
+def fig_period_improved(path: Path) -> None:
+    f = ROOT / "results/tess_period_improved.json"
+    if not f.exists():
+        return
+    report = json.loads(f.read_text())
+    rows = report["rows"]
+    classes = sorted({r["class"] for r in rows})
+
+    def ok(x, key):
+        return abs(x[key] - 1) < 0.05
+
+    labels = ["all"] + classes
+    before, after, counts = [], [], []
+    for lab in labels:
+        sub = rows if lab == "all" else [r for r in rows if r["class"] == lab]
+        before.append(np.mean([ok(r, "ratio_ls") for r in sub]) if sub else np.nan)
+        after.append(np.mean([ok(r, "ratio_sel") for r in sub]) if sub else np.nan)
+        counts.append(len(sub))
+
+    fig, ax = plt.subplots(figsize=(9.2, 4.2))
+    xs = np.arange(len(labels))
+    ax.bar(xs - 0.19, before, 0.36, color=MUTED, label="periodogram peak")
+    ax.bar(xs + 0.19, after, 0.36, color=PEAK, label="harmonic + alias fix")
+    for i, (b, a, n) in enumerate(zip(before, after, counts)):
+        if np.isfinite(b):
+            ax.text(i - 0.19, b + 0.02, f"{b:.2f}", ha="center", fontsize=8)
+            ax.text(i + 0.19, a + 0.02, f"{a:.2f}", ha="center", fontsize=8)
+        ax.text(i, 0.02, f"n={n}", ha="center", fontsize=7, color="white")
+    ax.set_xticks(xs, labels)
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("fraction within 5% of the catalogue")
+    ax.legend(fontsize=8, loc="upper right")
+    ax.set_title(
+        "Real TESS period recovery: periodogram peak vs harmonic/alias-aware selection",
+        fontsize=9.5,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1361,6 +1405,7 @@ def main() -> None:
     fig_period_baselines(out / "fig_period_baselines.png")
     fig_period_real(out / "fig_period_real.png")
     fig_period_clouds(out / "fig_period_clouds.png")
+    fig_period_improved(out / "fig_period_improved.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
