@@ -34,7 +34,7 @@ CLASS_QUERIES = {
     "Mira": "variability_type = 'M'",
     "Delta Sct": "variability_type LIKE 'DSCT%'",
 }
-MAX_MAG = 11.5
+MAX_MAG = 12.5
 MAX_SECTORS = 2
 
 

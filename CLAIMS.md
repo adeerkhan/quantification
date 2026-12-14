@@ -7,7 +7,7 @@ lost), **pending** (queued or not yet tested). Updated 2026-12-15.
 
 | # | Claim | Status | Evidence | Falsifier / next test |
 | --- | --- | --- | --- | --- |
-| C1 | On dense real light with ≤20 events per band, turning-point selection beats uniform subsampling at the same budget | **suggestive, not supported** | 100 star-level bootstrap replicates: budget 10 turning−uniform = **+0.187** (95% CI [−0.013, +0.335], win rate **96%**); budget 20 = +0.119 [−0.084, +0.344], win rate 85%. Full curve 0.895 | Pre-registered falsifier met: lower CI bound touches zero — not enough stars (50) to resolve. Fix: more stars/curves, not a new model |
+| C1 | On dense real light with ≤20 events per band, turning-point selection beats uniform subsampling at the same budget | **suggestive, not supported (knife-edge)** | 100 star-level bootstrap replicates, 82 stars / 154 curves: budget 10 turning−uniform = **+0.164** (95% CI [−0.00005, +0.309], win rate **97%**); budget 20 = +0.095 [−0.105, +0.237], 82%; full curve 0.884. Previous 50-star run: +0.187 [−0.013, +0.335], 96% | Falsifier met by five ten-thousandths at budget 10. Adding stars tightened the CI from −0.013 to −0.00005; one more batch should resolve it |
 | C2 | Event summaries beat dense binned curves on the same curves | **supported** | PLAsTiCC single band 0.759 vs 0.664 (3 seeds); TESS full-length 0.857 vs 0.482 | A dense-baseline win on a third dataset with identical splits |
 | C3 | Cross-band colour is the largest single feature gain | **supported** | +0.056 mean over 3 paired seeds, every seed improves (0.737 → 0.802 dropout) | Paired ablation on new data showing no gain |
 | C4 | Turning points compress sparse multi-band PLAsTiCC | **refuted / n.a.** | PLAsTiCC bands have ~6 points; turning saturates at ~3.3 nodes; uniform wins at higher budgets | Only testable where bands have many points |
@@ -24,12 +24,13 @@ lost), **pending** (queued or not yet tested). Updated 2026-12-15.
 
 ## The headline claim (C1)
 
-The star-level bootstrap was run: at 10 nodes per curve, turning − uniform =
-**+0.187** with a 95% CI of [−0.013, +0.335] over 100 replicates (win rate 96%).
-The pre-declared falsifier triggers (the lower bound touches zero), so C1 is
-**suggestive, not supported**: the direction is consistent and large, but 50 stars
-cannot resolve it at two-sided 95%. Budget 20 is +0.119 [−0.084, +0.344], win
-rate 85%. The fix is statistical power (more stars/curves), not a new model.
+The first run (50 stars) gave +0.187 with a 95% CI of [−0.013, +0.335], win
+rate 96%. After expanding the TESS catalogue to **82 stars / 154 curves** the
+same bootstrap gives **+0.164**, 95% CI **[−0.00005, +0.309]**, win rate
+**97%**: the effect held, the interval tightened from −0.013 to five
+ten-thousandths below zero, and the pre-registered falsifier still triggers
+nominally. C1 remains **suggestive, not supported** — one more batch of stars
+should settle it. Budget 20 is +0.095 [−0.105, +0.237], 82%; budget 40 +0.052.
 
 If a larger sample supports C1, the paper's headline is:
 

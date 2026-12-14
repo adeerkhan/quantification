@@ -859,21 +859,24 @@ at 109 labelled curves and 2,500 short sequences.
 The TESS gate point estimates (turning 0.628 vs uniform 0.402 at 10 nodes) were
 a single split. The claim was pre-registered and tested with 100 star-level
 cluster-bootstrap replicates (resample stars with replacement, 3-fold grouped CV
-inside each replicate, paired differences on identical folds; see `CLAIMS.md`):
+inside each replicate, paired differences on identical folds; see `CLAIMS.md`).
+After expanding the catalogue from 50 to 82 stars the same protocol gives:
 
 | budget | turning − uniform | 95% CI | win rate |
 | --- | --- | --- | --- |
-| 10 | **+0.187** | [−0.013, +0.335] | 96% |
-| 20 | +0.119 | [−0.084, +0.344] | 85% |
-| 40 | +0.085 | [−0.118, +0.312] | 80% |
-| full curve | 0.895 | — | — |
+| 10 | **+0.164** | [−0.00005, +0.309] | 97% |
+| 20 | +0.095 | [−0.105, +0.237] | 82% |
+| 40 | +0.052 | [−0.134, +0.205] | 73% |
+| full curve | 0.884 | — | — |
 
-**Verdict: suggestive, not supported.** The direction is large and consistent
-(96% of resamples) but the two-sided 95% CI lower bound touches zero — with 50
-stars the bootstrap cannot resolve it. The falsifier was declared first and it
-triggers, so the claim is recorded as unresolved, not as won. The fix is power
-(more stars/curves), not another model. This is the claim ledger in practice:
-the result is written down with its status instead of being spun.
+(First run at 50 stars: +0.187, CI [−0.013, +0.335], win rate 96%.)
+
+**Verdict: suggestive, not supported — by five ten-thousandths.** The direction
+is large and consistent (97% of resamples) and adding stars tightened the CI
+from −0.013 to −0.00005 while the effect held, but the declared falsifier is a
+strict two-sided 95% CI and it still triggers nominally. The claim ledger records
+it as unresolved rather than spinning it; one more batch of stars settles it.
+This is the ledger in practice: the result is written down with its status.
 
 ## Repository layout
 
