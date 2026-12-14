@@ -1449,6 +1449,61 @@ def fig_period_posterior(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 24: generative period model vs the alternatives
+# --------------------------------------------------------------------------- #
+def fig_period_generative(path: Path) -> None:
+    gen_file = ROOT / "results/tess_period_generative.json"
+    post_file = ROOT / "results/tess_period_posterior.json"
+    imp_file = ROOT / "results/tess_period_improved.json"
+    if not (gen_file.exists() and post_file.exists()):
+        return
+    gen = json.loads(gen_file.read_text())
+    post = json.loads(post_file.read_text())
+    imp = json.loads(imp_file.read_text()) if imp_file.exists() else None
+
+    labels = ["periodogram\npeak", "posterior\n(residual BIC)", "generative\n(harmonic)"]
+    vals = [gen["ls_within_5pct"], post["posterior_within_5pct"], gen["generative_within_5pct"]]
+    if imp is not None:
+        labels.append("physical\nrule")
+        vals.append(imp["selected_within_5pct"])
+    colors = [MUTED, BLUE, PEAK, "#3fa45b"][: len(vals)]
+
+    fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.2), gridspec_kw={"width_ratios": [1.0, 1.15], "wspace": 0.3})
+
+    ax = axes[0]
+    ax.bar(range(len(vals)), vals, 0.6, color=colors)
+    for i, v in enumerate(vals):
+        ax.text(i, v + 0.02, f"{v:.2f}", ha="center", fontsize=9, weight="bold")
+    ax.set_xticks(range(len(labels)), labels, fontsize=8.5)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("within 5% of the catalogue (all 103 curves)")
+    ax.set_title("Real TESS: point accuracy", fontsize=10)
+
+    ax = axes[1]
+    ax.plot([0, 1], [0, 1], color="#999999", ls="--", lw=0.9, label="perfect")
+    for rep, name, col in ((post, "residual BIC", BLUE), (gen, "generative", PEAK)):
+        cal = [c for c in rep["calibration"] if c["n"] > 0]
+        mids = [0.5 * (c["bin"][0] + c["bin"][1]) for c in cal]
+        acc = [c["accuracy"] for c in cal]
+        sizes = [max(18, 5 * c["n"]) for c in cal]
+        ax.scatter(mids, acc, s=sizes, color=col, label=name, zorder=3)
+    ax.set_xlim(0, 1.05)
+    ax.set_ylim(0, 1.05)
+    ax.set_xlabel("stated confidence")
+    ax.set_ylabel("observed accuracy")
+    ax.set_title("Both posteriors are overconfident", fontsize=10)
+    ax.legend(fontsize=8, loc="upper left")
+
+    fig.suptitle(
+        "Period selection on real TESS: the generative model helps a little, the physical rule still wins",
+        fontsize=11.5,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1482,6 +1537,7 @@ def main() -> None:
     fig_period_clouds(out / "fig_period_clouds.png")
     fig_period_improved(out / "fig_period_improved.png")
     fig_period_posterior(out / "fig_period_posterior.png")
+    fig_period_generative(out / "fig_period_generative.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

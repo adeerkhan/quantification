@@ -47,6 +47,7 @@ Detailed results live in the main README; this file is the decision view.
 | Real TESS period check | only **54% within 5%** of the GCVS catalogue; 22% at a harmonic; eclipsing binaries off by a factor (median 0.50) |
 | Harmonic/alias-aware period fix | real TESS within-5% **0.57 → 0.65** (recoverable 0.59 → 0.67); 12 fixed, 4 broken; eclipsing half-periods repaired, Cepheids protected by an unequal-depth rule |
 | Probabilistic period selector | fails calibration: argmax 0.51, top-2 0.62; 100 of 103 curves at ≥95% confidence are right 53% of the time — the folded-profile likelihood is misspecified |
+| Generative (harmonic-evidence) selector | 0.59 within 5%, still all ≤95% confidence; Fourier bases nest harmonics so P vs 2P is unidentifiable — the physical rule (0.65) remains the best |
 | Period with changing clouds (GPU) | **GNN 0.74 d / R² 0.892**, features 0.76 / 0.885, **LS 1.87 d / R² −0.03** — non-stationary clouds reverse the ranking |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 | Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |

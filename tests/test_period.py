@@ -1,6 +1,16 @@
 import numpy as np
 
-from quantification.period import candidates, ls_peak, pdm, period_posterior, select, select_posterior
+from quantification.period import (
+    candidates,
+    harmonic_log_evidence,
+    ls_peak,
+    pdm,
+    period_posterior,
+    period_posterior_generative,
+    select,
+    select_generative,
+    select_posterior,
+)
 
 
 def _eclipsing(t: np.ndarray, period: float, depth1: float = 0.5, depth2: float = 0.15):
@@ -79,3 +89,28 @@ def test_posterior_prefers_true_period_for_a_pulsator_and_an_eclipse():
     p, prob, second = select_posterior(t, eclipse, pmin=0.01, pmax=30.0)
     assert abs(p - 2.0) / 2.0 < 0.05
     assert prob > second
+
+
+def test_generative_posterior_is_normalized_and_prefers_the_true_period():
+    rng = np.random.default_rng(7)
+    t = np.sort(rng.uniform(0.0, 60.0, 2500))
+
+    pulsator = np.sin(2.0 * np.pi * t / 6.0) + rng.normal(0.0, 0.01, t.size)
+    post = period_posterior_generative(t, pulsator, pmin=0.05, pmax=30.0)
+    assert abs(sum(q for _, q in post) - 1.0) < 1e-6
+    p, prob, _ = select_generative(t, pulsator, pmin=0.05, pmax=30.0)
+    assert abs(p - 6.0) / 6.0 < 0.03
+
+    eclipse = _eclipsing(t, 2.0) + rng.normal(0.0, 0.004, t.size)
+    p, _, _ = select_generative(t, eclipse, pmin=0.01, pmax=30.0)
+    assert abs(p - 2.0) / 2.0 < 0.05
+
+
+def test_generative_evidence_penalises_extra_harmonics():
+    # a pure sinusoid should not prefer a period that needs many harmonics
+    rng = np.random.default_rng(8)
+    t = np.sort(rng.uniform(0.0, 60.0, 2000))
+    y = np.sin(2.0 * np.pi * t / 3.0) + rng.normal(0.0, 0.01, t.size)
+    ev_true = harmonic_log_evidence(t, y, 3.0, n_harmonics=1)
+    ev_double = harmonic_log_evidence(t, y, 6.0, n_harmonics=1)
+    assert ev_true > ev_double

@@ -151,6 +151,108 @@ def select_posterior(
     return post[0][0], post[0][1], second
 
 
+def harmonic_log_evidence(
+    t: np.ndarray,
+    y: np.ndarray,
+    period: float,
+    n_harmonics: int = 3,
+    alpha: float | None = None,
+    sigma: float | None = None,
+) -> float:
+    """Marginal log-likelihood of a truncated Fourier series at ``period``.
+
+    The series y(t) = a0 + sum_k a_k cos(2 pi k t/P) + b_k sin(2 pi k t/P) has
+    Gaussian priors on its coefficients and Gaussian noise, so the coefficients
+    are integrated out analytically. The evidence then penalises harmonics
+    automatically: a period that needs four harmonics to fit pays for them,
+    which a residual BIC over bin counts does not do correctly.
+    """
+    t = np.asarray(t, dtype=float)
+    y = np.asarray(y, dtype=float)
+    y = y - y.mean()
+    n = y.size
+    omega = 2.0 * np.pi / period
+    cols = [np.ones(n)]
+    for k in range(1, n_harmonics + 1):
+        cols.append(np.cos(k * omega * t))
+        cols.append(np.sin(k * omega * t))
+    X = np.column_stack(cols)
+    p = X.shape[1]
+
+    if sigma is None:
+        d = np.diff(y)
+        sigma = 1.4826 * float(np.median(np.abs(d))) / np.sqrt(2.0) if d.size else 0.0
+        sigma = max(sigma, 1e-6)
+    if alpha is None:
+        alpha = 1.0 / max(float(np.var(y)), 1e-12)
+
+    A = alpha * np.eye(p) + (X.T @ X) / sigma**2
+    b = (X.T @ y) / sigma**2
+    sign, logdet = np.linalg.slogdet(A)
+    if sign <= 0:
+        return -np.inf
+    quad = float(y @ y) / sigma**2 - float(b @ np.linalg.solve(A, b))
+    return -0.5 * (n * np.log(2.0 * np.pi * sigma**2) + logdet - p * np.log(alpha) + quad)
+
+
+def period_posterior_generative(
+    t: np.ndarray,
+    y: np.ndarray,
+    pmin: float = PMIN_DEFAULT,
+    pmax: float = PMAX_DEFAULT,
+    min_cycles: float = MIN_CYCLES,
+    n_harmonics: int = 3,
+) -> list[tuple[float, float]]:
+    """Posterior over the candidate family from the harmonic-model evidence.
+
+    **Two documented limits, both measured on real TESS.** First, the Fourier
+    basis at P nests 2/P as a harmonic, so the evidence cannot distinguish P
+    from P/2 or 2P; the harmonic choice is therefore delegated to the physical
+    unequal-minima rule and the superseded base period is dropped. Second, the
+    probabilities remain overconfident (all 103 curves land at >= 95%
+    confidence) because the noise is estimated from first differences and the
+    model is still approximate. Point accuracy is 0.59, versus 0.65 for
+    ``select``, so this is a research instrument, not the production estimate.
+    """
+    p0, _ = ls_peak(t, y, pmin, pmax)
+    baseline = float(t.max() - t.min())
+    cands = [p for p in candidates(p0, pmin, pmax) if baseline / p >= min_cycles]
+    if not cands:
+        return [(p0, 1.0)]
+    # longer multiples are exactly degenerate for any periodic signal: the
+    # Fourier basis at P contains 2/P as a harmonic, so evidence always favours
+    # the shortest period. Only the physical rule may promote to 2P, and when it
+    # does the base period is dropped so it cannot win by nesting.
+    promote = None
+    if len(minima_depths(folded_model(t, y, p0)[1])) <= 1:
+        cand2 = 2.0 * p0
+        if cand2 <= pmax and baseline / cand2 >= min_cycles and has_unequal_pair(
+            minima_depths(folded_model(t, y, cand2)[1])
+        ):
+            promote = cand2
+    eligible = []
+    for p in cands:
+        if promote is not None and abs(p / p0 - 1.0) < 0.02:
+            continue  # superseded harmonic
+        if p <= p0 * 1.05 or p == promote:
+            eligible.append(p)
+    cands = eligible or [p0]
+    logev = np.array([harmonic_log_evidence(t, y, p, n_harmonics) for p in cands])
+    scores = logev - np.log(np.asarray(cands))
+    scores -= scores.max()
+    prob = np.exp(scores)
+    prob /= prob.sum()
+    order = np.argsort(-prob)
+    return [(float(cands[i]), float(prob[i])) for i in order]
+
+
+def select_generative(
+    t: np.ndarray, y: np.ndarray, **kwargs
+) -> tuple[float, float, float]:
+    post = period_posterior_generative(t, y, **kwargs)
+    return post[0][0], post[0][1], (post[1][1] if len(post) > 1 else 0.0)
+
+
 def minima_depths(profile: np.ndarray, rel_prominence: float = 0.10) -> list[float]:
     """Depths of the significant minima of a folded profile, deepest first."""
     from scipy.signal import find_peaks
