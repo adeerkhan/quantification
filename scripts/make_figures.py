@@ -1699,6 +1699,63 @@ def fig_repr_ladder(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 28: low-budget claim with star-level bootstrap
+# --------------------------------------------------------------------------- #
+def fig_lowbudget(path: Path) -> None:
+    f = ROOT / "results/lowbudget_claim.json"
+    if not f.exists():
+        return
+    rep = json.loads(f.read_text())
+    budgets = rep["budgets"]
+    fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.2), gridspec_kw={"width_ratios": [1.0, 1.2], "wspace": 0.28})
+
+    ax = axes[0]
+    xs = np.arange(len(budgets))
+    for j, (label, color) in enumerate((("turning", PEAK), ("uniform", MUTED))):
+        vals, los, his = [], [], []
+        for k in budgets:
+            c = rep["conditions"][f"{label}_{k}"]
+            vals.append(c["mean"])
+            los.append(c["mean"] - c["ci95"][0])
+            his.append(c["ci95"][1] - c["mean"])
+        ax.bar(xs + (j - 0.5) * 0.38, vals, 0.38, color=color, label=label)
+        ax.errorbar(xs + (j - 0.5) * 0.38, vals, yerr=[los, his], color="#222222",
+                    capsize=2.5, lw=1.0, fmt="none")
+    full = rep["conditions"]["full"]
+    ax.axhline(full["mean"], color="#222222", ls=":", lw=1.0, label=f"full curve {full['mean']:.3f}")
+    ax.set_xticks(xs, [f"{k}" for k in budgets])
+    ax.set_xlabel("node budget per curve")
+    ax.set_ylabel("macro F1 (bootstrap mean, 95% CI)")
+    ax.set_ylim(0, 1.0)
+    ax.legend(fontsize=7.5)
+    ax.set_title("Turning vs uniform at equal budget", fontsize=10)
+
+    ax = axes[1]
+    for k, color in zip(budgets, (PEAK, BLUE, MUTED)):
+        d = rep["differences"][str(k)]
+        ax.errorbar([k], [d["mean_difference"]],
+                    yerr=[[d["mean_difference"] - d["ci95"][0]], [d["ci95"][1] - d["mean_difference"]]],
+                    marker="o", ms=6, capsize=4, color=color, lw=1.4)
+        ax.text(k + 1.0, d["mean_difference"], f"{d['mean_difference']:+.3f} "
+                f"[{d['ci95'][0]:+.2f}, {d['ci95'][1]:+.2f}]", fontsize=8, va="center")
+    ax.axhline(0, color="#333333", lw=0.9)
+    ax.set_xlim(0, max(budgets) + 6)
+    ax.set_xticks(budgets)
+    ax.set_xlabel("node budget")
+    ax.set_ylabel("turning − uniform (macro F1)")
+    ax.set_title("Paired differences with 95% CI (star bootstrap)", fontsize=10)
+
+    fig.suptitle(
+        f"Low-budget claim: {rep['protocol']['bootstrap_replicates']} star-level bootstrap replicates, "
+        f"{rep['protocol']['n_curves']} curves from {rep['protocol']['n_stars']} stars",
+        fontsize=11.5,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1736,6 +1793,7 @@ def main() -> None:
     fig_scalegraph(out / "fig_scalegraph.png")
     fig_invariance(out / "fig_invariance.png")
     fig_repr_ladder(out / "fig_repr_ladder.png")
+    fig_lowbudget(out / "fig_lowbudget.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
