@@ -1374,6 +1374,81 @@ def fig_period_improved(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 23: probabilistic period selection
+# --------------------------------------------------------------------------- #
+def fig_period_posterior(path: Path) -> None:
+    f = ROOT / "results/tess_period_posterior.json"
+    if not f.exists():
+        return
+    report = json.loads(f.read_text())
+    rows = report["rows"]
+
+    fig = plt.figure(figsize=(14.0, 4.3))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.1, 1.0, 1.15], wspace=0.32,
+                          left=0.06, right=0.98, top=0.82, bottom=0.18)
+
+    # (a) accuracy
+    ax = fig.add_subplot(gs[0])
+    labels = ["periodogram\npeak", "posterior\nargmax", "posterior\ntop-2"]
+    allv = [report["ls_within_5pct"], report["posterior_within_5pct"], report["top2_within_5pct"]]
+    recv = [report["ls_within_5pct_recoverable"], report["posterior_within_5pct_recoverable"],
+            report["top2_within_5pct_recoverable"]]
+    xs = np.arange(3)
+    ax.bar(xs - 0.19, allv, 0.36, color=MUTED, label="all curves")
+    ax.bar(xs + 0.19, recv, 0.36, color=PEAK, label="recoverable")
+    for i, (a, r) in enumerate(zip(allv, recv)):
+        ax.text(i - 0.19, a + 0.02, f"{a:.2f}", ha="center", fontsize=8)
+        ax.text(i + 0.19, r + 0.02, f"{r:.2f}", ha="center", fontsize=8)
+    ax.set_xticks(xs, labels, fontsize=8.5)
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("within 5% of the catalogue")
+    ax.legend(fontsize=7.5)
+    ax.set_title("Point accuracy", fontsize=10)
+
+    # (b) calibration
+    ax = fig.add_subplot(gs[1])
+    cal = [c for c in report["calibration"] if c["n"] > 0]
+    mids = [0.5 * (c["bin"][0] + c["bin"][1]) for c in cal]
+    acc = [c["accuracy"] for c in cal]
+    sizes = [max(18, 6 * c["n"]) for c in cal]
+    ax.plot([0, 1], [0, 1], color="#999999", lw=0.9, ls="--", label="perfect")
+    ax.scatter(mids, acc, s=sizes, color=BLUE, zorder=3)
+    for c, m, a in zip(cal, mids, acc):
+        ax.annotate(f"n={c['n']}", (m, a), textcoords="offset points", xytext=(6, -10), fontsize=7)
+    ax.set_xlim(0, 1.05)
+    ax.set_ylim(0, 1.05)
+    ax.set_xlabel("stated confidence")
+    ax.set_ylabel("observed accuracy")
+    ax.set_title("Is the confidence calibrated?", fontsize=10)
+    ax.legend(fontsize=7.5)
+
+    # (c) example posterior: the highest-confidence wrong curve
+    ax = fig.add_subplot(gs[2])
+    wrong = [x for x in rows if not x["ok_post"]]
+    pick = max(wrong, key=lambda z: z["prob"]) if wrong else rows[0]
+    post = pick.get("top_candidates")
+    ax.barh([0], [0], color="white")
+    if post:
+        names = [f"{p:.3g} d" for p, _ in post]
+        probs = [q for _, q in post]
+        ax.barh(range(len(post)), probs, color=[PEAK if abs(p / pick["catalog"] - 1) < 0.05 else BLUE
+                                                for p, _ in post])
+        ax.set_yticks(range(len(post)), names, fontsize=8)
+        ax.invert_yaxis()
+    ax.set_xlabel("posterior probability")
+    ax.set_title(
+        f"Example: {pick['name']} (catalogue {pick['catalog']:.2f} d)", fontsize=9.5
+    )
+
+    fig.suptitle(
+        f"Probabilistic period selection on {report['n_curves']} real TESS curves "
+        f"(P, P/2, 2P, daily aliases)", fontsize=12,
+    )
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1406,6 +1481,7 @@ def main() -> None:
     fig_period_real(out / "fig_period_real.png")
     fig_period_clouds(out / "fig_period_clouds.png")
     fig_period_improved(out / "fig_period_improved.png")
+    fig_period_posterior(out / "fig_period_posterior.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

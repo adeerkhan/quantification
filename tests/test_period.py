@@ -1,6 +1,6 @@
 import numpy as np
 
-from quantification.period import candidates, ls_peak, pdm, select
+from quantification.period import candidates, ls_peak, pdm, period_posterior, select, select_posterior
 
 
 def _eclipsing(t: np.ndarray, period: float, depth1: float = 0.5, depth2: float = 0.15):
@@ -56,3 +56,26 @@ def test_select_does_not_promote_a_smooth_pulsator():
     y = np.sin(2.0 * np.pi * t / 6.0) + rng.normal(0.0, 0.01, t.size)
     _, psel, _ = select(t, y, pmin=0.05, pmax=30.0)
     assert abs(psel - 6.0) / 6.0 < 0.03
+
+
+def test_posterior_is_normalized():
+    rng = np.random.default_rng(4)
+    t = np.sort(rng.uniform(0.0, 40.0, 800))
+    y = np.sin(2.0 * np.pi * t / 2.5) + rng.normal(0.0, 0.02, t.size)
+    post = period_posterior(t, y, pmin=0.05, pmax=30.0)
+    assert abs(sum(p for _, p in post) - 1.0) < 1e-6
+    assert all(q >= 0 for _, q in post)
+
+
+def test_posterior_prefers_true_period_for_a_pulsator_and_an_eclipse():
+    rng = np.random.default_rng(5)
+    t = np.sort(rng.uniform(0.0, 60.0, 2500))
+
+    pulsator = np.sin(2.0 * np.pi * t / 6.0) + rng.normal(0.0, 0.01, t.size)
+    p, prob, _ = select_posterior(t, pulsator, pmin=0.05, pmax=30.0)
+    assert abs(p - 6.0) / 6.0 < 0.03 and prob > 0.5
+
+    eclipse = _eclipsing(t, 2.0) + rng.normal(0.0, 0.004, t.size)
+    p, prob, second = select_posterior(t, eclipse, pmin=0.01, pmax=30.0)
+    assert abs(p - 2.0) / 2.0 < 0.05
+    assert prob > second

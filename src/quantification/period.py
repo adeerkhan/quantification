@@ -16,6 +16,10 @@ from astropy.timeseries import LombScargle
 PMIN_DEFAULT = 0.005
 PMAX_DEFAULT = 30.0
 MIN_CYCLES = 0.75
+# the folded-curve model is a smoothed binned profile, so its residuals are not
+# independent Gaussian noise; the likelihood ratio is tempered to keep the
+# posterior honest instead of collapsing to 1 on a 2% residual difference
+LIKELIHOOD_TEMPERATURE = 10.0
 
 
 def pdm(t: np.ndarray, y: np.ndarray, period: float, n_bins: int = 40) -> float:
@@ -58,25 +62,93 @@ def candidates(p0: float, pmin: float = PMIN_DEFAULT, pmax: float = PMAX_DEFAULT
     return sorted(p for p in periods if pmin <= p <= pmax)
 
 
-def folded_profile(
-    t: np.ndarray, y: np.ndarray, period: float, n_bins: int = 80
-) -> np.ndarray:
-    """Binned, smoothed folded light curve on [0, 1)."""
+def folded_model(
+    t: np.ndarray, y: np.ndarray, period: float, n_bins: int = 60
+) -> tuple[np.ndarray, np.ndarray]:
+    """Binned folded curve, circularly interpolated to any phase."""
     phase = np.mod(t / period, 1.0)
     bins = np.minimum((phase * n_bins).astype(int), n_bins - 1)
+    centers = (np.arange(n_bins) + 0.5) / n_bins
     prof = np.full(n_bins, np.nan)
     for b in range(n_bins):
         m = bins == b
         if m.any():
             prof[b] = float(np.mean(y[m]))
-    idx = np.arange(n_bins)
     good = np.isfinite(prof)
     if good.sum() < 4:
-        return np.zeros(n_bins)
-    prof = np.interp(idx, idx[good], prof[good])
-    # circular smoothing: phase 0 is contiguous with phase 1
+        return centers, np.zeros(n_bins)
+    prof = np.interp(centers, centers[good], prof[good])
     ext = np.concatenate([prof[-1:], prof, prof[:1]])
-    return np.convolve(ext, np.ones(3) / 3.0, mode="same")[1:-1]
+    prof = np.convolve(ext, np.ones(3) / 3.0, mode="same")[1:-1]
+    return centers, prof
+
+
+def rss_at(t: np.ndarray, y: np.ndarray, period: float, n_bins: int = 60) -> float:
+    centers, prof = folded_model(t, y, period, n_bins)
+    phase = np.mod(t / period, 1.0)
+    model = np.interp(phase, centers, prof, period=1.0)
+    return float(np.sum((y - model) ** 2))
+
+
+def period_posterior(
+    t: np.ndarray,
+    y: np.ndarray,
+    pmin: float = PMIN_DEFAULT,
+    pmax: float = PMAX_DEFAULT,
+    min_cycles: float = MIN_CYCLES,
+    n_bins: int = 60,
+    temperature: float = LIKELIHOOD_TEMPERATURE,
+) -> list[tuple[float, float]]:
+    """Posterior over the candidate period family, sorted by probability.
+
+    **Validated only on synthetic data.** On real TESS curves the probabilities
+    are badly overconfident (100 of 103 curves claim >= 95% confidence at 53%
+    accuracy), because the folded-profile likelihood is misspecified. Use the
+    posterior for exploration; use ``select`` (phase dispersion + the
+    unequal-depth rule) for the point estimate.
+
+    The likelihood is the folded-curve residual with a Gaussian BIC penalty for
+    the bin count, tempered to acknowledge model misspecification. A log-uniform
+    prior (-ln P) breaks the exact degeneracy between a period and its multiples.
+    """
+    n = t.size
+    p0, _ = ls_peak(t, y, pmin, pmax)
+    baseline = float(t.max() - t.min())
+    cands = [p for p in candidates(p0, pmin, pmax) if baseline / p >= min_cycles]
+    if not cands:
+        return [(p0, 1.0)]
+    rss = {}
+    n_params = {}
+    p_min_cand = min(cands)
+    for p in cands:
+        # equal resolution per cycle across candidates: bins scale with period,
+        # otherwise folding at 2P would be penalised by binning alone. The extra
+        # parameters are then paid for in the BIC below.
+        nb = int(np.clip(round(n_bins * p / p_min_cand), 16, 400))
+        rss[p] = rss_at(t, y, p, nb)
+        n_params[p] = nb
+    best = min(rss.values())
+    if best <= 0:
+        best = 1e-12
+    # Gaussian BIC: n ln(RSS/n) + k ln(n). k varies with the candidate, so this
+    # is what stops longer periods from winning on extra bins alone.
+    bic = {p: n * np.log(max(rss[p], 1e-12) / n) + n_params[p] * np.log(n) for p in cands}
+    bic_min = min(bic.values())
+    scores = np.array([-0.5 * (bic[p] - bic_min) / temperature - np.log(p) for p in cands])
+    scores -= scores.max()
+    prob = np.exp(scores)
+    prob /= prob.sum()
+    order = np.argsort(-prob)
+    return [(float(cands[i]), float(prob[i])) for i in order]
+
+
+def select_posterior(
+    t: np.ndarray, y: np.ndarray, **kwargs
+) -> tuple[float, float, float]:
+    """Return (selected period, its probability, second candidate probability)."""
+    post = period_posterior(t, y, **kwargs)
+    second = post[1][1] if len(post) > 1 else 0.0
+    return post[0][0], post[0][1], second
 
 
 def minima_depths(profile: np.ndarray, rel_prominence: float = 0.10) -> list[float]:
@@ -127,12 +199,12 @@ def select(
     baseline = float(t.max() - t.min())
 
     p_sel = p0
-    if len(minima_depths(folded_profile(t, y, p0))) <= 1:
+    if len(minima_depths(folded_model(t, y, p0)[1])) <= 1:
         # only the 2P promotion is physically motivated: a pulsator repeats its
         # own cycle at any multiple, so 3P would fit equally and must be refused
         cand = 2.0 * p0
         if cand <= pmax and baseline / cand >= min_cycles:
-            if has_unequal_pair(minima_depths(folded_profile(t, y, cand)), min_depth_ratio):
+            if has_unequal_pair(minima_depths(folded_model(t, y, cand)[1]), min_depth_ratio):
                 p_sel = cand
 
     s_sel = pdm(t, y, p_sel)
