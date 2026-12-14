@@ -49,6 +49,8 @@ Detailed results live in the main README; this file is the decision view.
 | Probabilistic period selector | fails calibration: argmax 0.51, top-2 0.62; 100 of 103 curves at ≥95% confidence are right 53% of the time — the folded-profile likelihood is misspecified |
 | Generative (harmonic-evidence) selector | 0.59 within 5%, still all ≤95% confidence; Fourier bases nest harmonics so P vs 2P is unidentifiable — the physical rule (0.65) remains the best |
 | Multi-scale persistence graph | tabular summaries do not add: TESS 0.751 vs 0.903 single-scale, PLAsTiCC 0.429 vs 0.718; both-sets +0.011 (within noise). The layered graph is kept as a representation for message passing |
+| Invariance gate | multi-scale graph **fails** time dilation (0.5–1.7) — absolute day scales; event features pass units but **fail decimation** (0.511); dense bins pass all |
+| Event-token transformer | relative-time attention, dilation- and permutation-invariant by construction; TESS 0.814 ± 0.090 vs 0.903 features — third small-data loss |
 | Period with changing clouds (GPU) | **GNN 0.74 d / R² 0.892**, features 0.76 / 0.885, **LS 1.87 d / R² −0.03** — non-stationary clouds reverse the ranking |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 | Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |

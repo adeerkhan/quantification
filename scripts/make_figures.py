@@ -1612,6 +1612,84 @@ def fig_scalegraph(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 26: invariance gate
+# --------------------------------------------------------------------------- #
+def fig_invariance(path: Path) -> None:
+    f = ROOT / "results/invariance_report.json"
+    if not f.exists():
+        return
+    rep = json.loads(f.read_text())
+    sets = list(rep["sets"])
+    transforms = list(rep["sets"][sets[0]]["per_transform"])
+    short = {
+        "time_dilation_x2": "time ×2",
+        "time_compression_x0.37": "time ×0.37",
+        "time_shift_+137d": "time shift",
+        "amplitude_1000x+50": "flux ×1000",
+        "amplitude_0.001x": "flux ×0.001",
+        "decimate_every_2nd": "decimate ½",
+        "repeat_each_point": "duplicate pts",
+    }
+    fig, ax = plt.subplots(figsize=(11.0, 3.6))
+    width = 0.8 / len(sets)
+    for j, name in enumerate(sets):
+        vals, tols = [], []
+        for tr in transforms:
+            d = rep["sets"][name]["per_transform"][tr]
+            vals.append(max(d["worst_relative_deviation"], 1e-16))
+            tols.append(d["tolerance"])
+        xs = np.arange(len(transforms)) + (j - (len(sets) - 1) / 2) * width
+        ax.bar(xs, vals, width, label=name)
+    ax.set_yscale("log")
+    ax.axhline(1e-6, color="#333333", ls="--", lw=0.8, label="exact tolerance")
+    ax.axhline(0.25, color="#999999", ls=":", lw=0.8, label="sampling tolerance")
+    ax.set_xticks(range(len(transforms)), [short.get(t, t) for t in transforms], fontsize=8)
+    ax.set_ylabel("worst relative deviation (log)")
+    ax.legend(fontsize=7.5, ncol=2)
+    ax.set_title(
+        "Invariance gate: deviation of each representation under physical symmetries",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
+# --------------------------------------------------------------------------- #
+# Figure 27: representation ladder on dense TESS
+# --------------------------------------------------------------------------- #
+def fig_repr_ladder(path: Path) -> None:
+    files = {
+        "single-scale\nevents": ROOT / "results/scalegraph_tess.json",
+        "event\ntransformer": ROOT / "results/event_transformer_tess.json",
+        "multi-scale\ngraph": ROOT / "results/scalegraph_tess.json",
+    }
+    if not all(f.exists() for f in files.values()):
+        return
+    sg = json.loads((ROOT / "results/scalegraph_tess.json").read_text())
+    tr = json.loads((ROOT / "results/event_transformer_tess.json").read_text())
+    vals = [sg["results"]["events"]["mean"], tr["macro_f1"]["mean"], sg["results"]["scale"]["mean"]]
+    errs = [sg["results"]["events"]["std"], tr["macro_f1"]["std"], sg["results"]["scale"]["std"]]
+    labels = list(files)
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.0))
+    colors = [MUTED, PEAK, BLUE]
+    ax.bar(range(3), vals, 0.6, yerr=errs, capsize=3, color=colors)
+    for i, v in enumerate(vals):
+        ax.text(i, v + 0.02, f"{v:.3f}", ha="center", fontsize=9, weight="bold")
+    ax.set_xticks(range(3), labels, fontsize=8.5)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("macro F1 (grouped CV, 4 classes)")
+    ax.set_title(
+        "Dense TESS: reading the events directly vs summarising them",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1647,6 +1725,8 @@ def main() -> None:
     fig_period_posterior(out / "fig_period_posterior.png")
     fig_period_generative(out / "fig_period_generative.png")
     fig_scalegraph(out / "fig_scalegraph.png")
+    fig_invariance(out / "fig_invariance.png")
+    fig_repr_ladder(out / "fig_repr_ladder.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

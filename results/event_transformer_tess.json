@@ -1,0 +1,17 @@
+{
+  "n_curves": 109,
+  "n_stars": 50,
+  "classes": [
+    "Cepheid",
+    "Delta Sct",
+    "Eclipsing",
+    "RR Lyrae"
+  ],
+  "device": "cuda",
+  "macro_f1": {
+    "mean": 0.8142663769695505,
+    "std": 0.09030285462757745
+  },
+  "reference_single_scale_events": 0.903,
+  "runtime_s": 1390.3488059320007
+}

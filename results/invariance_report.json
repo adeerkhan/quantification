@@ -1,0 +1,155 @@
+{
+  "n_curves": 10,
+  "sets": {
+    "event features (26)": {
+      "status": "FAIL: decimate_every_2nd",
+      "per_transform": {
+        "time_dilation_x2": {
+          "worst_relative_deviation": 3.457545953891214e-10,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "time_compression_x0.37": {
+          "worst_relative_deviation": 1.1774446937196162e-09,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "time_shift_+137d": {
+          "worst_relative_deviation": 1.321489428776408e-15,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "amplitude_1000x+50": {
+          "worst_relative_deviation": 6.970593275706283e-16,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "amplitude_0.001x": {
+          "worst_relative_deviation": 1.1961538061111984e-13,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "decimate_every_2nd": {
+          "worst_relative_deviation": 0.5114050570957734,
+          "tolerance": 0.25,
+          "passed": false,
+          "n_curves": 10
+        },
+        "repeat_each_point": {
+          "worst_relative_deviation": 0.0,
+          "tolerance": 0.001,
+          "passed": true,
+          "n_curves": 10
+        }
+      }
+    },
+    "multi-scale graph (23)": {
+      "status": "FAIL: time_dilation_x2, time_compression_x0.37, decimate_every_2nd",
+      "per_transform": {
+        "time_dilation_x2": {
+          "worst_relative_deviation": 0.4999999999912083,
+          "tolerance": 1e-06,
+          "passed": false,
+          "n_curves": 10
+        },
+        "time_compression_x0.37": {
+          "worst_relative_deviation": 1.702702702540843,
+          "tolerance": 1e-06,
+          "passed": false,
+          "n_curves": 10
+        },
+        "time_shift_+137d": {
+          "worst_relative_deviation": 0.0,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "amplitude_1000x+50": {
+          "worst_relative_deviation": 6.627730003156732e-17,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "amplitude_0.001x": {
+          "worst_relative_deviation": 1.6936151584527866e-16,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "decimate_every_2nd": {
+          "worst_relative_deviation": 0.766362384235868,
+          "tolerance": 0.25,
+          "passed": false,
+          "n_curves": 10
+        },
+        "repeat_each_point": {
+          "worst_relative_deviation": 0.0,
+          "tolerance": 0.001,
+          "passed": true,
+          "n_curves": 10
+        }
+      }
+    },
+    "dense bins (66)": {
+      "status": "PASS",
+      "per_transform": {
+        "time_dilation_x2": {
+          "worst_relative_deviation": 2.972360184393958e-12,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "time_compression_x0.37": {
+          "worst_relative_deviation": 1.1566768830017461e-11,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "time_shift_+137d": {
+          "worst_relative_deviation": 1.4602583464028457e-12,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "amplitude_1000x+50": {
+          "worst_relative_deviation": 7.80501872819757e-16,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "amplitude_0.001x": {
+          "worst_relative_deviation": 1.9512546820493926e-15,
+          "tolerance": 1e-06,
+          "passed": true,
+          "n_curves": 10
+        },
+        "decimate_every_2nd": {
+          "worst_relative_deviation": 0.13712537933421115,
+          "tolerance": 0.25,
+          "passed": true,
+          "n_curves": 10
+        },
+        "repeat_each_point": {
+          "worst_relative_deviation": 0.0,
+          "tolerance": 0.001,
+          "passed": true,
+          "n_curves": 10
+        }
+      }
+    }
+  },
+  "scale_days": [
+    0.0,
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    16.0
+  ],
+  "feature_count": 26
+}
