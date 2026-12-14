@@ -826,6 +826,33 @@ summaries by 0.09. That is now the third independent instance of the same
 pattern — the estimator needs more data than the tabular summary — and it is why
 the next scale-up is data, not architecture.
 
+## Does JEPA pretraining help?
+
+A minimal Joint-Embedding Predictive Architecture was tested on event tokens:
+mask a contiguous block of an unlabeled event sequence, let an online encoder
+read the context and a small predictor output the latent embeddings of the
+masked positions, and match them to an EMA target encoder (stop-gradient,
+smooth-L1 in latent space). Pretraining used 2,500 unlabeled sequences
+(PLAsTiCC passbands + TESS + Kepler); fine-tuning used the same 109 labelled
+TESS curves and folds as the supervised transformer.
+
+| model | macro F1 |
+| --- | --- |
+| single-scale event features | **0.903** |
+| event transformer, supervised | 0.814 |
+| JEPA-pretrained transformer | 0.737 ± 0.128 |
+| multi-scale graph features | 0.751 |
+
+The pretraining loss fell from 0.003 to 0.000 by epoch 5 without the embeddings
+collapsing (per-dimension std 0.40 versus 0.37 at random init), which means the
+masked-event prediction task was simply too easy: short event sequences make
+the EMA target too predictable, so the objective did not force transferable
+features, and fine-tuning came out worse. This is the fourth estimator to lose
+to the summaries at this data scale, and it matches the JEPA caveat: the method
+is built for large corpora and typically needs anti-collapse regularisation.
+The code is kept as a tested module; the conclusion is that JEPA does not help
+at 109 labelled curves and 2,500 short sequences.
+
 ## Repository layout
 
 | Path | Contents |

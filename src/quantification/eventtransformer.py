@@ -136,6 +136,25 @@ class EventBlock(nn.Module):
         return x
 
 
+class EventEncoder(nn.Module):
+    """Token encoder shared by the supervised model and the JEPA pretrainer."""
+
+    def __init__(self, dim: int = 64, n_layers: int = 2, n_heads: int = 4, dropout: float = 0.1):
+        super().__init__()
+        self.inp = nn.Linear(TOKEN_FEATURES, dim)
+        self.blocks = nn.ModuleList([EventBlock(dim, n_heads, dropout) for _ in range(n_layers)])
+        self.norm = nn.LayerNorm(dim)
+
+    def forward(self, batch, masked: torch.Tensor | None = None,
+                mask_token: torch.Tensor | None = None) -> torch.Tensor:
+        x = self.inp(batch.x)
+        if masked is not None and mask_token is not None:
+            x = x + masked.unsqueeze(-1).float() * mask_token
+        for block in self.blocks:
+            x = block(x, batch.times, batch.mask)
+        return self.norm(x)
+
+
 class EventTransformer(nn.Module):
     """Transformer over event tokens with relative-time attention bias."""
 
@@ -148,18 +167,14 @@ class EventTransformer(nn.Module):
         dropout: float = 0.1,
     ) -> None:
         super().__init__()
-        self.inp = nn.Linear(TOKEN_FEATURES, dim)
-        self.blocks = nn.ModuleList([EventBlock(dim, n_heads, dropout) for _ in range(n_layers)])
-        self.norm = nn.LayerNorm(dim)
+        self.encoder = EventEncoder(dim, n_layers, n_heads, dropout)
         self.head = nn.Sequential(
             nn.Linear(dim, dim), nn.GELU(), nn.Dropout(dropout), nn.Linear(dim, n_out)
         )
         self.n_out = n_out
 
     def forward(self, batch: EventBatch) -> torch.Tensor:
-        x = self.inp(batch.x)
-        for block in self.blocks:
-            x = block(x, batch.times, batch.mask)
+        x = self.encoder(batch)
         w = batch.mask.float().unsqueeze(-1)
         pooled = (x * w).sum(1) / w.sum(1).clamp(min=1.0)
-        return self.head(self.norm(pooled))
+        return self.head(pooled)

@@ -1,0 +1,12 @@
+{
+  "n_unlabeled_sequences": 2500,
+  "n_labelled": 109,
+  "device": "cuda",
+  "jepa_finetuned_macro_f1": {
+    "mean": 0.7373910494605155,
+    "std": 0.12808147919861
+  },
+  "reference_supervised_transformer_seed0": 0.814,
+  "reference_single_scale_events": 0.903,
+  "runtime_s": 725.8754000190092
+}

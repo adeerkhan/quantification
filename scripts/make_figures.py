@@ -1669,16 +1669,25 @@ def fig_repr_ladder(path: Path) -> None:
         return
     sg = json.loads((ROOT / "results/scalegraph_tess.json").read_text())
     tr = json.loads((ROOT / "results/event_transformer_tess.json").read_text())
-    vals = [sg["results"]["events"]["mean"], tr["macro_f1"]["mean"], sg["results"]["scale"]["mean"]]
-    errs = [sg["results"]["events"]["std"], tr["macro_f1"]["std"], sg["results"]["scale"]["std"]]
-    labels = list(files)
+    labels = ["single-scale\nevents", "event\ntransformer", "JEPA\npretrained", "multi-scale\ngraph"]
+    vals = [sg["results"]["events"]["mean"], tr["macro_f1"]["mean"], np.nan, sg["results"]["scale"]["mean"]]
+    errs = [sg["results"]["events"]["std"], tr["macro_f1"]["std"], 0.0, sg["results"]["scale"]["std"]]
+    jepa = ROOT / "results/jepa_tess.json"
+    if jepa.exists():
+        jp = json.loads(jepa.read_text())
+        vals[2] = jp["jepa_finetuned_macro_f1"]["mean"]
+        errs[2] = jp["jepa_finetuned_macro_f1"]["std"]
+    else:
+        labels.pop(2)
+        vals.pop(2)
+        errs.pop(2)
 
-    fig, ax = plt.subplots(figsize=(7.6, 4.0))
-    colors = [MUTED, PEAK, BLUE]
-    ax.bar(range(3), vals, 0.6, yerr=errs, capsize=3, color=colors)
+    fig, ax = plt.subplots(figsize=(8.6, 4.0))
+    colors = [MUTED, PEAK, "#3fa45b", BLUE][: len(vals)]
+    ax.bar(range(len(vals)), vals, 0.6, yerr=errs, capsize=3, color=colors)
     for i, v in enumerate(vals):
         ax.text(i, v + 0.02, f"{v:.3f}", ha="center", fontsize=9, weight="bold")
-    ax.set_xticks(range(3), labels, fontsize=8.5)
+    ax.set_xticks(range(len(vals)), labels[: len(vals)], fontsize=8.5)
     ax.set_ylim(0, 1.0)
     ax.set_ylabel("macro F1 (grouped CV, 4 classes)")
     ax.set_title(
