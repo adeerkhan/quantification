@@ -1504,6 +1504,114 @@ def fig_period_generative(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 25: multi-scale persistence graph
+# --------------------------------------------------------------------------- #
+def fig_scalegraph(path: Path) -> None:
+    import csv
+
+    from quantification.scalegraph import SCALES_DAYS, build_scale_graph
+
+    man = ROOT / "data/raw/kepler/manifest.csv"
+    if not man.exists():
+        man = ROOT / "data/raw/tess/manifest.csv"
+    if not man.exists():
+        return
+    rows = list(csv.DictReader(man.open()))
+
+    # choose the curve with the most coarse-scale structure. TESS sectors are
+    # 27 days, so an 8-16 day scale has little to smooth; Kepler quarters (~90 d)
+    # actually show layering.
+    best = None
+    for r in rows[:120]:
+        try:
+            data = np.loadtxt(ROOT / r["file"], delimiter=",", skiprows=1)
+        except Exception:  # noqa: BLE001
+            continue
+        t, y = data[:, 0], data[:, 1]
+        order = np.argsort(t)
+        t, y = t[order], y[order]
+        if t.size < 60:
+            continue
+        # longest contiguous segment: quarters and sectors have multi-day gaps
+        dt = np.diff(t)
+        med = float(np.median(dt)) if dt.size else 1.0
+        breaks = np.nonzero(dt > max(5.0, 20.0 * med))[0]
+        starts = np.concatenate([[0], breaks + 1])
+        ends = np.concatenate([breaks + 1, [t.size]])
+        k = int(np.argmax(ends - starts))
+        t, y = t[starts[k]: ends[k]], y[starts[k]: ends[k]]
+        if t.size < 60:
+            continue
+        if t.size > 1500:
+            idx = np.unique(np.round(np.linspace(0, t.size - 1, 1500)).astype(int))
+            t, y = t[idx], y[idx]
+        g = build_scale_graph(t, y)
+        n0 = int((g.node_scale == 0).sum())
+        coarse = int((g.node_scale >= 3).sum())
+        score = coarse * 12 - abs(n0 - 220) / 8.0
+        if best is None or score > best[0]:
+            best = (score, r, t, y)
+    if best is None:
+        return
+    _, row, t, y = best
+    t = t - t.min()
+    g = build_scale_graph(t, y)
+
+    fig = plt.figure(figsize=(14.2, 5.2))
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.75, 1.0], wspace=0.22,
+                          left=0.055, right=0.98, top=0.84, bottom=0.12)
+
+    ax = fig.add_subplot(gs[0])
+    amp = 0.9
+    for si, scale in enumerate(SCALES_DAYS):
+        offset = si * 2.2
+        ys = g.smoothed[si]
+        ax.plot(t, amp * ys + offset, color="0.80", lw=0.8, zorder=1)
+        m = g.node_scale == si
+        for kind, marker, color in ((0, "^", PEAK), (1, "v", TROUGH)):
+            mm = m & (g.node_kind == kind)
+            ax.scatter(g.node_t[mm], amp * g.node_y[mm] + offset, marker=marker,
+                       s=14 + 6 * g.node_persistence[mm], color=color, zorder=3,
+                       edgecolor="white", linewidth=0.3)
+        ax.text(t.min(), offset + 0.55, f"{scale:g} d", fontsize=7.5, color="#555555")
+    for u, v, kind in g.persistence_edges():
+        ax.plot([g.node_t[u], g.node_t[v]],
+                [amp * g.node_y[u] + 2.2 * g.node_scale[u],
+                 amp * g.node_y[v] + 2.2 * g.node_scale[v]],
+                color=BLUE, lw=0.5, alpha=0.45, zorder=2)
+    ax.set_yticks([])
+    ax.set_xlabel("days from start of the series")
+    ax.set_title(
+        f"Multi-scale persistence graph: {row['name']} ({row['gcvs_type']}), "
+        f"baseline {float(t.max() - t.min()):.0f} d",
+        fontsize=9.5,
+    )
+    for s in ax.spines.values():
+        s.set_visible(False)
+
+    ax = fig.add_subplot(gs[1])
+    f = ROOT / "results/scalegraph_tess.json"
+    if f.exists():
+        rep = json.loads(f.read_text())
+        names = ["events", "scale", "both"]
+        vals = [rep["results"][n]["mean"] for n in names]
+        errs = [rep["results"][n]["std"] for n in names]
+        ax.bar(range(3), vals, 0.6, yerr=errs, capsize=3, color=[MUTED, PEAK, BLUE])
+        for i, v in enumerate(vals):
+            ax.text(i, v + 0.02, f"{v:.3f}", ha="center", fontsize=9)
+        ax.set_xticks(range(3), ["single-scale\nevents", "multi-scale\ngraph", "both"], fontsize=8.5)
+        ax.set_ylim(0, 1.0)
+        ax.set_ylabel("macro F1 (grouped CV)")
+        ax.set_title("Dense TESS, four classes", fontsize=9.5)
+    else:
+        ax.axis("off")
+
+    fig.suptitle("A graph built for light curves: turning points across smoothing scales", fontsize=12)
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1538,6 +1646,7 @@ def main() -> None:
     fig_period_improved(out / "fig_period_improved.png")
     fig_period_posterior(out / "fig_period_posterior.png")
     fig_period_generative(out / "fig_period_generative.png")
+    fig_scalegraph(out / "fig_scalegraph.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
