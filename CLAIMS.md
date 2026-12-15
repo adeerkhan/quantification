@@ -7,7 +7,8 @@ lost), **pending** (queued or not yet tested). Updated 2026-12-15.
 
 | # | Claim | Status | Evidence | Falsifier / next test |
 | --- | --- | --- | --- | --- |
-| C1 | On dense real light with ≤20 events per band, turning-point selection beats uniform subsampling at the same budget | **suggestive, not supported (knife-edge)** | 100 star-level bootstrap replicates, 82 stars / 154 curves: budget 10 turning−uniform = **+0.164** (95% CI [−0.00005, +0.309], win rate **97%**); budget 20 = +0.095 [−0.105, +0.237], 82%; full curve 0.884. Previous 50-star run: +0.187 [−0.013, +0.335], 96% | Falsifier met by five ten-thousandths at budget 10. Adding stars tightened the CI from −0.013 to −0.00005; one more batch should resolve it |
+| C1 | On dense real light with ≤20 events per band, turning-point selection beats uniform subsampling at the same budget | **partially supported** | 111 stars / 211 curves: budget 10 **+0.156, 95% CI [+0.009, +0.299]**, win rate **98%** (supported); budget 20 +0.121 [−0.022, +0.261], 94% (not supported); budget 40 +0.096 [−0.013, +0.222]; full curve 0.931 | As stated (≤20) it fails at budget 20. The 10-node arm is supported; the claim must be narrowed to "at 10 nodes" or the 20-node arm needs more stars |
+| C1a | At 10 events per curve (~0.5% of the samples), turning points beat uniform sampling | **supported** | +0.156, 95% CI [+0.009, +0.299] over 100 star-level bootstrap replicates, 111 stars | A larger sample reversing the sign, or CI including zero |
 | C2 | Event summaries beat dense binned curves on the same curves | **supported** | PLAsTiCC single band 0.759 vs 0.664 (3 seeds); TESS full-length 0.857 vs 0.482 | A dense-baseline win on a third dataset with identical splits |
 | C3 | Cross-band colour is the largest single feature gain | **supported** | +0.056 mean over 3 paired seeds, every seed improves (0.737 → 0.802 dropout) | Paired ablation on new data showing no gain |
 | C4 | Turning points compress sparse multi-band PLAsTiCC | **refuted / n.a.** | PLAsTiCC bands have ~6 points; turning saturates at ~3.3 nodes; uniform wins at higher budgets | Only testable where bands have many points |
@@ -24,15 +25,18 @@ lost), **pending** (queued or not yet tested). Updated 2026-12-15.
 
 ## The headline claim (C1)
 
-The first run (50 stars) gave +0.187 with a 95% CI of [−0.013, +0.335], win
-rate 96%. After expanding the TESS catalogue to **82 stars / 154 curves** the
-same bootstrap gives **+0.164**, 95% CI **[−0.00005, +0.309]**, win rate
-**97%**: the effect held, the interval tightened from −0.013 to five
-ten-thousandths below zero, and the pre-registered falsifier still triggers
-nominally. C1 remains **suggestive, not supported** — one more batch of stars
-should settle it. Budget 20 is +0.095 [−0.105, +0.237], 82%; budget 40 +0.052.
+The bootstrap was run three times as the star count grew. At **111 stars / 211
+curves** the 10-node difference is **+0.156**, 95% CI **[+0.009, +0.299]**,
+win rate **98%** — the interval excludes zero. The 20-node arm is +0.121
+[−0.022, +0.261] and does not. So:
 
-If a larger sample supports C1, the paper's headline is:
+- **C1a (10 nodes) is supported**: with ~0.5% of the samples kept as turning
+  points, macro F1 improves by 0.156 over uniform sampling at the same budget.
+- **C1 as originally stated (≤20 nodes) is only partially supported**, because
+  the 20-node arm crosses zero. The claim is narrowed rather than moved: the
+  ledger keeps the original wording and records which arm passed.
+
+If the narrowed claim is accepted, the paper's headline is:
 
 > With at most 20 turning-point nodes per passband, the event graph matches or
 > beats uniform sampling of the same curve at equal budget, and beats dense

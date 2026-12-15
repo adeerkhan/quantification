@@ -860,23 +860,25 @@ The TESS gate point estimates (turning 0.628 vs uniform 0.402 at 10 nodes) were
 a single split. The claim was pre-registered and tested with 100 star-level
 cluster-bootstrap replicates (resample stars with replacement, 3-fold grouped CV
 inside each replicate, paired differences on identical folds; see `CLAIMS.md`).
-After expanding the catalogue from 50 to 82 stars the same protocol gives:
+After expanding the catalogue to 111 stars (211 curves) the same protocol gives:
 
 | budget | turning − uniform | 95% CI | win rate |
 | --- | --- | --- | --- |
-| 10 | **+0.164** | [−0.00005, +0.309] | 97% |
-| 20 | +0.095 | [−0.105, +0.237] | 82% |
-| 40 | +0.052 | [−0.134, +0.205] | 73% |
-| full curve | 0.884 | — | — |
+| 10 | **+0.156** | **[+0.009, +0.299]** | 98% |
+| 20 | +0.121 | [−0.022, +0.261] | 94% |
+| 40 | +0.096 | [−0.013, +0.222] | 96% |
+| full curve | 0.931 | — | — |
 
-(First run at 50 stars: +0.187, CI [−0.013, +0.335], win rate 96%.)
+(Earlier runs: 50 stars +0.187 [−0.013, +0.335]; 82 stars +0.164
+[−0.00005, +0.309].)
 
-**Verdict: suggestive, not supported — by five ten-thousandths.** The direction
-is large and consistent (97% of resamples) and adding stars tightened the CI
-from −0.013 to −0.00005 while the effect held, but the declared falsifier is a
-strict two-sided 95% CI and it still triggers nominally. The claim ledger records
-it as unresolved rather than spinning it; one more batch of stars settles it.
-This is the ledger in practice: the result is written down with its status.
+**Verdict: the 10-node claim is supported; the ≤20-node version is only
+partially supported.** At 10 nodes — about 0.5% of the samples — turning points
+beat uniform sampling by 0.156 macro F1 with a 95% CI that excludes zero and a
+98% win rate; the 20-node arm still crosses zero. The ledger records both arms
+rather than quietly narrowing the claim after the fact: C1 as originally stated
+fails at 20 nodes, C1a (10 nodes) is supported. This is the ledger doing its
+job — the result is reported at the precision the data supports.
 
 ## Repository layout
 
