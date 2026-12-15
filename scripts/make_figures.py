@@ -1757,21 +1757,23 @@ def fig_lowbudget(path: Path) -> None:
 
 
 # --------------------------------------------------------------------------- #
-# Figure 29: C1a replication - TESS vs dense synthetic
+# Figure 29: C1a replication - TESS vs dense synthetic vs Kepler
 # --------------------------------------------------------------------------- #
 def fig_claim_replication(path: Path) -> None:
-    tess = ROOT / "results/lowbudget_claim.json"
-    synth = ROOT / "results/lowbudget_claim_synth.json"
-    if not (tess.exists() and synth.exists()):
+    sources = [
+        ("results/lowbudget_claim.json", "real TESS (111 stars)", PEAK),
+        ("results/lowbudget_claim_synth.json", "dense synthetic (800 curves)", BLUE),
+        ("results/lowbudget_claim_kepler.json", "Kepler quarters (real)", "#3fa45b"),
+    ]
+    loaded = [(json.loads((ROOT / f).read_text()), label, color)
+              for f, label, color in sources if (ROOT / f).exists()]
+    if not loaded:
         return
-    t = json.loads(tess.read_text())
-    s = json.loads(synth.read_text())
 
-    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    fig, ax = plt.subplots(figsize=(8.4, 4.2))
     xs = np.arange(2)
-    for j, (rep, label, color) in enumerate(
-        ((t, "real TESS (111 stars)", PEAK), (s, "dense synthetic (800 curves)", BLUE))
-    ):
+    width = 0.8 / len(loaded)
+    for j, (rep, label, color) in enumerate(loaded):
         means, lo, hi = [], [], []
         for k in ("10", "20"):
             if k not in rep["differences"]:
@@ -1781,15 +1783,16 @@ def fig_claim_replication(path: Path) -> None:
             means.append(d["mean_difference"])
             lo.append(d["mean_difference"] - d["ci95"][0])
             hi.append(d["ci95"][1] - d["mean_difference"])
-        ax.bar(xs + (j - 0.5) * 0.38, means, 0.38, color=color, label=label)
-        ax.errorbar(xs + (j - 0.5) * 0.38, means, yerr=[lo, hi], color="#222222",
+        offset = (j - (len(loaded) - 1) / 2) * width
+        ax.bar(xs + offset, means, width, color=color, label=label)
+        ax.errorbar(xs + offset, means, yerr=[lo, hi], color="#222222",
                     capsize=3, lw=1.0, fmt="none")
     ax.axhline(0, color="#333333", lw=0.9)
     ax.set_xticks(xs, ["budget 10", "budget 20"])
     ax.set_ylabel("turning − uniform (macro F1, 95% CI)")
-    ax.legend(fontsize=8)
+    ax.legend(fontsize=7.5)
     ax.set_title(
-        "Low-budget claim replication: real dense light and dense synthetic curves",
+        "Low-budget claim replication across two surveys and synthetic curves",
         fontsize=10,
     )
     fig.tight_layout()

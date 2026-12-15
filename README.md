@@ -884,11 +884,19 @@ synthetic curves (4 classes, 300–700 points each, bootstrap over curves):
 
 The 10-node effect replicates with a much tighter interval (smaller only
 because the full-curve ceiling is 0.995); budget 20 again does not clear zero,
-confirming that the supportable claim is at 10 nodes, not 20. So C1a is
-supported on two independent dense datasets — real TESS light and exact-label
-synthetic curves.
+confirming that the supportable claim is at 10 nodes, not 20.
 
-**Verdict: the 10-node claim is supported; the ≤20-node version is only
+**Kepler quarters: direction holds, replication does not reach significance.**
+The same bootstrap on 83 Kepler long-cadence quarter curves from 42 stars
+(Delta Sct, Eclipsing, Mira, RR Lyrae) gives +0.056 at budget 10 with a 95% CI
+of [−0.155, +0.257] and a 74% win rate; budget 20 is +0.092 [−0.122, +0.310],
+budget 40 −0.003. The effect is positive but the interval is wide: 42 stars is
+underpowered, and the Kepler sample is Mira-heavy (slow variables with a 90-day
+baseline that gives few events to select). So C1a is supported on TESS and
+synthetic, **not replicated on Kepler at current size** — a failure to replicate
+by power, recorded as such in the ledger rather than dropped.
+
+**Verdict: the 10-node claim is supported on TESS and synthetic, not replicated on Kepler; the ≤20-node version is only
 partially supported.** At 10 nodes — about 0.5% of the samples — turning points
 beat uniform sampling by 0.156 macro F1 with a 95% CI that excludes zero and a
 98% win rate; the 20-node arm still crosses zero. The ledger records both arms

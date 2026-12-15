@@ -1,0 +1,102 @@
+{
+  "dataset": "Kepler long-cadence quarters (GCVS labels)",
+  "claim": "at 10 events per curve, turning-point selection beats uniform subsampling",
+  "falsifier": "95% CI of the paired difference contains zero at budget 10",
+  "protocol": {
+    "bootstrap_replicates": 100,
+    "folds": 3,
+    "n_curves": 83,
+    "n_stars": 42,
+    "seed": 0
+  },
+  "budgets": [
+    10,
+    20,
+    40
+  ],
+  "classes": [
+    "Delta Sct",
+    "Eclipsing",
+    "Mira",
+    "RR Lyrae"
+  ],
+  "conditions": {
+    "full": {
+      "mean": 0.8234553434109075,
+      "ci95": [
+        0.6336217417486767,
+        0.9439762107741647
+      ]
+    },
+    "turning_10": {
+      "mean": 0.5009767275928457,
+      "ci95": [
+        0.34777139495596443,
+        0.6554250732927202
+      ]
+    },
+    "uniform_10": {
+      "mean": 0.4445820024704962,
+      "ci95": [
+        0.2978769187514666,
+        0.6623735945427119
+      ]
+    },
+    "turning_20": {
+      "mean": 0.582752240745841,
+      "ci95": [
+        0.41404388000935316,
+        0.7539873810031258
+      ]
+    },
+    "uniform_20": {
+      "mean": 0.4907712175649975,
+      "ci95": [
+        0.33106712350472023,
+        0.6566979618347288
+      ]
+    },
+    "turning_40": {
+      "mean": 0.6030936404859073,
+      "ci95": [
+        0.36460700351954217,
+        0.7671501536962062
+      ]
+    },
+    "uniform_40": {
+      "mean": 0.6058784367999448,
+      "ci95": [
+        0.4325634311808881,
+        0.7672757585778418
+      ]
+    }
+  },
+  "differences": {
+    "10": {
+      "mean_difference": 0.05639472512234972,
+      "ci95": [
+        -0.15529738559873552,
+        0.25650956639885575
+      ],
+      "win_rate": 0.74
+    },
+    "20": {
+      "mean_difference": 0.09198102318084347,
+      "ci95": [
+        -0.12236439702143026,
+        0.30950876311303893
+      ],
+      "win_rate": 0.79
+    },
+    "40": {
+      "mean_difference": -0.002784796314037593,
+      "ci95": [
+        -0.24593143682298094,
+        0.20695094017448418
+      ],
+      "win_rate": 0.49
+    }
+  },
+  "claim_supported": false,
+  "runtime_s": 994.1772052169981
+}
