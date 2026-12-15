@@ -52,7 +52,7 @@ Detailed results live in the main README; this file is the decision view.
 | Invariance gate | multi-scale graph **fails** time dilation (0.5–1.7) — absolute day scales; event features pass units but **fail decimation** (0.511); dense bins pass all |
 | Event-token transformer | relative-time attention, dilation- and permutation-invariant by construction; TESS 0.814 ± 0.090 vs 0.903 features — third small-data loss |
 | JEPA pretraining | masked-block latent prediction on 2500 unlabeled sequences: loss collapses to 0.000 by epoch 5 without embedding collapse (task too easy), fine-tune **0.737 ± 0.128** vs 0.814 supervised — no gain at this scale |
-| Low-budget claim, star bootstrap | 50 stars +0.187 [−0.013, +0.335]; 82 stars +0.164 [−0.00005, +0.309]; **111 stars +0.156 [+0.009, +0.299], 98%** — the 10-node arm is supported; the ≤20-node claim is only partially supported (budget 20 crosses zero) |
+| Low-budget claim, star bootstrap | 50 stars +0.187 [−0.013, +0.335]; 82 stars +0.164 [−0.00005, +0.309]; **111 stars +0.156 [+0.009, +0.299], 98%**; synthetic replication **+0.083 [+0.055, +0.110]**, 100% — C1a supported on both; ≤20-node claim only partially supported |
 | Period with changing clouds (GPU) | **GNN 0.74 d / R² 0.892**, features 0.76 / 0.885, **LS 1.87 d / R² −0.03** — non-stationary clouds reverse the ranking |
 | Early-time classification | 0.396 / 0.519 / 0.577 / 0.756 at 25 / 50 / 75 / 100% of the window |
 | Next turning-point forecast | sparse PLAsTiCC: dt MAE 5.05 d vs 12.29 median; kind 0.90 vs 0.90 alternation. Dense TESS: kind trivial (alternation), dt no better than median (0.42 vs 0.40 d) |

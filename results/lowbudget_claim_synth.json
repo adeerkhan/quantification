@@ -1,0 +1,71 @@
+{
+  "claim": "at 10 events per curve, turning-point selection beats uniform subsampling (dense synthetic)",
+  "falsifier": "95% CI of the paired difference contains zero at budget 10",
+  "protocol": {
+    "bootstrap_replicates": 100,
+    "folds": 3,
+    "n_curves": 800,
+    "seed": 0
+  },
+  "budgets": [
+    10,
+    20
+  ],
+  "conditions": {
+    "full": {
+      "mean": 0.9947027732140111,
+      "ci95": [
+        0.9886351500613457,
+        0.9987802504274405
+      ]
+    },
+    "turning_10": {
+      "mean": 0.9347789574670791,
+      "ci95": [
+        0.9152326195121397,
+        0.9521608001810306
+      ]
+    },
+    "uniform_10": {
+      "mean": 0.851666900735731,
+      "ci95": [
+        0.8273886352410194,
+        0.8790084357926229
+      ]
+    },
+    "turning_20": {
+      "mean": 0.9664568606087776,
+      "ci95": [
+        0.9530314804470599,
+        0.9798015558911063
+      ]
+    },
+    "uniform_20": {
+      "mean": 0.9508727523180864,
+      "ci95": [
+        0.9361534765049757,
+        0.9649644663732873
+      ]
+    }
+  },
+  "differences": {
+    "10": {
+      "mean_difference": 0.08311205673134793,
+      "ci95": [
+        0.05466503802109594,
+        0.11022180945156891
+      ],
+      "win_rate": 1.0
+    },
+    "20": {
+      "mean_difference": 0.015584108290691078,
+      "ci95": [
+        -0.005595410795807468,
+        0.030989373604625243
+      ],
+      "win_rate": 0.94
+    }
+  },
+  "claim_supported": true,
+  "runtime_s": 1013.3031820129981
+}

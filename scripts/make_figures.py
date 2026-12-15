@@ -1756,6 +1756,47 @@ def fig_lowbudget(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 29: C1a replication - TESS vs dense synthetic
+# --------------------------------------------------------------------------- #
+def fig_claim_replication(path: Path) -> None:
+    tess = ROOT / "results/lowbudget_claim.json"
+    synth = ROOT / "results/lowbudget_claim_synth.json"
+    if not (tess.exists() and synth.exists()):
+        return
+    t = json.loads(tess.read_text())
+    s = json.loads(synth.read_text())
+
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    xs = np.arange(2)
+    for j, (rep, label, color) in enumerate(
+        ((t, "real TESS (111 stars)", PEAK), (s, "dense synthetic (800 curves)", BLUE))
+    ):
+        means, lo, hi = [], [], []
+        for k in ("10", "20"):
+            if k not in rep["differences"]:
+                means.append(np.nan); lo.append(np.nan); hi.append(np.nan)
+                continue
+            d = rep["differences"][k]
+            means.append(d["mean_difference"])
+            lo.append(d["mean_difference"] - d["ci95"][0])
+            hi.append(d["ci95"][1] - d["mean_difference"])
+        ax.bar(xs + (j - 0.5) * 0.38, means, 0.38, color=color, label=label)
+        ax.errorbar(xs + (j - 0.5) * 0.38, means, yerr=[lo, hi], color="#222222",
+                    capsize=3, lw=1.0, fmt="none")
+    ax.axhline(0, color="#333333", lw=0.9)
+    ax.set_xticks(xs, ["budget 10", "budget 20"])
+    ax.set_ylabel("turning − uniform (macro F1, 95% CI)")
+    ax.legend(fontsize=8)
+    ax.set_title(
+        "Low-budget claim replication: real dense light and dense synthetic curves",
+        fontsize=10,
+    )
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1794,6 +1835,7 @@ def main() -> None:
     fig_invariance(out / "fig_invariance.png")
     fig_repr_ladder(out / "fig_repr_ladder.png")
     fig_lowbudget(out / "fig_lowbudget.png")
+    fig_claim_replication(out / "fig_claim_replication.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
