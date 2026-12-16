@@ -1,0 +1,280 @@
+{
+  "dataset": "Kepler EB morphology, exploratory diagnostic (30 replicates)",
+  "classes": [
+    "Detached",
+    "Overcontact",
+    "Semi-detached"
+  ],
+  "conditions": {
+    "full": {
+      "mean": 0.8080876723053104,
+      "ci95": [
+        0.7675763203079363,
+        0.8422122980162006
+      ]
+    },
+    "turning_10": {
+      "mean": 0.5418615902973041,
+      "ci95": [
+        0.506988638785874,
+        0.5818799015796694
+      ]
+    },
+    "uniform_10": {
+      "mean": 0.490448333879371,
+      "ci95": [
+        0.45790961707437416,
+        0.5266908188464263
+      ]
+    },
+    "phase_10": {
+      "mean": 0.6550730890478763,
+      "ci95": [
+        0.6227261130743293,
+        0.6989991586248279
+      ]
+    },
+    "turning_40": {
+      "mean": 0.608151957543932,
+      "ci95": [
+        0.5692610363123247,
+        0.6486746732167612
+      ]
+    },
+    "uniform_40": {
+      "mean": 0.6957568818500481,
+      "ci95": [
+        0.6619409271526348,
+        0.7384835788566653
+      ]
+    },
+    "phase_40": {
+      "mean": 0.7546814158997216,
+      "ci95": [
+        0.7156759508494586,
+        0.7885353759337732
+      ]
+    }
+  },
+  "per_class_f1": {
+    "full": {
+      "Detached": 0.8658672563341678,
+      "Overcontact": 0.894870150359856,
+      "Semi-detached": 0.6635256102219074
+    },
+    "turning_10": {
+      "Detached": 0.6822732866657814,
+      "Overcontact": 0.6381687104050555,
+      "Semi-detached": 0.30514277382107563
+    },
+    "uniform_10": {
+      "Detached": 0.5587626351391702,
+      "Overcontact": 0.5875352963325937,
+      "Semi-detached": 0.3250470701663491
+    },
+    "phase_10": {
+      "Detached": 0.7412604130760008,
+      "Overcontact": 0.7923730198658472,
+      "Semi-detached": 0.43158583420178154
+    },
+    "turning_40": {
+      "Detached": 0.7644500754112453,
+      "Overcontact": 0.7014923237929911,
+      "Semi-detached": 0.35851347342755907
+    },
+    "uniform_40": {
+      "Detached": 0.7569012741742661,
+      "Overcontact": 0.7993247253386464,
+      "Semi-detached": 0.5310446460372318
+    },
+    "phase_40": {
+      "Detached": 0.821938072789409,
+      "Overcontact": 0.8498977425802378,
+      "Semi-detached": 0.5922084323295184
+    }
+  },
+  "coverage": {
+    "turning_10": {
+      "dip_fraction": 0.4009807256235828,
+      "dip_phase_bins": 1.6504761904761904
+    },
+    "uniform_10": {
+      "dip_fraction": 0.17123809523809524,
+      "dip_phase_bins": 1.3342857142857143
+    },
+    "phase_10": {
+      "dip_fraction": 0.39487830687830694,
+      "dip_phase_bins": 3.935238095238095
+    },
+    "turning_40": {
+      "dip_fraction": 0.3927908200738256,
+      "dip_phase_bins": 2.300952380952381
+    },
+    "uniform_40": {
+      "dip_fraction": 0.1706904761904762,
+      "dip_phase_bins": 2.8695238095238094
+    },
+    "phase_40": {
+      "dip_fraction": 0.28887061121271645,
+      "dip_phase_bins": 4.426666666666667
+    }
+  },
+  "importance_top": {
+    "turning": [
+      {
+        "rank": 1,
+        "index": 0,
+        "importance": 0.0
+      },
+      {
+        "rank": 2,
+        "index": 1,
+        "importance": 0.0
+      },
+      {
+        "rank": 3,
+        "index": 2,
+        "importance": 0.0
+      },
+      {
+        "rank": 4,
+        "index": 3,
+        "importance": 0.0
+      },
+      {
+        "rank": 5,
+        "index": 4,
+        "importance": 0.0
+      },
+      {
+        "rank": 6,
+        "index": 5,
+        "importance": 0.0
+      },
+      {
+        "rank": 7,
+        "index": 6,
+        "importance": 0.0
+      },
+      {
+        "rank": 8,
+        "index": 7,
+        "importance": 0.0
+      }
+    ],
+    "uniform": [
+      {
+        "rank": 1,
+        "index": 0,
+        "importance": 0.0
+      },
+      {
+        "rank": 2,
+        "index": 1,
+        "importance": 0.0
+      },
+      {
+        "rank": 3,
+        "index": 2,
+        "importance": 0.0
+      },
+      {
+        "rank": 4,
+        "index": 3,
+        "importance": 0.0
+      },
+      {
+        "rank": 5,
+        "index": 4,
+        "importance": 0.0
+      },
+      {
+        "rank": 6,
+        "index": 5,
+        "importance": 0.0
+      },
+      {
+        "rank": 7,
+        "index": 6,
+        "importance": 0.0
+      },
+      {
+        "rank": 8,
+        "index": 7,
+        "importance": 0.0
+      }
+    ],
+    "phase": [
+      {
+        "rank": 1,
+        "index": 0,
+        "importance": 0.0
+      },
+      {
+        "rank": 2,
+        "index": 1,
+        "importance": 0.0
+      },
+      {
+        "rank": 3,
+        "index": 2,
+        "importance": 0.0
+      },
+      {
+        "rank": 4,
+        "index": 3,
+        "importance": 0.0
+      },
+      {
+        "rank": 5,
+        "index": 4,
+        "importance": 0.0
+      },
+      {
+        "rank": 6,
+        "index": 5,
+        "importance": 0.0
+      },
+      {
+        "rank": 7,
+        "index": 6,
+        "importance": 0.0
+      },
+      {
+        "rank": 8,
+        "index": 7,
+        "importance": 0.0
+      }
+    ]
+  },
+  "paired_differences": {
+    "uniform_minus_turning_10": {
+      "mean": -0.051413256417933165,
+      "ci95": [
+        -0.0950079505618703,
+        0.0026704173986025637
+      ]
+    },
+    "phase_minus_turning_10": {
+      "mean": 0.11321149875057222,
+      "ci95": [
+        0.06901039411344997,
+        0.17489165410821964
+      ]
+    },
+    "uniform_minus_turning_40": {
+      "mean": 0.08760492430611638,
+      "ci95": [
+        0.03219421609704453,
+        0.13224076574093271
+      ]
+    },
+    "phase_minus_turning_40": {
+      "mean": 0.14652945835578987,
+      "ci95": [
+        0.10331239457324362,
+        0.1975542730842741
+      ]
+    }
+  }
+}

@@ -22,6 +22,7 @@ lost), **pending** (queued or not yet tested). Updated 2026-12-15.
 | C12 | Estimators need physical invariance before accuracy counts | **supported** | Multi-scale graph fails time dilation; event features fail decimation; bins pass all | — |
 | C13 | JEPA pretraining improves the event transformer at this data scale | **refuted** | loss collapses to 0.000 by epoch 5 without embedding collapse; fine-tune 0.737 vs 0.814 supervised | Anti-collapse (VICReg) + ≥10× unlabeled sequences |
 | C14 | Early-time skill grows with observed fraction and is usable at the peak cut | **supported** | 0.396 / 0.519 / 0.577 / 0.756 at 25/50/75/100% of the 150-day window | — |
+| C15 | On Kepler EB morphology, phase-spread extrema (one most-deviant point per orbital-phase bin) beat uniform sampling at 10 nodes | **pending — post-hoc hypothesis, confirmatory bootstrap queued** | Diagnostic (30 reps, 524 stars): phase_10 0.655 vs turning 0.542 vs uniform 0.490; phase_40 0.755 vs uniform 0.696. Turning puts 40% of nodes in dips at only 1.65 distinct dip phases; phase-spread keeps 39% across 3.94. Hypothesis was generated *after* the C1a null was seen, so confirmation is on the same cohort, not an independent dataset | 100-replicate bootstrap: 95% CI of phase−uniform at 10 contains zero |
 
 ## The headline claim (C1)
 

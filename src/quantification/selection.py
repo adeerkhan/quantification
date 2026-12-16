@@ -7,7 +7,9 @@ which points should a graph keep? Three strategies are compared under one cap:
 * ``degree``  - the detections with the highest natural-visibility degree
   (what an all-point HVG would keep if forced to a budget),
 * ``turning`` - the graph's turning points, most prominent first, with the
-  endpoints that anchor every visibility graph.
+  endpoints that anchor every visibility graph,
+* ``phase`` - the most deviant point in each equal-width orbital-phase bin
+  (extrema with guaranteed phase coverage; needs a period).
 
 The cap is a maximum per band: a band with fewer points than the budget keeps
 all of them, so the same objects participate at every budget.
@@ -20,7 +22,7 @@ import numpy as np
 from .multiband import MultiCurve
 from .quantify import quantify, visibility_edges
 
-STRATEGIES = ("uniform", "degree", "turning", "hybrid")
+STRATEGIES = ("uniform", "degree", "turning", "hybrid", "phase")
 HVG_STATS = ("mean", "std", "max", "median", "p90", "skew", "kurt", "leaf_frac")
 HVG_BLOCK = len(HVG_STATS)
 
@@ -95,7 +97,42 @@ def hybrid_select(t: np.ndarray, y: np.ndarray, k: int) -> np.ndarray:
     return np.sort(np.asarray(sorted(picked), dtype=int))
 
 
-def select(t: np.ndarray, y: np.ndarray, k: int, strategy: str) -> np.ndarray:
+def phase_select(t: np.ndarray, y: np.ndarray, k: int, period: float) -> np.ndarray:
+    """One most-deviant point per equal-width orbital-phase bin.
+
+    Prominence-ranked turning points can spend the whole budget on the deepest
+    eclipses and miss the secondary eclipse and out-of-eclipse modulation that
+    distinguish eclipse morphology. Spreading the same extremum rule over the
+    known orbital period tests whether phase coverage, rather than extrema per
+    se, is what the Kepler EB task needs.
+    """
+    n = t.size
+    k = min(k, n)
+    if not np.isfinite(period) or period <= 0:
+        return turning_select(t, y, k)
+    phase = np.mod(t - t[0], period) / period
+    bins = np.minimum((phase * k).astype(int), k - 1)
+    center = np.median(y)
+    scale = np.std(y) or 1.0
+    dev = np.abs(y - center) / scale
+    picked: list[int] = []
+    for b in range(k):
+        cand = np.where(bins == b)[0]
+        if cand.size:
+            picked.append(int(cand[np.argmax(dev[cand])]))
+    if len(picked) < k:
+        for i in np.linspace(0, n - 1, k - len(picked) + 2).round().astype(int)[1:-1]:
+            if len(picked) >= k:
+                break
+            i = int(i)
+            if i not in picked:
+                picked.append(i)
+    return np.sort(np.asarray(picked[:k], dtype=int))
+
+
+def select(
+    t: np.ndarray, y: np.ndarray, k: int, strategy: str, period: float | None = None
+) -> np.ndarray:
     if strategy == "uniform":
         return uniform_select(t, y, k)
     if strategy == "degree":
@@ -104,6 +141,8 @@ def select(t: np.ndarray, y: np.ndarray, k: int, strategy: str) -> np.ndarray:
         return turning_select(t, y, k)
     if strategy == "hybrid":
         return hybrid_select(t, y, k)
+    if strategy == "phase":
+        return phase_select(t, y, k, period if period is not None else float("nan"))
     raise ValueError(f"unknown strategy {strategy!r}")
 
 

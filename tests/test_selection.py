@@ -7,6 +7,7 @@ from quantification.selection import (
     hybrid_select,
     hvg_descriptors,
     hvg_feature_matrix,
+    phase_select,
     resample_curves,
     turning_select,
     uniform_select,
@@ -53,6 +54,16 @@ def test_hybrid_mixes_both_ends():
     gaps = np.diff(idx)
     assert gaps.max() <= 20  # even fill covers the span, not just extrema
     assert idx[0] == 0 and idx[-1] == t.size - 1
+
+
+def test_phase_select_covers_every_orbital_bin():
+    rng = np.random.default_rng(4)
+    t = np.arange(200, dtype=float)
+    y = np.sin(2 * np.pi * t / 10) + 0.02 * rng.normal(size=t.size)
+    idx = phase_select(t, y, 10, 10.0)
+    assert idx.size == 10
+    phase = np.mod(t[idx] - t[0], 10.0) / 10.0
+    assert len(np.unique((phase * 10).astype(int))) == 10
 
 
 def test_hvg_descriptors_shape():

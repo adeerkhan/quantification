@@ -1802,6 +1802,43 @@ def fig_claim_replication(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 30: why the EB null happens, and the phase-spread repair
+# --------------------------------------------------------------------------- #
+def fig_eb_phase_diagnosis(path: Path) -> None:
+    src = ROOT / "results/eb_null_diagnosis.json"
+    if not src.exists():
+        return
+    d = json.loads(src.read_text())
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 3.9))
+    colors = {"turning": PEAK, "uniform": BLUE, "phase": "#3fa45b"}
+    budgets = [10, 40]
+
+    ax = axes[0]
+    for name, color in colors.items():
+        vals = [d["conditions"][f"{name}_{k}"]["mean"] for k in budgets]
+        ax.plot(budgets, vals, "o-", color=color, label=name, lw=1.8)
+    full = d["conditions"]["full"]["mean"]
+    ax.axhline(full, color=INK, ls="--", lw=1.0, label=f"full curve ({full:.3f})")
+    ax.set_xticks(budgets)
+    ax.set_xlabel("nodes per curve")
+    ax.set_ylabel("macro F1 (30 bootstrap reps)")
+    ax.set_title("EB morphology: extrema plateau, phase-spread keeps gaining")
+    ax.legend(fontsize=7.5)
+
+    ax = axes[1]
+    xs = np.arange(2)
+    for j, (name, color) in enumerate(colors.items()):
+        vals = [d["coverage"][f"{name}_{k}"]["dip_phase_bins"] for k in budgets]
+        ax.bar(xs + (j - 1) * 0.26, vals, 0.26, color=color, label=name)
+    ax.set_xticks(xs, [f"{k} nodes" for k in budgets])
+    ax.set_ylabel("distinct orbital phases with a dip")
+    ax.set_title("Same dips, more orbital phases")
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1841,6 +1878,7 @@ def main() -> None:
     fig_repr_ladder(out / "fig_repr_ladder.png")
     fig_lowbudget(out / "fig_lowbudget.png")
     fig_claim_replication(out / "fig_claim_replication.png")
+    fig_eb_phase_diagnosis(out / "fig_eb_phase_diagnosis.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
