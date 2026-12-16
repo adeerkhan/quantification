@@ -1,4 +1,4 @@
-# Turning points beat uniform sampling at 10 nodes per light curve: a pre-registered, three-dataset test
+# Turning points beat uniform sampling at 10 nodes per light curve: a pre-registered, four-dataset test with negative replications
 
 **Draft, 2026-12-16.** Code, data provenance, results and the full claim ledger are
 public at <https://github.com/adeerkhan/quantification>. This is a working draft:
@@ -18,10 +18,12 @@ classifier, the folds and a two-sided 95% confidence-interval falsifier; only th
 dataset changes. The claim is supported on 111 TESS stars (paired difference
 **+0.156** macro F1, 95% CI **[+0.009, +0.299]**, win rate 98%) and on 800 dense
 synthetic curves (**+0.083**, CI **[+0.055, +0.110]**, win rate 100%). It is *not
-replicated* on 42 Kepler stars (**+0.056**, CI **[−0.155, +0.257]**, win rate
-74%): the direction agrees but the sample is too small and Mira-heavy to resolve
-the effect. The originally stated ≤20-node claim fails on its 20-node arm on
-every dataset, so we report the narrower result rather than moving the goalpost.
+replicated* on either Kepler cohort: 42 GCVS-labelled stars give +0.056 with a
+wide CI [−0.155, +0.257], and a well-powered cohort of 524 eclipsing-binary
+systems gives +0.056 with a tight CI **[−0.015, +0.120]** that still includes
+zero, while uniform sampling wins at 20 and 40 nodes. The originally stated
+≤20-node claim fails on its 20-node arm everywhere and reverses on Kepler, so
+we report the narrower, task-dependent result rather than moving the goalpost.
 A companion set of negative results — GNNs, an event-token transformer, JEPA
 pretraining, multi-scale persistence features, band-Shapley necessity and learned
 period estimation — bounds what the representation does and does not buy.
@@ -121,17 +123,25 @@ without being promoted to claims after seeing the result.
   from a shared generation grammar, 200 curves per class, 300–700 samples each,
   exact labels. Bootstrap is over curves. The full-curve ceiling is high (0.995),
   so the effect size there is bounded by headroom.
-- **Kepler.** Long-cadence quarter curves from GCVS variables, 83 curves from 42
-  stars in four classes (Delta Scuti, eclipsing, Mira, RR Lyrae). This is a second
-  real survey with a different instrument, bandpass and ~90-day baseline. The
-  sample is Mira-heavy and small.
+- **Kepler GCVS quarters.** Long-cadence quarter curves from GCVS variables, 83
+  curves from 42 stars in four classes (Delta Scuti, eclipsing, Mira, RR Lyrae).
+  This is a second real survey with a different instrument, bandpass and ~90-day
+  baseline, but the sample is Mira-heavy and small. A wider GCVS field yielded
+  one star with Kepler data out of 508 targets, so widening the coordinate box
+  cannot fix the power problem.
+- **Kepler eclipsing binaries.** A balanced, well-powered cohort from the
+  Kepler Eclipsing Binary Catalog (Kirk et al. 2016): 1,050 long-cadence curves
+  from 524 systems in three morphology classes — detached (EA), semi-detached
+  (EB), overcontact (EW). The catalog is a VizieR-sourced public copy; light
+  curves come from MAST. This is a different classification task from the GCVS
+  variable-star bins, but the same selector question on dense real light.
 
-Raw data are not committed; `scripts/fetch_tess.py` and `scripts/fetch_kepler.py`
-reproduce the corpora from public sources.
+Raw data are not committed; `scripts/fetch_tess.py`, `scripts/fetch_kepler.py`
+and `scripts/fetch_kepler_eb.py` reproduce the corpora from public sources.
 
 ## 3. Results
 
-### 3.1 The primary test across three datasets
+### 3.1 The primary test across four cohorts
 
 ![C1a replication across datasets](results/fig_claim_replication.png)
 
@@ -142,21 +152,28 @@ reproduce the corpora from public sources.
 | --- | --- | --- | --- | --- | --- |
 | TESS (real, dense) | 111 stars / 211 curves | **+0.156** | **[+0.009, +0.299]** | 98% | supported |
 | Dense synthetic (exact labels) | 800 curves | **+0.083** | **[+0.055, +0.110]** | 100% | supported |
-| Kepler (real, second survey) | 42 stars / 83 curves | +0.056 | [−0.155, +0.257] | 74% | not replicated at current power |
-| Full-curve reference | — | TESS 0.931 / synth 0.995 / Kepler 0.823 | — | — | — |
+| Kepler GCVS quarters (real, second survey) | 42 stars / 83 curves | +0.056 | [−0.155, +0.257] | 74% | not replicated, underpowered |
+| Kepler EB morphology (real, well powered) | 524 stars / 1,050 curves | +0.056 | **[−0.015, +0.120]** | 94% | not replicated |
+| Full-curve reference | — | TESS 0.931 / synth 0.995 / Kepler GCVS 0.823 / Kepler EB 0.812 | — | — | — |
 
-The effect at 10 nodes is positive in all three datasets and excludes zero on
-the two with adequate power. Kepler's interval spans roughly ±0.2: with 42 stars
-and slow Mira variables on a 90-day baseline, there are few events to select and
-the star-level resample is noisy. We record this as a failure to replicate by
-power, not a refutation; the sign agrees with the other two.
+The 10-node difference is positive in all four cohorts and excludes zero on the
+two with an adequate effect size. The two Kepler cohorts differ in what they
+show. With 42 GCVS stars and slow variables on a 90-day baseline there are few
+events to select and the interval spans ±0.2, so that null is explained by
+power. The EB cohort is different: with 524 stars the interval is tight and
+*still* crosses zero. This is a well-powered failure to replicate on a second
+Kepler classification task, and it says the 10-node advantage is not a general
+property of the selector — it depends on what the events need to encode.
 
-The 20-node arm is +0.121 [−0.022, +0.261] on TESS, +0.016 [−0.006, +0.031] on
-synthetic, and +0.092 [−0.122, +0.310] on Kepler. It does not clear zero
-anywhere. The originally stated claim ("≤20 events per band") therefore fails on
-its own terms. We keep the original wording in `CLAIMS.md` and record which arm
-passed, rather than silently narrowing the claim after seeing the data. The
-supportable statement is the 10-node one.
+The larger budgets make that dependence clearer. At 20 nodes the differences
+are +0.121 [−0.022, +0.261] on TESS, +0.016 [−0.006, +0.031] on synthetic,
++0.092 [−0.122, +0.310] on Kepler GCVS and −0.029 [−0.097, +0.027] on Kepler
+EBs; at 40 nodes the EB cohort gives −0.090 [−0.134, −0.028] with a 0% win rate,
+i.e. uniform sampling wins decisively. The originally stated claim ("≤20 events
+per band") fails on its own terms and reverses on the largest cohort. We keep
+the original wording in `CLAIMS.md` and record every arm, rather than silently
+narrowing the claim after seeing the data. The supportable statement is the
+10-node one, on TESS and synthetic only.
 
 ![TESS bootstrap detail](results/fig_lowbudget.png)
 
@@ -250,29 +267,38 @@ sampling buys anti-aliasing that turning points cannot. Reporting only the
 10-node arm would overstate the result; reporting the 20-node arm as a failure is
 the reason to keep a claim ledger.
 
-The Kepler null is a power statement. Three datasets agree in sign, two reach
-significance. Adding stars — for example from the Kepler Eclipsing Binary
-Catalogue with known periods — is the targeted way to settle it; until then the
-third replication is recorded as unresolved.
+The two Kepler nulls have different explanations and both matter. The GCVS
+quarters are underpowered (42 stars); we added 524 eclipsing binaries specifically
+to resolve that, and the tight interval [−0.015, +0.120] still includes zero. So
+the honest conclusion is not "more stars would settle it" but "the advantage is
+task-dependent". Eclipsing-binary morphology is encoded in eclipse shape and
+duration, which a handful of extrema may summarize less well than evenly spaced
+samples; variable-star class is encoded in the overall rhythm of variability,
+where extrema carry more. The representation, not just the budget, sets the
+regime.
 
 Limitations are substantial. TESS labels are broad GCVS bins, not
 astrophysically vetted per-curve classes; TESS is single-band; the real-light
-corpus is small; the gate and the bootstrap use different corpus snapshots; and
-the classifier changes with sample size. No absence claim is made beyond the
-searched literature indexes. These are reasons to treat the effect size as
-provisional, not reasons to discard the direction.
+GCVS corpus is small; the gate and the bootstrap use different corpus snapshots;
+the classifier changes with sample size; and the Kepler EB task uses a different
+label taxonomy from TESS. No absence claim is made beyond the searched literature
+indexes. These are reasons to treat the effect size as provisional and the
+generalization as bounded.
 
 ## 6. Conclusion
 
 With a pre-registered claim and a fixed protocol, keeping ten turning points per
 dense light curve beats keeping ten uniformly spaced samples by 0.156 macro F1
 on real TESS light and by 0.083 on dense synthetic curves, with confidence
-intervals excluding zero and win rates of 98% and 100%. The same direction holds
-on Kepler but is unresolved at 42 stars. The broader ≤20-node claim fails on its
-20-node arm everywhere. Learned graph and sequence models do not improve on the
-feature model at this scale, and attribution does not establish necessity. The
-supportable contribution is a narrow, auditable one: at a 0.5% sample budget on
-dense light, the extrema are the right points to keep.
+intervals excluding zero and win rates of 98% and 100%. Two Kepler cohorts give
+a positive but smaller +0.056: one underpowered, the other well powered with a
+tight interval that includes zero, and uniform sampling wins there at 20 and 40
+nodes. The broader ≤20-node claim fails everywhere and reverses on Kepler EBs.
+Learned graph and sequence models do not improve on the feature model at this
+scale, and attribution does not establish necessity. The supportable
+contribution is a narrow, auditable one: at a 0.5% sample budget, extrema are the
+right points to keep for variable-star classification on dense TESS light and on
+dense synthetic curves, but not for eclipsing-binary morphology in Kepler.
 
 ## Data and code
 

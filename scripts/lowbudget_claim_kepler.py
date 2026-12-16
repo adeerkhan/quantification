@@ -11,7 +11,13 @@ Falsifier: the 95% CI of the paired difference contains zero at budget 10.
 Kepler long-cadence quarters are ~90 days with 1500-4100 points, so this is a
 different instrument, bandpass and cadence from TESS.
 
-Usage:  uv run python scripts/lowbudget_claim_kepler.py
+Usage:  uv run python scripts/lowbudget_claim_kepler.py [--wide | --eb]
+
+``--wide`` uses the expanded GCVS field from ``fetch_kepler_wide.py``;
+``--eb`` uses the balanced eclipsing-binary morphology cohort from
+``fetch_kepler_eb.py``. The claim, falsifier, bootstrap, folds, budgets and
+classifier are identical; only the manifest, label source and output filename
+change.
 """
 
 from __future__ import annotations
@@ -20,9 +26,12 @@ import csv
 import json
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import numpy as np
+
+warnings.filterwarnings("ignore", message=".*sklearn.utils.parallel.delayed.*")
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -37,7 +46,18 @@ from quantification.quantify import quantify
 from quantification.selection import select
 from transfer_survey import gcv_class
 
-MANIFEST = ROOT / "data/raw/kepler/manifest.csv"
+WIDE = "--wide" in sys.argv
+EB = "--eb" in sys.argv
+MANIFEST = ROOT / (
+    "data/raw/kepler_eb/manifest.csv" if EB else
+    "data/raw/kepler_wide/manifest.csv" if WIDE else
+    "data/raw/kepler/manifest.csv"
+)
+OUT = ROOT / (
+    "results/lowbudget_claim_kepler_eb.json" if EB else
+    "results/lowbudget_claim_kepler_wide.json" if WIDE else
+    "results/lowbudget_claim_kepler.json"
+)
 N_MAX = 2000
 BUDGETS = (10, 20, 40)
 BOOTSTRAPS = 100
@@ -70,7 +90,10 @@ def feats(t, y, k=None, strategy=None):
 def main() -> None:
     t0 = time.perf_counter()
     rows = list(csv.DictReader(MANIFEST.open()))
-    labelled = [(r, gcv_class(r["gcvs_type"])) for r in rows]
+    labelled = [
+        (r, r.get("class") if EB else gcv_class(r.get("gcvs_type", "")))
+        for r in rows
+    ]
     counts: dict[str, int] = {}
     for r, c in labelled:
         if c:
@@ -127,7 +150,11 @@ def main() -> None:
             print(f"  bootstrap {b + 1}/{BOOTSTRAPS} ({time.perf_counter() - t0:.0f}s)", flush=True)
 
     report: dict = {
-        "dataset": "Kepler long-cadence quarters (GCVS labels)",
+        "dataset": (
+            "Kepler long-cadence quarters (EB morphology labels)" if EB else
+            "Kepler long-cadence quarters (GCVS labels, wide field)" if WIDE else
+            "Kepler long-cadence quarters (GCVS labels)"
+        ),
         "claim": "at 10 events per curve, turning-point selection beats uniform subsampling",
         "falsifier": "95% CI of the paired difference contains zero at budget 10",
         "protocol": {"bootstrap_replicates": BOOTSTRAPS, "folds": 3,
@@ -156,9 +183,8 @@ def main() -> None:
     report["claim_supported"] = bool(report["differences"]["10"]["ci95"][0] > 0)
     print("full curve reference:", f"{report['conditions']['full']['mean']:.3f}")
     report["runtime_s"] = time.perf_counter() - t0
-    (ROOT / "results/lowbudget_claim_kepler.json").write_text(json.dumps(report, indent=2))
-    print(f"claim supported: {report['claim_supported']} | "
-          f"wrote {ROOT / 'results/lowbudget_claim_kepler.json'}")
+    OUT.write_text(json.dumps(report, indent=2))
+    print(f"claim supported: {report['claim_supported']} | wrote {OUT}")
 
 
 if __name__ == "__main__":

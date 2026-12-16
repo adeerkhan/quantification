@@ -1764,6 +1764,8 @@ def fig_claim_replication(path: Path) -> None:
         ("results/lowbudget_claim.json", "real TESS (111 stars)", PEAK),
         ("results/lowbudget_claim_synth.json", "dense synthetic (800 curves)", BLUE),
         ("results/lowbudget_claim_kepler.json", "Kepler quarters (real)", "#3fa45b"),
+        ("results/lowbudget_claim_kepler_wide.json", "Kepler wide field (real)", "#a560c0"),
+        ("results/lowbudget_claim_kepler_eb.json", "Kepler EB morphology (real)", "#c06a3a"),
     ]
     loaded = [(json.loads((ROOT / f).read_text()), label, color)
               for f, label, color in sources if (ROOT / f).exists()]

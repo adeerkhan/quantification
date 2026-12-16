@@ -8,7 +8,7 @@ lost), **pending** (queued or not yet tested). Updated 2026-12-15.
 | # | Claim | Status | Evidence | Falsifier / next test |
 | --- | --- | --- | --- | --- |
 | C1 | On dense real light with ≤20 events per band, turning-point selection beats uniform subsampling at the same budget | **partially supported** | 111 stars / 211 curves: budget 10 **+0.156, 95% CI [+0.009, +0.299]**, win rate **98%** (supported); budget 20 +0.121 [−0.022, +0.261], 94% (not supported); budget 40 +0.096 [−0.013, +0.222]; full curve 0.931 | As stated (≤20) it fails at budget 20. The 10-node arm is supported; the claim must be narrowed to "at 10 nodes" or the 20-node arm needs more stars |
-| C1a | At 10 events per curve (~0.5% of the samples), turning points beat uniform sampling | **supported on TESS + synthetic; not replicated on Kepler** | TESS (111 stars): +0.156 [+0.009, +0.299], 98%. Dense synthetic (800 curves): +0.083 [+0.055, +0.110], 100%. Kepler quarters (42 stars, 83 curves): +0.056 [−0.155, +0.257], win rate 74% — direction same, CI wide (underpowered, 42 stars; includes Mira-heavy sample, 90-day baseline) | Kepler needs more stars; a larger independent survey replication |
+| C1a | At 10 events per curve (~0.5% of the samples), turning points beat uniform sampling | **supported on TESS + synthetic; not replicated on either Kepler dataset** | TESS (111 stars): +0.156 [+0.009, +0.299], 98%. Dense synthetic (800 curves): +0.083 [+0.055, +0.110], 100%. Kepler GCVS quarters (42 stars, 83 curves): +0.056 [−0.155, +0.257], 74% (wide CI). Kepler EB morphology (524 stars, 1050 curves): +0.056 [−0.015, +0.120], 94% — tight CI still crosses zero; uniform wins at budget 20 (−0.029 [−0.097, +0.027]) and 40 (−0.090 [−0.134, −0.028], 0% win rate) | Well-powered failure to replicate on Kepler EB morphology means the effect is task-dependent, not a general method property; a second real-light task with the same selector advantage would restore it |
 | C2 | Event summaries beat dense binned curves on the same curves | **supported** | PLAsTiCC single band 0.759 vs 0.664 (3 seeds); TESS full-length 0.857 vs 0.482 | A dense-baseline win on a third dataset with identical splits |
 | C3 | Cross-band colour is the largest single feature gain | **supported** | +0.056 mean over 3 paired seeds, every seed improves (0.737 → 0.802 dropout) | Paired ablation on new data showing no gain |
 | C4 | Turning points compress sparse multi-band PLAsTiCC | **refuted / n.a.** | PLAsTiCC bands have ~6 points; turning saturates at ~3.3 nodes; uniform wins at higher budgets | Only testable where bands have many points |
@@ -30,22 +30,26 @@ curves** the 10-node difference is **+0.156**, 95% CI **[+0.009, +0.299]**,
 win rate **98%** — the interval excludes zero. The 20-node arm is +0.121
 [−0.022, +0.261] and does not. So:
 
-- **C1a (10 nodes) is supported on TESS and dense synthetic, but not
-  replicated on Kepler**: TESS +0.156 [+0.009, +0.299] (98% win rate, 111
-  stars), synthetic +0.083 [+0.055, +0.110] (100% win rate, 800 curves),
-  Kepler quarters +0.056 [−0.155, +0.257] (74% win rate, 42 stars, 83 curves).
-  Kepler is underpowered and Mira-heavy (a 90-day baseline with slow variables),
-  so this is a failure to replicate at current size, not a refutation; the
-  direction holds in all three datasets.
-- **C1 as originally stated (≤20 nodes) is only partially supported**, because
-  the 20-node arm crosses zero. The claim is narrowed rather than moved: the
-  ledger keeps the original wording and records which arm passed.
+- **C1a (10 nodes) is supported on TESS and dense synthetic, but not on either
+  Kepler dataset**: TESS +0.156 [+0.009, +0.299] (98% win rate, 111 stars),
+  synthetic +0.083 [+0.055, +0.110] (100% win rate, 800 curves), Kepler GCVS
+  quarters +0.056 [−0.155, +0.257] (74%, 42 stars — underpowered), Kepler EB
+  morphology +0.056 [−0.015, +0.120] (94%, 524 stars — well powered, tight CI
+  still crosses zero). On the EB task uniform sampling wins at 20
+  (−0.029 [−0.097, +0.027]) and 40 nodes (−0.090 [−0.134, −0.028], 0% win
+  rate). The effect is positive but small on Kepler; it is a task-dependent
+  finding, not a general property of the selector.
+- **C1 as originally stated (≤20 nodes) is not supported**: the 20-node arm
+  crosses zero on TESS and synthetic and is *negative* on Kepler EBs. The ledger
+  keeps the original wording and records which arms passed.
 
-If the narrowed claim is accepted, the paper's headline is:
+The paper's headline is therefore narrower than first hoped:
 
-> With at most 20 turning-point nodes per passband, the event graph matches or
-> beats uniform sampling of the same curve at equal budget, and beats dense
-> 66-bin resampling at full length.
+> At 10 events per curve (about 0.5% of the samples of a dense light curve),
+> turning points beat uniform sampling at equal budget on real TESS light and on
+> dense synthetic curves. The advantage does not replicate on Kepler
+> eclipsing-binary morphology, where the same protocol gives a tight interval
+> that includes zero and a reversal at larger budgets.
 
 Everything else in this ledger is either a supporting measurement (C2, C3, C14),
 a boundary condition (C4, C7, C10, C13), or a negative result worth one

@@ -1,0 +1,101 @@
+{
+  "dataset": "Kepler long-cadence quarters (EB morphology labels)",
+  "claim": "at 10 events per curve, turning-point selection beats uniform subsampling",
+  "falsifier": "95% CI of the paired difference contains zero at budget 10",
+  "protocol": {
+    "bootstrap_replicates": 100,
+    "folds": 3,
+    "n_curves": 1050,
+    "n_stars": 524,
+    "seed": 0
+  },
+  "budgets": [
+    10,
+    20,
+    40
+  ],
+  "classes": [
+    "Detached",
+    "Overcontact",
+    "Semi-detached"
+  ],
+  "conditions": {
+    "full": {
+      "mean": 0.8117852711951967,
+      "ci95": [
+        0.7685127252669381,
+        0.8436503177687554
+      ]
+    },
+    "turning_10": {
+      "mean": 0.5459062172954747,
+      "ci95": [
+        0.5063120923408532,
+        0.5831714626576417
+      ]
+    },
+    "uniform_10": {
+      "mean": 0.4897798236675313,
+      "ci95": [
+        0.43679715626826016,
+        0.5502757787382705
+      ]
+    },
+    "turning_20": {
+      "mean": 0.57518405838982,
+      "ci95": [
+        0.5225544341684809,
+        0.6188049981759046
+      ]
+    },
+    "uniform_20": {
+      "mean": 0.6042775581620436,
+      "ci95": [
+        0.5586680645137052,
+        0.6451706520766795
+      ]
+    },
+    "turning_40": {
+      "mean": 0.607445976413384,
+      "ci95": [
+        0.5695091681617725,
+        0.6506100292923005
+      ]
+    },
+    "uniform_40": {
+      "mean": 0.6975082451048525,
+      "ci95": [
+        0.6641946047341135,
+        0.7321538772778574
+      ]
+    }
+  },
+  "differences": {
+    "10": {
+      "mean_difference": 0.05612639362794353,
+      "ci95": [
+        -0.01472385827934072,
+        0.1199950324180327
+      ],
+      "win_rate": 0.94
+    },
+    "20": {
+      "mean_difference": -0.02909349977222364,
+      "ci95": [
+        -0.0971198539686896,
+        0.02700254786436703
+      ],
+      "win_rate": 0.18
+    },
+    "40": {
+      "mean_difference": -0.09006226869146855,
+      "ci95": [
+        -0.133950980843121,
+        -0.028184025582659603
+      ],
+      "win_rate": 0.0
+    }
+  },
+  "claim_supported": false,
+  "runtime_s": 1246.056399535999
+}
