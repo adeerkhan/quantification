@@ -2,6 +2,7 @@
 
 Snapshot of what exists, what it shows, what is weak, and what to do next.
 Detailed results live in the main README; this file is the decision view.
+The write-up is `PAPER.md` (draft); the audit trail is `CLAIMS.md`.
 
 ## What was built
 

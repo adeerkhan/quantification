@@ -26,6 +26,9 @@ next step. The Stage 2 sampling was corrected after a baseline-length confound.
 
 Every number is reproduced by a script in `scripts/` and stored in `results/`.
 `MILESTONE.md` is the decision view; the rest of this file is the full record.
+The paper draft is [`PAPER.md`](PAPER.md) — it centres the pre-registered C1a
+test, reports the three-dataset replication and the negative results, and keeps
+`CLAIMS.md` as its appendix.
 
 ## Quick start
 
