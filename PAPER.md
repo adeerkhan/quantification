@@ -1,4 +1,4 @@
-# Turning points beat uniform sampling at 10 nodes per light curve: a pre-registered, four-dataset test with negative replications
+# Sparse turning points beat uniform sampling when they cover the phases: a pre-registered four-cohort test and a Kepler repair
 
 **Draft, 2026-12-16.** Code, data provenance, results and the full claim ledger are
 public at <https://github.com/adeerkhan/quantification>. This is a working draft:
@@ -23,10 +23,17 @@ wide CI [−0.155, +0.257], and a well-powered cohort of 524 eclipsing-binary
 systems gives +0.056 with a tight CI **[−0.015, +0.120]** that still includes
 zero, while uniform sampling wins at 20 and 40 nodes. The originally stated
 ≤20-node claim fails on its 20-node arm everywhere and reverses on Kepler, so
-we report the narrower, task-dependent result rather than moving the goalpost.
-A companion set of negative results — GNNs, an event-token transformer, JEPA
-pretraining, multi-scale persistence features, band-Shapley necessity and learned
-period estimation — bounds what the representation does and does not buy.
+we report the narrower result rather than moving the goalpost. A diagnostic shows
+why the EB selector fails: prominence-ranked extrema keep 40% of their nodes in
+eclipses but spread them over only 1.65 orbital phases. A post-hoc repair —
+one most-deviant point per equal orbital-phase bin — wins by **+0.171**
+[**+0.110, +0.241**] over uniform at 10 nodes on the same cohort (100% win rate),
+recovering nearly all full-curve skill by 20–40 nodes. Because the repair was
+generated from the null, we report it as an in-cohort confirmation, not an
+independent replication. A companion set of negative results — GNNs, an
+event-token transformer, JEPA pretraining, multi-scale persistence features,
+band-Shapley necessity and learned period estimation — bounds what the
+representation does and does not buy.
 
 ## 1. Introduction
 
@@ -89,7 +96,12 @@ Three selectors operate under one cap: **turning** (endpoints plus the most
 prominent extrema), **uniform** (evenly spaced detections), and **degree** (the
 highest all-point visibility degree). The budget is a maximum: a band with fewer
 points keeps all of them, so every object participates at every budget and the
-budget axis is not confounded with object difficulty.
+budget axis is not confounded with object difficulty. A fourth selector,
+**phase-spread extrema**, was added later in response to the Kepler null: it
+takes the most deviant point in each of k equal orbital-phase bins, using the
+catalog period, so extrema keep their character but are forced to cover the
+orbit. It is analysed as a post-hoc repair, not as part of the pre-registered
+comparison.
 
 ### 2.4 Pre-registered claim, falsifier and bootstrap
 
@@ -209,6 +221,43 @@ largest single feature gain: +0.056 over three paired seeds, every seed improvin
 (0.737 → 0.802 with dropout). Early-time skill grows monotonically with observed
 fraction of the fixed window: 0.396, 0.519, 0.577, 0.756 at 25/50/75/100%.
 
+### 3.3 Why the Kepler selector fails, and a phase-coverage repair
+
+The EB null is a plateau, not noise: turning points reach 0.546, 0.575 and
+0.607 at 10/20/40 nodes while uniform sampling climbs 0.490, 0.604 and 0.698
+(full curve 0.812). A 30-replicate diagnostic on the same 524 systems
+(`scripts/eb_null_diagnosis.py`) measured what the selectors keep: turning points
+put 40% of their nodes in dips, but across only **1.65 distinct orbital phases**;
+uniform puts 17% across 1.33. Prominence ranking spends the budget on the deepest
+eclipses and misses the secondary eclipse and out-of-eclipse modulation that
+distinguish detached, semi-detached and overcontact systems. Per-class scores
+agree: at 10 nodes turning gets 0.682/0.638 on detached/overcontact but only
+0.305 on semi-detached.
+
+![EB mechanism and repair](results/fig_eb_phase_diagnosis.png)
+
+*Figure 4. Left: extrema plateau while uniform and phase-spread extrema keep
+gaining. Right: turning keeps dips at 1.65 orbital phases, phase-spread at 3.94.*
+
+Spreading the same extremum rule over the orbit — the most deviant point in each
+of k phase bins — keeps the dip fraction (39%) across **3.94 phases**. The
+diagnostic puts it at 0.655 macro F1 at 10 nodes and 0.755 at 40. We recorded
+this as a post-hoc hypothesis (C15) in `CLAIMS.md` *before* running a fresh
+100-replicate confirmatory bootstrap on the same cohort:
+
+| budget | phase − uniform | 95% CI | win rate | phase − turning |
+| --- | --- | --- | --- | --- |
+| 10 | **+0.171** | **[+0.110, +0.241]** | 100% | +0.115 [+0.052, +0.171] |
+| 20 | +0.122 | [+0.074, +0.178] | 100% | +0.151 [+0.092, +0.218] |
+| 40 | +0.060 | [+0.020, +0.090] | 100% | +0.150 [+0.110, +0.200] |
+
+Phase means are 0.661/0.727/0.758 at 10/20/40 nodes, so the repair recovers
+nearly all of the 0.812 full-curve skill by 20–40 nodes at a small fraction of
+the samples. This is an **in-cohort confirmation of a hypothesis generated from
+the null**, not an independent replication: the selector uses a period that the
+catalog supplies, and the boundary it reveals is phase coverage rather than
+sparsity itself.
+
 ## 4. What does not work
 
 Reporting these matters as much as the positive result; they bound the claim.
@@ -269,13 +318,15 @@ the reason to keep a claim ledger.
 
 The two Kepler nulls have different explanations and both matter. The GCVS
 quarters are underpowered (42 stars); we added 524 eclipsing binaries specifically
-to resolve that, and the tight interval [−0.015, +0.120] still includes zero. So
-the honest conclusion is not "more stars would settle it" but "the advantage is
-task-dependent". Eclipsing-binary morphology is encoded in eclipse shape and
-duration, which a handful of extrema may summarize less well than evenly spaced
-samples; variable-star class is encoded in the overall rhythm of variability,
-where extrema carry more. The representation, not just the budget, sets the
-regime.
+to resolve that, and the tight interval [−0.015, +0.120] still includes zero. The
+EB diagnostic then showed what the extra stars were telling us: the failure is
+not a lack of power but a lack of *phase coverage*. Extrema ranked by prominence
+concentrate on the deepest eclipses; morphology needs the secondary eclipse and
+the modulation between them. Spreading extrema across the orbit fixes the task
+without changing the budget, which suggests the general boundary is not
+"extrema versus uniform" but "does the selector cover the phases that carry the
+label?" This is a post-hoc explanation confirmed on the same cohort, so we do
+not claim it generalizes to a third survey without another test.
 
 Limitations are substantial. TESS labels are broad GCVS bins, not
 astrophysically vetted per-curve classes; TESS is single-band; the real-light
@@ -292,13 +343,16 @@ dense light curve beats keeping ten uniformly spaced samples by 0.156 macro F1
 on real TESS light and by 0.083 on dense synthetic curves, with confidence
 intervals excluding zero and win rates of 98% and 100%. Two Kepler cohorts give
 a positive but smaller +0.056: one underpowered, the other well powered with a
-tight interval that includes zero, and uniform sampling wins there at 20 and 40
-nodes. The broader ≤20-node claim fails everywhere and reverses on Kepler EBs.
+tight interval that includes zero. The cause on Kepler is that prominence-ranked
+extrema cover only 1.65 orbital phases; spreading the same extrema over the orbit
+wins by 0.171 at 10 nodes and recovers nearly all full-curve skill by 20–40
+nodes. The broader ≤20-node claim fails everywhere for plain turning points.
 Learned graph and sequence models do not improve on the feature model at this
-scale, and attribution does not establish necessity. The supportable
-contribution is a narrow, auditable one: at a 0.5% sample budget, extrema are the
-right points to keep for variable-star classification on dense TESS light and on
-dense synthetic curves, but not for eclipsing-binary morphology in Kepler.
+scale, and attribution does not establish necessity. The supportable contribution
+is narrow and auditable: at a 0.5% sample budget, sparse extrema are the right
+points to keep when they cover the phases that carry the label — which holds for
+variable-star class on TESS, for dense synthetic curves, and, after a phase-aware
+repair, for eclipsing-binary morphology in Kepler.
 
 ## Data and code
 
@@ -335,16 +389,20 @@ figure gallery, including LYNX-style object-level views, is embedded in
   practice. Minds and Machines, 2022. DOI 10.1007/s11023-022-09598-7.
 - [S12] Faith-Shap: the faithful Shapley interaction index. arXiv:2203.00870,
   2022 (preprint).
+- [D1] Kirk et al. Kepler Eclipsing Binary Stars VII: the catalog of eclipsing
+  binaries found in the entire Kepler data set. AJ 151, 68, 2016. DOI
+  10.3847/0004-6256/151/3/68. VizieR-sourced copy used for morphology labels.
 
 The full evidence packet, with search queries, read depth and source status, is
 in `outputs/.drafts/sparse-light-graphs-scholarly.md`.
 
 ## Appendix A: claim ledger
 
-The complete ledger (`CLAIMS.md`) records 14 claims. In brief: **supported** —
-C1a (partial: 2 of 3 datasets), C2 (event features beat bins), C3 (colour gain),
-C8 (clouds reverse period ranking), C9 (physical period rule), C12 (invariance
-gate), C14 (early-time skill); **partially supported** — C1 (≤20 nodes), C10
-(cross-survey transfer); **refuted or not applicable** — C4 (turning on sparse
-PLAsTiCC), C5 (Shapley as necessity), C6 (GNN at this scale), C7 (learned periods
-on clean light), C11 (multi-scale features), C13 (JEPA pretraining).
+The complete ledger (`CLAIMS.md`) records 15 claims. In brief: **supported** —
+C1a (partial: TESS and synthetic, not Kepler), C2 (event features beat bins),
+C3 (colour gain), C8 (clouds reverse period ranking), C9 (physical period rule),
+C12 (invariance gate), C14 (early-time skill), C15 (phase-spread repair, post-hoc
+and in-cohort); **partially supported** — C1 (≤20 nodes), C10 (cross-survey
+transfer); **refuted or not applicable** — C4 (turning on sparse PLAsTiCC), C5
+(Shapley as necessity), C6 (GNN at this scale), C7 (learned periods on clean
+light), C11 (multi-scale features), C13 (JEPA pretraining).

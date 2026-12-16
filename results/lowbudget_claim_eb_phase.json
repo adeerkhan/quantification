@@ -1,0 +1,165 @@
+{
+  "claim": "at 10 nodes, phase-spread extrema beat uniform sampling on Kepler EB morphology (C15)",
+  "status": "post-hoc hypothesis, in-cohort confirmation on the same 524 stars",
+  "falsifier": "95% CI of the paired phase-minus-uniform difference contains zero at budget 10",
+  "protocol": {
+    "bootstrap_replicates": 100,
+    "folds": 3,
+    "n_curves": 1050,
+    "n_stars": 524,
+    "seed": 0
+  },
+  "classes": [
+    "Detached",
+    "Overcontact",
+    "Semi-detached"
+  ],
+  "conditions": {
+    "full": {
+      "mean": 0.8117852711951967,
+      "ci95": [
+        0.7685127252669381,
+        0.8436503177687554
+      ]
+    },
+    "turning_10": {
+      "mean": 0.5459062172954747,
+      "ci95": [
+        0.5063120923408532,
+        0.5831714626576417
+      ]
+    },
+    "uniform_10": {
+      "mean": 0.4897798236675313,
+      "ci95": [
+        0.43679715626826016,
+        0.5502757787382705
+      ]
+    },
+    "phase_10": {
+      "mean": 0.6610690372106903,
+      "ci95": [
+        0.6207475488338584,
+        0.7088464310924528
+      ]
+    },
+    "turning_20": {
+      "mean": 0.57518405838982,
+      "ci95": [
+        0.5225544341684809,
+        0.6188049981759046
+      ]
+    },
+    "uniform_20": {
+      "mean": 0.6042775581620436,
+      "ci95": [
+        0.5586680645137052,
+        0.6451706520766795
+      ]
+    },
+    "phase_20": {
+      "mean": 0.7265746836106698,
+      "ci95": [
+        0.69054565318137,
+        0.7710164311299873
+      ]
+    },
+    "turning_40": {
+      "mean": 0.607445976413384,
+      "ci95": [
+        0.5695091681617725,
+        0.6506100292923005
+      ]
+    },
+    "uniform_40": {
+      "mean": 0.6975082451048525,
+      "ci95": [
+        0.6641946047341135,
+        0.7321538772778574
+      ]
+    },
+    "phase_40": {
+      "mean": 0.7578178641483093,
+      "ci95": [
+        0.725073840174811,
+        0.7926780711933016
+      ]
+    }
+  },
+  "differences": {
+    "phase_minus_uniform_10": {
+      "mean_difference": 0.17128921354315907,
+      "ci95": [
+        0.10982301432966612,
+        0.24095272661692077
+      ],
+      "win_rate": 1.0
+    },
+    "phase_minus_turning_10": {
+      "mean_difference": 0.11516281991521557,
+      "ci95": [
+        0.05219393823744924,
+        0.17119985509004085
+      ],
+      "win_rate": 1.0
+    },
+    "turning_minus_uniform_10": {
+      "mean_difference": 0.05612639362794353,
+      "ci95": [
+        -0.01472385827934072,
+        0.1199950324180327
+      ],
+      "win_rate": 0.94
+    },
+    "phase_minus_uniform_20": {
+      "mean_difference": 0.12229712544862627,
+      "ci95": [
+        0.07432281877878678,
+        0.17836477106456433
+      ],
+      "win_rate": 1.0
+    },
+    "phase_minus_turning_20": {
+      "mean_difference": 0.15139062522084992,
+      "ci95": [
+        0.09199283025689987,
+        0.21826923956663935
+      ],
+      "win_rate": 1.0
+    },
+    "turning_minus_uniform_20": {
+      "mean_difference": -0.02909349977222364,
+      "ci95": [
+        -0.0971198539686896,
+        0.02700254786436703
+      ],
+      "win_rate": 0.18
+    },
+    "phase_minus_uniform_40": {
+      "mean_difference": 0.06030961904345683,
+      "ci95": [
+        0.019962238920996394,
+        0.09002288838963837
+      ],
+      "win_rate": 1.0
+    },
+    "phase_minus_turning_40": {
+      "mean_difference": 0.1503718877349254,
+      "ci95": [
+        0.1096167710740569,
+        0.1999712734343776
+      ],
+      "win_rate": 1.0
+    },
+    "turning_minus_uniform_40": {
+      "mean_difference": -0.09006226869146855,
+      "ci95": [
+        -0.133950980843121,
+        -0.028184025582659603
+      ],
+      "win_rate": 0.0
+    }
+  },
+  "claim_supported": true,
+  "runtime_s": 1731.70874103799
+}
