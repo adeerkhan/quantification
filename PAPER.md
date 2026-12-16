@@ -29,8 +29,9 @@ eclipses but spread them over only 1.65 orbital phases. A post-hoc repair —
 one most-deviant point per equal orbital-phase bin — wins by **+0.171**
 [**+0.110, +0.241**] over uniform at 10 nodes on the same cohort (100% win rate),
 recovering nearly all full-curve skill by 20–40 nodes. Because the repair was
-generated from the null, we report it as an in-cohort confirmation, not an
-independent replication. A companion set of negative results — GNNs, an
+generated from the null, we report it as an in-cohort confirmation; an
+independent TESS check finds it neutral against ordinary turning points, so it is
+a repair for a specific failure mode rather than a universal gain. A companion set of negative results — GNNs, an
 event-token transformer, JEPA pretraining, multi-scale persistence features,
 band-Shapley necessity and learned period estimation — bounds what the
 representation does and does not buy.
@@ -258,6 +259,22 @@ the null**, not an independent replication: the selector uses a period that the
 catalog supplies, and the boundary it reveals is phase coverage rather than
 sparsity itself.
 
+An independent-dataset check on the other real survey was therefore run
+(`scripts/lowbudget_claim_tess_phase.py`, 100 replicates, 105 TESS stars with
+usable GCVS periods). There the phase selector is **neutral** against plain
+turning: phase−turning is +0.016 [−0.092, +0.158] at 10 nodes and +0.006
+[−0.125, +0.134] at 20, while phase−uniform is +0.138 [−0.023, +0.263] and
++0.118 [−0.036, +0.239]. Both selectors lead uniform, but the period-available
+TESS subset (198 curves) has an interval crossing zero, unlike the full cohort
+used for C1a. The repair therefore helps specifically where prominence ranking
+clusters dips, and is not a universal improvement over ordinary turning points
+(Figure 5).
+
+![Phase repair across surveys](results/fig_phase_generalization.png)
+
+*Figure 5. Paired phase-minus-uniform and phase-minus-turning differences with
+95% CI. The repair is large on EB morphology and neutral on TESS variable stars.*
+
 ## 4. What does not work
 
 Reporting these matters as much as the positive result; they bound the claim.
@@ -323,10 +340,12 @@ EB diagnostic then showed what the extra stars were telling us: the failure is
 not a lack of power but a lack of *phase coverage*. Extrema ranked by prominence
 concentrate on the deepest eclipses; morphology needs the secondary eclipse and
 the modulation between them. Spreading extrema across the orbit fixes the task
-without changing the budget, which suggests the general boundary is not
-"extrema versus uniform" but "does the selector cover the phases that carry the
-label?" This is a post-hoc explanation confirmed on the same cohort, so we do
-not claim it generalizes to a third survey without another test.
+without changing the budget, which suggests the boundary is not "extrema versus
+uniform" but "does the selector cover the phases that carry the label?". This is
+a post-hoc explanation confirmed on the same cohort; the independent TESS check
+found phase neutral against turning, so the repair is specific to the clustering
+regime rather than a universal improvement. We do not claim a general advantage
+over ordinary turning points.
 
 Limitations are substantial. TESS labels are broad GCVS bins, not
 astrophysically vetted per-curve classes; TESS is single-band; the real-light
@@ -352,7 +371,9 @@ scale, and attribution does not establish necessity. The supportable contributio
 is narrow and auditable: at a 0.5% sample budget, sparse extrema are the right
 points to keep when they cover the phases that carry the label — which holds for
 variable-star class on TESS, for dense synthetic curves, and, after a phase-aware
-repair, for eclipsing-binary morphology in Kepler.
+repair, for eclipsing-binary morphology in Kepler. Phase spreading is neutral on
+TESS, so it is a repair for a specific failure mode rather than a replacement for
+ordinary turning-point selection.
 
 ## Data and code
 
@@ -401,8 +422,8 @@ in `outputs/.drafts/sparse-light-graphs-scholarly.md`.
 The complete ledger (`CLAIMS.md`) records 15 claims. In brief: **supported** —
 C1a (partial: TESS and synthetic, not Kepler), C2 (event features beat bins),
 C3 (colour gain), C8 (clouds reverse period ranking), C9 (physical period rule),
-C12 (invariance gate), C14 (early-time skill), C15 (phase-spread repair, post-hoc
-and in-cohort); **partially supported** — C1 (≤20 nodes), C10 (cross-survey
+C12 (invariance gate), C14 (early-time skill), C15 (phase-spread repair on EBs,
+neutral on TESS); **partially supported** — C1 (≤20 nodes), C10 (cross-survey
 transfer); **refuted or not applicable** — C4 (turning on sparse PLAsTiCC), C5
 (Shapley as necessity), C6 (GNN at this scale), C7 (learned periods on clean
 light), C11 (multi-scale features), C13 (JEPA pretraining).

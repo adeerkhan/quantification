@@ -1,0 +1,115 @@
+{
+  "claim": "phase-spread extrema beat uniform sampling on real TESS light (independent survey for C15)",
+  "status": "post-hoc hypothesis, independent dataset",
+  "falsifier": "95% CI of the paired phase-minus-uniform difference contains zero at budget 10",
+  "protocol": {
+    "bootstrap_replicates": 100,
+    "folds": 3,
+    "n_curves": 198,
+    "n_stars": 105,
+    "seed": 0
+  },
+  "conditions": {
+    "full": {
+      "mean": 0.9437361836927559,
+      "ci95": [
+        0.8799603050421312,
+        0.9824964257570641
+      ]
+    },
+    "turning_10": {
+      "mean": 0.6433707647191944,
+      "ci95": [
+        0.5442466946579337,
+        0.7539610599947708
+      ]
+    },
+    "uniform_10": {
+      "mean": 0.5215792942622067,
+      "ci95": [
+        0.42424097046273973,
+        0.6286697054876945
+      ]
+    },
+    "phase_10": {
+      "mean": 0.659657860196682,
+      "ci95": [
+        0.5384422224259264,
+        0.7673361301543601
+      ]
+    },
+    "turning_20": {
+      "mean": 0.7281421648693253,
+      "ci95": [
+        0.6290925230972485,
+        0.8234173827857217
+      ]
+    },
+    "uniform_20": {
+      "mean": 0.6155805004811665,
+      "ci95": [
+        0.5098563632377346,
+        0.7333313238064691
+      ]
+    },
+    "phase_20": {
+      "mean": 0.7338074713523554,
+      "ci95": [
+        0.6204243259285357,
+        0.8125058237530295
+      ]
+    }
+  },
+  "differences": {
+    "phase_minus_uniform_10": {
+      "mean_difference": 0.1380785659344751,
+      "ci95": [
+        -0.02279469788539805,
+        0.2626172863930184
+      ],
+      "win_rate": 0.96
+    },
+    "phase_minus_turning_10": {
+      "mean_difference": 0.016287095477487176,
+      "ci95": [
+        -0.09186007432353085,
+        0.15818166056562133
+      ],
+      "win_rate": 0.59
+    },
+    "turning_minus_uniform_10": {
+      "mean_difference": 0.12179147045698793,
+      "ci95": [
+        -0.015261157092266504,
+        0.23591327802701567
+      ],
+      "win_rate": 0.93
+    },
+    "phase_minus_uniform_20": {
+      "mean_difference": 0.1182269708711891,
+      "ci95": [
+        -0.03609828827634612,
+        0.2393456323264479
+      ],
+      "win_rate": 0.93
+    },
+    "phase_minus_turning_20": {
+      "mean_difference": 0.005665306483030473,
+      "ci95": [
+        -0.12548794836122323,
+        0.13417673313820694
+      ],
+      "win_rate": 0.53
+    },
+    "turning_minus_uniform_20": {
+      "mean_difference": 0.11256166438815862,
+      "ci95": [
+        -0.04357637443453779,
+        0.24736908984688666
+      ],
+      "win_rate": 0.94
+    }
+  },
+  "claim_supported": false,
+  "runtime_s": 956.9913913450146
+}

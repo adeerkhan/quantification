@@ -1839,6 +1839,46 @@ def fig_eb_phase_diagnosis(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 31: does the phase repair generalize to a second real survey?
+# --------------------------------------------------------------------------- #
+def fig_phase_generalization(path: Path) -> None:
+    eb_path = ROOT / "results/lowbudget_claim_eb_phase.json"
+    tess_path = ROOT / "results/lowbudget_claim_tess_phase.json"
+    if not (eb_path.exists() and tess_path.exists()):
+        return
+    sources = [
+        (json.loads(eb_path.read_text()), (10, 20, 40), "Kepler EB morphology (524 stars)"),
+        (json.loads(tess_path.read_text()), (10, 20), "TESS variable stars (105 stars)"),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(9.4, 3.9), sharey=True)
+    for ax, (rep, budgets, title) in zip(axes, sources):
+        xs = np.arange(len(budgets))
+        for j, (key, color, label) in enumerate(
+            (("phase_minus_uniform", BLUE, "phase − uniform"),
+             ("phase_minus_turning", PEAK, "phase − turning"))
+        ):
+            means, lo, hi = [], [], []
+            for k in budgets:
+                d = rep["differences"][f"{key}_{k}"]
+                means.append(d["mean_difference"])
+                lo.append(d["mean_difference"] - d["ci95"][0])
+                hi.append(d["ci95"][1] - d["mean_difference"])
+            off = (j - 0.5) * 0.38
+            ax.bar(xs + off, means, 0.38, color=color, label=label)
+            ax.errorbar(xs + off, means, yerr=[lo, hi], color=INK,
+                        capsize=3, lw=1.0, fmt="none")
+        ax.axhline(0, color=INK, lw=0.9)
+        ax.set_xticks(xs, [f"{k} nodes" for k in budgets])
+        ax.set_title(title, fontsize=9.5)
+        ax.legend(fontsize=7.5)
+    axes[0].set_ylabel("paired macro F1 difference (95% CI)")
+    fig.suptitle("Phase-spread repair: large on EBs, neutral on TESS", fontsize=10.5)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1879,6 +1919,7 @@ def main() -> None:
     fig_lowbudget(out / "fig_lowbudget.png")
     fig_claim_replication(out / "fig_claim_replication.png")
     fig_eb_phase_diagnosis(out / "fig_eb_phase_diagnosis.png")
+    fig_phase_generalization(out / "fig_phase_generalization.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 
