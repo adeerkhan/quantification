@@ -974,6 +974,15 @@ star's period borrowed from another star: true periods 0.655, shuffled periods
 repair works because the extrema land in the right orbital phases, not merely
 because points are spread out.
 
+**Deployability without catalogs.** `scripts/phase_estimated_period.py` replaces
+the catalog period with the project's alias-aware estimate from the light curve
+itself: **0.661** [0.622, 0.711] vs 0.655 for catalog periods and 0.490 for
+uniform. Only 16% of estimates match the catalog within 5% (or a harmonic), so
+the selector does not need the *correct* orbital period — a fold coherent with
+the light is enough, while an incoherent (shuffled) one is worse than uniform.
+The repair transfers to unlabeled curves; the mechanism is coherent folding,
+not catalog knowledge.
+
 ![EB null mechanism and repair](results/fig_eb_phase_diagnosis.png)
 
 **Verdict: the 10-node turning-point claim is supported on TESS and dense

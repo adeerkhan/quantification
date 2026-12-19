@@ -1,0 +1,32 @@
+{
+  "dataset": "Kepler EB morphology",
+  "budget": 10,
+  "bootstrap_replicates": 30,
+  "period_agreement": {
+    "within_5pct_or_harmonic": 0.16,
+    "within_1pct": 0.15523809523809523
+  },
+  "conditions": {
+    "uniform": {
+      "mean": 0.490448333879371,
+      "ci95": [
+        0.45790961707437416,
+        0.5266908188464263
+      ]
+    },
+    "phase_catalog": {
+      "mean": 0.6550730890478763,
+      "ci95": [
+        0.6227261130743293,
+        0.6989991586248279
+      ]
+    },
+    "phase_estimated": {
+      "mean": 0.6610172604603,
+      "ci95": [
+        0.6215322164543252,
+        0.7110358798332141
+      ]
+    }
+  }
+}

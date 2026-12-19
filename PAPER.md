@@ -257,7 +257,12 @@ Phase means are 0.661/0.727/0.758 at 10/20/40 nodes, so the repair recovers
 nearly all of the 0.812 full-curve skill by 20–40 nodes at a small fraction of
 the samples. A period-shuffle control confirms the mechanism: giving the
 selector another star's period yields **0.415**, below uniform (0.494) and far
-below the true-period 0.655. The gain is orbital alignment, not point spreading. This is an **in-cohort confirmation of a hypothesis generated from
+below the true-period 0.655. The gain is orbital alignment, not point spreading.
+Finally, the repair does not need a catalog: substituting the project's
+alias-aware period estimate from the light curve alone gives **0.661**
+[0.622, 0.711], on par with catalog periods (0.655) even though only 16% of
+estimates match the catalog within 5% or a harmonic. What the selector needs is
+a fold coherent with the light, not the exact orbital value. This is an **in-cohort confirmation of a hypothesis generated from
 the null**, not an independent replication: the selector uses a period that the
 catalog supplies, and the boundary it reveals is phase coverage rather than
 sparsity itself.
