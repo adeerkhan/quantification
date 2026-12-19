@@ -1038,8 +1038,14 @@ which is the sense in which the pre-registered budget-10 test was specified.
 | `scripts/ablate_color.py` | paired colour-feature ablation |
 | `scripts/audit_necessity.py` | band Shapley vs retrain-without-band |
 | `scripts/train_gnn.py` | hierarchical GNN vs the feature model |
+| `scripts/fetch_kepler.py`, `scripts/fetch_kepler_eb.py` | Kepler GCVS quarters and the balanced EB morphology cohort |
+| `scripts/lowbudget_claim.py`, `_synth.py`, `_kepler.py` | pre-registered C1a bootstrap on TESS, synthetic and Kepler |
+| `scripts/lowbudget_claim_eb_phase.py`, `_tess_phase.py` | phase-selector confirmation on EBs and independent TESS check |
+| `scripts/eb_null_diagnosis.py` | EB plateau, per-class F1, importances, dip-phase coverage |
+| `scripts/phase_coverage_surveys.py`, `phase_period_control.py` | cross-survey coverage and the period-shuffle control |
+| `scripts/phase_invariance.py`, `multiplicity_check.py`, `star_sign_test.py` | period-aware invariance gate, Holm sensitivity, star-level sign test |
 | `scripts/make_figures.py` | LYNX-style figure set |
-| `tests/` | visibility correctness, turning points, support gaps, Shapley, selection |
+| `tests/` | visibility correctness, turning points, support gaps, Shapley, selection, invariance, phase selection |
 
 ## Roadmap
 
