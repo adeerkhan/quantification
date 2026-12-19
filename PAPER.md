@@ -262,7 +262,12 @@ Finally, the repair does not need a catalog: substituting the project's
 alias-aware period estimate from the light curve alone gives **0.661**
 [0.622, 0.711], on par with catalog periods (0.655) even though only 16% of
 estimates match the catalog within 5% or a harmonic. What the selector needs is
-a fold coherent with the light, not the exact orbital value. This is an **in-cohort confirmation of a hypothesis generated from
+a fold coherent with the light, not the exact orbital value (Figure 6).
+
+![Phase selector period conditions](results/fig_phase_periods.png)
+
+*Figure 6. Macro F1 at 10 nodes on the EB cohort: uniform, phase with shuffled,
+catalog and estimated periods. Only incoherent folding loses to uniform.* This is an **in-cohort confirmation of a hypothesis generated from
 the null**, not an independent replication: the selector uses a period that the
 catalog supplies, and the boundary it reveals is phase coverage rather than
 sparsity itself.

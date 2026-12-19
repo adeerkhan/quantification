@@ -1879,6 +1879,39 @@ def fig_phase_generalization(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 32: the phase selector under four period conditions (EB, 10 nodes)
+# --------------------------------------------------------------------------- #
+def fig_phase_periods(path: Path) -> None:
+    est_src = ROOT / "results/phase_estimated_period.json"
+    ctrl_src = ROOT / "results/phase_period_control.json"
+    if not (est_src.exists() and ctrl_src.exists()):
+        return
+    est = json.loads(est_src.read_text())["conditions"]
+    ctrl = json.loads(ctrl_src.read_text())["conditions"]
+    items = [
+        ("uniform", est["uniform"], MUTED),
+        ("phase, shuffled period", ctrl["phase_shuffled"], PEAK),
+        ("phase, catalog period", est["phase_catalog"], BLUE),
+        ("phase, estimated period", est["phase_estimated"], "#3fa45b"),
+    ]
+    fig, ax = plt.subplots(figsize=(7.6, 4.0))
+    ys = np.arange(len(items))
+    means = [v["mean"] for _, v, _ in items]
+    lo = [v["mean"] - v["ci95"][0] for _, v, _ in items]
+    hi = [v["ci95"][1] - v["mean"] for _, v, _ in items]
+    ax.barh(ys, means, color=[c for _, _, c in items], height=0.6)
+    ax.errorbar(means, ys, xerr=[lo, hi], color=INK, capsize=3, lw=1.0, fmt="none")
+    ax.set_yticks(ys, [name for name, _, _ in items])
+    ax.invert_yaxis()
+    ax.set_xlabel("macro F1 at 10 nodes (95% CI), Kepler EB morphology")
+    ax.set_title("The repair needs a coherent fold, not the catalog period",
+                 fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1920,6 +1953,7 @@ def main() -> None:
     fig_claim_replication(out / "fig_claim_replication.png")
     fig_eb_phase_diagnosis(out / "fig_eb_phase_diagnosis.png")
     fig_phase_generalization(out / "fig_phase_generalization.png")
+    fig_phase_periods(out / "fig_phase_periods.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

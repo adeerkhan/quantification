@@ -1,0 +1,53 @@
+{
+  "dataset": "Kepler EB morphology",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "window_half_width_phase": 0.05,
+  "conditions": {
+    "untouched": {
+      "mean": 0.6735494339728493,
+      "sd": 0.034176630283825914,
+      "drop_vs_untouched": 0.0
+    },
+    "delete_primary": {
+      "mean": 0.6494824306649091,
+      "sd": 0.032562551462026024,
+      "drop_vs_untouched": 0.024067003307940205
+    },
+    "delete_secondary": {
+      "mean": 0.6745647698849763,
+      "sd": 0.038229537965390664,
+      "drop_vs_untouched": -0.0010153359121269911
+    },
+    "delete_random": {
+      "mean": 0.6639637303144356,
+      "sd": 0.031521374325390705,
+      "drop_vs_untouched": 0.009585703658413713
+    }
+  },
+  "per_class_f1": {
+    "untouched": {
+      "Detached": 0.7728540039020058,
+      "Overcontact": 0.7935355412490874,
+      "Semi-detached": 0.45425875676745486
+    },
+    "delete_primary": {
+      "Detached": 0.762703146374829,
+      "Overcontact": 0.7739853865403645,
+      "Semi-detached": 0.4117587590795337
+    },
+    "delete_secondary": {
+      "Detached": 0.773611101835341,
+      "Overcontact": 0.7967708180488648,
+      "Semi-detached": 0.4533123897707231
+    },
+    "delete_random": {
+      "Detached": 0.7649029037509553,
+      "Overcontact": 0.7884466205256848,
+      "Semi-detached": 0.4385416666666667
+    }
+  }
+}
