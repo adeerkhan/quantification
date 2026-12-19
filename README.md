@@ -957,6 +957,13 @@ cohort used for C1a. So the repair helps where prominence ranking clusters dips
 (Kepler EBs) and is neutral where it does not (TESS) — it is not a universal
 improvement over plain turning points.
 
+**Period-shuffle control: the gain is real alignment, not spreading.**
+`scripts/phase_period_control.py` runs the same bootstrap at 10 nodes with each
+star's period borrowed from another star: true periods 0.655, shuffled periods
+**0.415**, uniform 0.494. Shuffled phase bins are *worse* than uniform, so the
+repair works because the extrema land in the right orbital phases, not merely
+because points are spread out.
+
 ![EB null mechanism and repair](results/fig_eb_phase_diagnosis.png)
 
 **Verdict: the 10-node turning-point claim is supported on TESS and dense

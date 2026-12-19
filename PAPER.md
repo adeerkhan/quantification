@@ -158,8 +158,9 @@ and `scripts/fetch_kepler_eb.py` reproduce the corpora from public sources.
 
 ![C1a replication across datasets](results/fig_claim_replication.png)
 
-*Figure 2. Paired turning-minus-uniform difference with 95% CI at budgets 10 and
-20. Confirmatory arm: 10 nodes. The 20-node arm is shown for completeness.*
+*Figure 2. Paired turning-minus-uniform difference with 95% CI at the tested
+budgets (10 and 20; 40 where the budget sweep ran). Confirmatory arm: 10 nodes.
+Larger budgets are shown for completeness.*
 
 | Dataset | n | Turning − uniform (10 nodes) | 95% CI | Win rate | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -254,7 +255,9 @@ this as a post-hoc hypothesis (C15) in `CLAIMS.md` *before* running a fresh
 
 Phase means are 0.661/0.727/0.758 at 10/20/40 nodes, so the repair recovers
 nearly all of the 0.812 full-curve skill by 20–40 nodes at a small fraction of
-the samples. This is an **in-cohort confirmation of a hypothesis generated from
+the samples. A period-shuffle control confirms the mechanism: giving the
+selector another star's period yields **0.415**, below uniform (0.494) and far
+below the true-period 0.655. The gain is orbital alignment, not point spreading. This is an **in-cohort confirmation of a hypothesis generated from
 the null**, not an independent replication: the selector uses a period that the
 catalog supplies, and the boundary it reveals is phase coverage rather than
 sparsity itself.
