@@ -1912,6 +1912,38 @@ def fig_phase_periods(path: Path) -> None:
     plt.close(fig)
 
 
+# --------------------------------------------------------------------------- #
+# Figure 33: phase-aware budget sweep - how low can the budget go?
+# --------------------------------------------------------------------------- #
+def fig_phase_budget_sweep(path: Path) -> None:
+    src = ROOT / "results/phase_budget_sweep.json"
+    if not src.exists():
+        return
+    d = json.loads(src.read_text())
+    budgets = d["budgets"]
+    fig, ax = plt.subplots(figsize=(7.4, 4.1))
+    for name, color in (("phase", "#3fa45b"), ("uniform", BLUE)):
+        means = [d["conditions"][f"{name}_{k}"]["mean"] for k in budgets]
+        lo = [d["conditions"][f"{name}_{k}"]["mean"]
+              - d["conditions"][f"{name}_{k}"]["ci95"][0] for k in budgets]
+        hi = [d["conditions"][f"{name}_{k}"]["ci95"][1]
+              - d["conditions"][f"{name}_{k}"]["mean"] for k in budgets]
+        ax.errorbar(budgets, means, yerr=[lo, hi], fmt="o-", color=color,
+                    label=name, capsize=3, lw=1.6)
+    full = d["conditions"]["full"]["mean"]
+    ax.axhline(full, color=INK, ls="--", lw=1.0, label=f"full curve ({full:.3f})")
+    ax.set_xscale("log")
+    ax.set_xticks(budgets, [str(k) for k in budgets])
+    ax.xaxis.set_minor_locator(plt.NullLocator())
+    ax.set_xlabel("nodes per curve")
+    ax.set_ylabel("macro F1 (95% CI, 30 replicates)")
+    ax.set_title("Kepler EB morphology: phase-aware budget sweep")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, dpi=170)
+    plt.close(fig)
+
+
 def main() -> None:
     style()
     lc, meta = load_training(
@@ -1954,6 +1986,7 @@ def main() -> None:
     fig_eb_phase_diagnosis(out / "fig_eb_phase_diagnosis.png")
     fig_phase_generalization(out / "fig_phase_generalization.png")
     fig_phase_periods(out / "fig_phase_periods.png")
+    fig_phase_budget_sweep(out / "fig_phase_budget_sweep.png")
     print("wrote", ", ".join(str(p) for p in sorted(out.glob("fig_*.png"))))
 
 

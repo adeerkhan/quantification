@@ -264,10 +264,23 @@ alias-aware period estimate from the light curve alone gives **0.661**
 estimates match the catalog within 5% or a harmonic. What the selector needs is
 a fold coherent with the light, not the exact orbital value (Figure 6).
 
+A budget sweep from 5 to 40 nodes (30 replicates) shows the phase advantage is
+largest where compression matters most: phase/uniform is 0.573/0.376 at 5
+nodes, 0.653/0.437 at 8, 0.695/0.550 at 15 and 0.755/0.696 at 40, against a
+0.808 full-curve reference. Eight phase-spread nodes already match ten, and
+every phase/uniform interval pair is separated (Figure 7).
+
+![Phase-aware budget sweep](results/fig_phase_budget_sweep.png)
+
+*Figure 7. Macro F1 against node budget on the EB cohort for phase-spread
+extrema and uniform sampling, with 95% CIs and the full-curve reference.*
+
 ![Phase selector period conditions](results/fig_phase_periods.png)
 
-*Figure 6. Macro F1 at 10 nodes on the EB cohort: uniform, phase with shuffled,
-catalog and estimated periods. Only incoherent folding loses to uniform.* This is an **in-cohort confirmation of a hypothesis generated from
+*Figure 8. Macro F1 at 10 nodes on the EB cohort: uniform, phase with shuffled,
+catalog and estimated periods. Only incoherent folding loses to uniform.*
+
+This is an **in-cohort confirmation of a hypothesis generated from
 the null**, not an independent replication: the selector uses a period that the
 catalog supplies, and the boundary it reveals is phase coverage rather than
 sparsity itself.

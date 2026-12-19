@@ -977,6 +977,20 @@ star's period borrowed from another star: true periods 0.655, shuffled periods
 repair works because the extrema land in the right orbital phases, not merely
 because points are spread out.
 
+**Budget sweep: the advantage is largest at the smallest budgets.** A sweep
+from 5 to 40 nodes (`scripts/phase_budget_sweep.py`, 30 replicates) shows the
+phase selector ahead of uniform at every budget, with the gap widest where
+compression matters most:
+
+| nodes | 5 | 8 | 10 | 15 | 20 | 40 | full |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| phase | 0.573 | 0.653 | 0.655 | 0.695 | 0.725 | 0.755 | 0.808 |
+| uniform | 0.376 | 0.437 | 0.490 | 0.550 | 0.599 | 0.696 | — |
+| gap | +0.197 | +0.216 | +0.165 | +0.145 | +0.126 | +0.059 | — |
+
+Eight phase-spread nodes already match ten, and five nodes recover ~70% of the
+full-curve score; every phase/uniform interval pair is separated.
+
 **Deployability without catalogs.** `scripts/phase_estimated_period.py` replaces
 the catalog period with the project's alias-aware estimate from the light curve
 itself: **0.661** [0.622, 0.711] vs 0.655 for catalog periods and 0.490 for
