@@ -1,0 +1,46 @@
+{
+  "TESS": {
+    "turning": {
+      "mean": 4.606965174129353,
+      "n_curves": 201
+    },
+    "uniform": {
+      "mean": 6.606965174129353,
+      "n_curves": 201
+    },
+    "turning_dip_frac": {
+      "mean": 0.3585524757166548,
+      "n_curves": 201
+    },
+    "turning_dip_bins": {
+      "mean": 1.5771144278606966,
+      "n_curves": 201
+    },
+    "phase_dip_bins": {
+      "mean": 2.7412935323383083,
+      "n_curves": 201
+    }
+  },
+  "Kepler EB": {
+    "turning": {
+      "mean": 4.6571428571428575,
+      "n_curves": 1050
+    },
+    "uniform": {
+      "mean": 6.639047619047619,
+      "n_curves": 1050
+    },
+    "turning_dip_frac": {
+      "mean": 0.4009807256235828,
+      "n_curves": 1050
+    },
+    "turning_dip_bins": {
+      "mean": 1.6504761904761904,
+      "n_curves": 1050
+    },
+    "phase_dip_bins": {
+      "mean": 3.935238095238095,
+      "n_curves": 1050
+    }
+  }
+}

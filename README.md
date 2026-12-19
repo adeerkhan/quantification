@@ -957,6 +957,16 @@ cohort used for C1a. So the repair helps where prominence ranking clusters dips
 (Kepler EBs) and is neutral where it does not (TESS) — it is not a universal
 improvement over plain turning points.
 
+**Cross-survey coverage measurement.** `scripts/phase_coverage_surveys.py`
+measures phase coverage directly on both surveys: turning points concentrate
+their dips into **1.58** phase bins on TESS and **1.65** on Kepler EBs, while
+the phase selector recovers 2.74 and 3.94 respectively. The dip clustering is
+therefore universal, yet plain turning wins on TESS and loses on EBs: coverage
+explains the EB *repair*, but the cross-survey *difference* is about what each
+task's label needs from the phases. TESS variable-star class rides on period,
+amplitude shape and asymmetry (already captured by turning points), while EB
+morphology rides on the eclipse phases that prominence ranking collapses.
+
 **Period-shuffle control: the gain is real alignment, not spreading.**
 `scripts/phase_period_control.py` runs the same bootstrap at 10 nodes with each
 star's period borrowed from another star: true periods 0.655, shuffled periods

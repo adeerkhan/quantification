@@ -375,6 +375,15 @@ found phase neutral against turning, so the repair is specific to the clustering
 regime rather than a universal improvement. We do not claim a general advantage
 over ordinary turning points.
 
+Measuring coverage across both surveys sharpens this. Turning points cluster
+their dips into 1.58 phase bins on TESS and 1.65 on Kepler EBs
+(`scripts/phase_coverage_surveys.py`), so the clustering is *universal*, not
+Kepler-specific. What differs is what each task needs from those phases: TESS
+variable-star class rides on period, amplitude shape and asymmetry, which
+extrema already capture, whereas EB morphology rides precisely on the eclipse
+phases that prominence ranking collapses. Phase coverage explains the EB repair;
+task dependence explains the cross-survey difference.
+
 Limitations are substantial. TESS labels are broad GCVS bins, not
 astrophysically vetted per-curve classes; TESS is single-band; the real-light
 GCVS corpus is small; the gate and the bootstrap use different corpus snapshots;
