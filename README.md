@@ -7,11 +7,13 @@ idea, moved from heartbeats to light), then learns from that sparse representati
 Every node keeps its time and flux, so a prediction can be audited by deleting or
 warping a physically meaningful region and scoring the curve again.
 
-Status: **Stage 0 + Stage 1 + Stage 2 (multi-band) complete; the matched-budget
-sparsity gate failed on PLAsTiCC but passes on dense synthetic and dense real
-(TESS) curves at low budgets** (see below). The current model is classical
-(event features + gradient-boosted trees); the hierarchical graph network is the
-next step. The Stage 2 sampling was corrected after a baseline-length confound.
+Status: **the pre-registered low-budget claim holds on TESS and dense synthetic
+curves, fails on both Kepler cohorts, and a phase-coverage analysis explains the
+Kepler failure and repairs it.** The headline model is classical (event
+features + gradient-boosted trees); the hierarchical GNN, event-token
+transformer and JEPA pretraining were all built and all lost to the feature
+model at this data scale (recorded as negative results). `PAPER.md` is the
+write-up, `CLAIMS.md` the claim ledger, `MILESTONE.md` the decision view.
 
 ## Headline results
 

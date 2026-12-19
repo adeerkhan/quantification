@@ -5,49 +5,56 @@
     1,
     2
   ],
-  "window_half_width_phase": 0.05,
-  "conditions": {
+  "n_scored_curves": 697,
+  "seed_level_macro_f1": {
     "untouched": {
       "mean": 0.6735494339728493,
       "sd": 0.034176630283825914,
       "drop_vs_untouched": 0.0
     },
     "delete_primary": {
-      "mean": 0.6494824306649091,
-      "sd": 0.032562551462026024,
-      "drop_vs_untouched": 0.024067003307940205
+      "mean": 0.6387008745148631,
+      "sd": 0.010432134403908213,
+      "drop_vs_untouched": 0.03484855945798615
     },
     "delete_secondary": {
-      "mean": 0.6745647698849763,
-      "sd": 0.038229537965390664,
-      "drop_vs_untouched": -0.0010153359121269911
+      "mean": 0.6531208979185109,
+      "sd": 0.03351682487320914,
+      "drop_vs_untouched": 0.020428536054338364
     },
     "delete_random": {
-      "mean": 0.6639637303144356,
-      "sd": 0.031521374325390705,
-      "drop_vs_untouched": 0.009585703658413713
+      "mean": 0.6549942627379391,
+      "sd": 0.035749206348691547,
+      "drop_vs_untouched": 0.01855517123491013
     }
   },
-  "per_class_f1": {
-    "untouched": {
-      "Detached": 0.7728540039020058,
-      "Overcontact": 0.7935355412490874,
-      "Semi-detached": 0.45425875676745486
-    },
+  "paired": {
     "delete_primary": {
-      "Detached": 0.762703146374829,
-      "Overcontact": 0.7739853865403645,
-      "Semi-detached": 0.4117587590795337
+      "mean_delta_prob_true_class": 0.008368135376756068,
+      "ci95": [
+        -0.007306093018305659,
+        0.023846288979352894
+      ],
+      "n_stars": 348,
+      "frac_stars_worse": 0.5344827586206896
     },
     "delete_secondary": {
-      "Detached": 0.773611101835341,
-      "Overcontact": 0.7967708180488648,
-      "Semi-detached": 0.4533123897707231
+      "mean_delta_prob_true_class": 0.0024369806438771934,
+      "ci95": [
+        -0.007527868380023552,
+        0.013169335701016714
+      ],
+      "n_stars": 348,
+      "frac_stars_worse": 0.4396551724137931
     },
     "delete_random": {
-      "Detached": 0.7649029037509553,
-      "Overcontact": 0.7884466205256848,
-      "Semi-detached": 0.4385416666666667
+      "mean_delta_prob_true_class": 0.004835937499999999,
+      "ci95": [
+        -0.0026493295019157106,
+        0.013397034559253935
+      ],
+      "n_stars": 348,
+      "frac_stars_worse": 0.4339080459770115
     }
   }
 }

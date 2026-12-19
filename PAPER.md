@@ -313,6 +313,15 @@ loses on 21 and ties on 40 (sign p = 0.0008, Wilcoxon p = 0.0066; mean per-star
 accuracy 0.732 vs 0.584). The TESS advantage holds across individual stars, not
 only inside aggregate cross-validation folds.
 
+A fourth check asked whether the EB model actually uses the eclipses, by
+deleting a whole ±0.05 phase window around the primary eclipse, the secondary
+eclipse, or a matched random window, and comparing per-curve probabilities of
+the true class with star-bootstrap intervals. The ordering follows physics
+(primary +0.0084, random +0.0048, secondary +0.0024) but every interval includes
+zero, so the audit is suggestive at best; a weaker deletion of only the ten
+selected samples showed no effect at all. We record it as inconclusive rather
+than as support for the audit hypothesis (C16).
+
 ## 4. What does not work
 
 Reporting these matters as much as the positive result; they bound the claim.
