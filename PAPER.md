@@ -275,6 +275,31 @@ clusters dips, and is not a universal improvement over ordinary turning points
 *Figure 5. Paired phase-minus-uniform and phase-minus-turning differences with
 95% CI. The repair is large on EB morphology and neutral on TESS variable stars.*
 
+### 3.4 Robustness checks
+
+Three checks were run after the main results. First, the phase selector was
+put through the same physical-invariance gate the project applies to every
+representation (C12). With the catalog period transformed alongside the data,
+time dilation ×2, compression ×0.37, shift +137 d and two amplitude changes all
+select the *identical* ten indices across 200 EB curves; decimation and point
+repetition preserve phase coverage exactly (`results/phase_invariance.json`).
+The repair measures the light, not the observing cadence.
+
+Second, a multiplicity sensitivity check. Treating the budget sweep within each
+dataset as one family and applying Holm's correction to normal approximations
+of the bootstrap differences, the synthetic 10-node effect survives (adjusted
+p ≈ 9e-9) and all three EB phase-repair budgets survive (≤ 8e-4). The TESS
+budget-10 effect does **not**: nominal p ≈ 0.035 becomes 0.11. The pre-registered
+confirmatory arm was budget 10 only, so this caveat concerns treating the
+exploratory budgets as a family rather than the registered test itself; we
+report it because it bounds how strongly the TESS result can be stated.
+
+Third, a nonparametric leave-one-star-out test on TESS: train on all other
+stars, score each held-out star's curves at 10 nodes. Turning wins on 50 stars,
+loses on 21 and ties on 40 (sign p = 0.0008, Wilcoxon p = 0.0066; mean per-star
+accuracy 0.732 vs 0.584). The TESS advantage holds across individual stars, not
+only inside aggregate cross-validation folds.
+
 ## 4. What does not work
 
 Reporting these matters as much as the positive result; they bound the claim.
@@ -373,7 +398,10 @@ points to keep when they cover the phases that carry the label — which holds f
 variable-star class on TESS, for dense synthetic curves, and, after a phase-aware
 repair, for eclipsing-binary morphology in Kepler. Phase spreading is neutral on
 TESS, so it is a repair for a specific failure mode rather than a replacement for
-ordinary turning-point selection.
+ordinary turning-point selection. A star-level sign test supports the TESS
+result (50 wins to 21 losses, p = 0.0008), while a Holm sensitivity check shows
+it does not survive if the three exploratory budgets are treated as one family;
+both facts belong to the result.
 
 ## Data and code
 

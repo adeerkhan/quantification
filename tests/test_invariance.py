@@ -4,6 +4,7 @@ from quantification.features import bin_features, summarize
 from quantification.invariance import DEFAULT_TRANSFORMS, check_invariance
 from quantification.quantify import quantify
 from quantification.scalegraph import scale_features
+from quantification.selection import phase_select
 
 
 def _curves(n: int = 4, seed: int = 0):
@@ -51,6 +52,19 @@ def test_bin_features_pass_amplitude_symmetry():
         lambda t, y: list(bin_features(quantify(t, y))), _curves(), name="bins"
     )
     assert rep.per_transform["amplitude_1000x+50"]["passed"]
+
+
+def test_phase_select_is_exactly_invariant():
+    rng = np.random.default_rng(7)
+    t = np.sort(rng.uniform(0.0, 200.0, 600))
+    y = np.sin(2.0 * np.pi * t / 10.0) + rng.normal(0.0, 0.02, t.size)
+    p = 10.0
+    base = phase_select(t, y, 10, p)
+    np.testing.assert_array_equal(base, phase_select(2.0 * t, y, 10, 2.0 * p))
+    np.testing.assert_array_equal(base, phase_select(0.37 * t, y, 10, 0.37 * p))
+    np.testing.assert_array_equal(base, phase_select(t + 137.0, y, 10, p))
+    np.testing.assert_array_equal(base, phase_select(t, 1000.0 * y + 50.0, 10, p))
+    np.testing.assert_array_equal(base, phase_select(t, 0.001 * y, 10, p))
 
 
 def test_tolerances_are_respected():

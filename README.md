@@ -968,6 +968,36 @@ zero, but spreading extrema over the orbit wins by 0.171 on the well-powered EB
 cohort. The ledger keeps the original wording and every arm rather than quietly
 narrowing the claim after the fact.
 
+## Robustness checks on the headline claims
+
+Three checks were added after the main results, all reproducible from `scripts/`:
+
+**Physical invariance of the phase selector.** The project treats invariance as
+a gate before accuracy counts (C12). The new phase selector is checked with the
+period transformed alongside the data: time dilation ×2, compression ×0.37,
+shift +137 d and two affine amplitude changes all select the *identical* ten
+indices across 200 EB curves; decimation and point repetition preserve phase
+coverage exactly (`results/phase_invariance.json`). The repair is measuring the
+light, not the cadence or units.
+
+**Multiplicity sensitivity.** The bootstraps report percentile CIs; for a
+sensitivity check only, each difference is approximated as normal and Holm's
+correction is applied across the budgets within each dataset
+(`scripts/multiplicity_check.py`, `results/multiplicity_check.json`). The
+synthetic 10-node effect survives comfortably (adjusted p ≈ 9e-9) and every C15
+EB budget survives (≤ 8e-4). **TESS's budget-10 effect does not survive if the
+three budgets are treated as one family**: nominal p ≈ 0.035 becomes 0.11.
+The pre-registered confirmatory arm was budget 10 only, so this is a caveat
+about the exploratory budget sweep, not a failure of the registered test — but
+it is reported rather than hidden.
+
+**Nonparametric star-level check.** A leave-one-star-out test (`scripts/star_sign_test.py`)
+trains on all other stars and scores each held-out star's curves at 10 nodes.
+Turning wins on **50 stars**, loses on 21, ties on 40; sign p = 0.0008,
+Wilcoxon p = 0.0066, mean per-star accuracy 0.732 vs 0.584. The TESS advantage
+therefore holds across individual stars, not just within aggregate CV folds —
+which is the sense in which the pre-registered budget-10 test was specified.
+
 ## Repository layout
 
 | Path | Contents |

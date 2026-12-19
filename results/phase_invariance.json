@@ -1,0 +1,39 @@
+{
+  "n_curves": 200,
+  "k": 10,
+  "exact": {
+    "time_dilation_x2": {
+      "identical_index_rate": 1.0,
+      "passed": true
+    },
+    "time_compression_x0.37": {
+      "identical_index_rate": 1.0,
+      "passed": true
+    },
+    "time_shift_+137d": {
+      "identical_index_rate": 1.0,
+      "passed": true
+    },
+    "amplitude_1000x+50": {
+      "identical_index_rate": 1.0,
+      "passed": true
+    },
+    "amplitude_0.001x": {
+      "identical_index_rate": 1.0,
+      "passed": true
+    }
+  },
+  "coverage": {
+    "decimate_every_2nd": {
+      "worst_bin_count_change": 0,
+      "tolerance": 1,
+      "passed": true
+    },
+    "repeat_each_point": {
+      "worst_bin_count_change": 0,
+      "tolerance": 1,
+      "passed": true
+    }
+  },
+  "passed": true
+}

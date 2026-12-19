@@ -1,0 +1,12 @@
+{
+  "test": "leave-one-star-out sign test, TESS turning vs uniform at 10 nodes",
+  "n_stars": 111,
+  "turning_mean_accuracy": 0.7318318318318319,
+  "uniform_mean_accuracy": 0.5836336336336336,
+  "mean_difference": 0.1481981981981982,
+  "wins": 50,
+  "losses": 21,
+  "ties": 40,
+  "sign_test_p": 0.0007667649897412908,
+  "wilcoxon_p": 0.006559360116388324
+}
